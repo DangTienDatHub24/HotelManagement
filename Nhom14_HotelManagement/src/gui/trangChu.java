@@ -64,7 +64,6 @@ public class trangChu extends JFrame implements ActionListener{
 	private ImageIcon imgTroGiup;
 	private ImageIcon imgDangXuat;
 	private ImageIcon imgThoat;
-	private JLabel lblimgnv;
 	private JMenuItem itemtimkiemkhachhang;
 	private JMenuItem itemtimkiemnhanvien;
 	private JMenuItem itemdatdichvu;
