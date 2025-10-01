@@ -73,41 +73,44 @@ public class trangChuNhanVien extends JFrame implements ActionListener{
 		setLocationRelativeTo(null);
 		
 		
-		//Hinh trang chinh
-		ImageIcon icon = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\image\\hotel.png");
-		Image img = icon.getImage().getScaledInstance(1700,1000, Image.SCALE_SMOOTH); 
-		JLabel lblTrangChinh = new JLabel(new ImageIcon(img));
-		add(lblTrangChinh, BorderLayout.CENTER);
+		// Hình trang chính
+				ImageIcon icon = new ImageIcon(getClass().getResource("/image/hotel.png"));
+				Image img = icon.getImage().getScaledInstance(1700, 1000, Image.SCALE_SMOOTH);
+				JLabel lblTrangChinh = new JLabel(new ImageIcon(img));
+				add(lblTrangChinh, BorderLayout.CENTER);
 
-		// Hệ thống
-		imghethong = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\hethong.png");
-		imgdanhmuc = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\danhmuc.png");
-		imgtimkiem = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\timkiem.png");
-		imgthongke = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\thongke.png");
-		imgxuly = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\xuly.png");
-		// ===== Khai báo hình ảnh cho menu con =====
-		// Hệ thống
-		imgTrangChu  = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\trangchu.png");
-		imgTaiKhoan  = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\taikhoan.png");
-		imgTroGiup   = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\trogiup.png");
-		imgDangXuat  = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\dangxuat.png");
-		imgThoat     = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\thoat.png");
-		// Danh mục
-		imgPhong     = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\phong.png");
-		imgKhachHang = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\khachhang.png");
-		imgNhanVien  = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\nhanvien.png");
-		imgDichVu    = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\dichvu.png");
-		imgKhuyenMai = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\khuyenmai.png");
-		// Tìm kiếm
-		imgPhieuDatPhong = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\phieudatphong.png");
+				// ===== Khai báo hình ảnh cho menu chính =====
+				imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
+				imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
+				imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
+				imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
+				imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
 
-		// Xử lý
-		imgDatPhong  = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\datphong.png");
-		imgHoaDon    = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\hoadon.png");
+				// ===== Khai báo hình ảnh cho menu con =====
+				// Hệ thống
+				imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
+				imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
+				imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
+				imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
+				imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
 
-		// Thống kê
-		imgDoanhThu  = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\doanhthu.png");
-		imgThongKeKH = new ImageIcon("E:\\codehuongsukien\\Nhom14_HotelManagement\\icon\\tkkhachhang.png");
+				// Danh mục
+				imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
+				imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
+				imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
+				imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
+				imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
+
+				// Tìm kiếm
+				imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
+
+				// Xử lý
+				imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
+				imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
+
+				// Thống kê
+				imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
+				imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
 		
 		
 		
@@ -137,7 +140,7 @@ public class trangChuNhanVien extends JFrame implements ActionListener{
 		itemqldichvu = new JMenuItem("Quản lý dịch vụ", resizeIcon(imgDichVu, 20, 20));
 		itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
 		//timkiem
-		itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
+		itemphieudatphong = new JMenuItem("Phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
 		
 		//xuly
 		itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));

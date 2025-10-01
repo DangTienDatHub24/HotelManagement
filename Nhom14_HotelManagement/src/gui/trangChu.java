@@ -65,6 +65,9 @@ public class trangChu extends JFrame implements ActionListener{
 	private ImageIcon imgDangXuat;
 	private ImageIcon imgThoat;
 	private JLabel lblimgnv;
+	private JMenuItem itemtimkiemkhachhang;
+	private JMenuItem itemtimkiemnhanvien;
+	private JMenuItem itemdatdichvu;
 
 	public trangChu() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
@@ -141,10 +144,12 @@ public class trangChu extends JFrame implements ActionListener{
 		itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
 		//timkiem
 		itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
-		
+		itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
+		itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
 		//xuly
 		itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
 		itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
+		itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
 		//thongke
 		doanhthu = new JMenu("Doanh thu");
 		doanhthu.setIcon(resizeIcon(imgDoanhThu , 20, 20));
@@ -171,9 +176,13 @@ public class trangChu extends JFrame implements ActionListener{
 		danhmuc.add(itemkhuyenmai);
 		
 		timkiem.add(itemphieudatphong);
+		timkiem.add(itemtimkiemkhachhang);
+		timkiem.add(itemtimkiemnhanvien);
 		
 		xuly.add(itemdatphong);
 		xuly.add(itemhoadon);
+		xuly.add(itemdatdichvu);
+		
 		
 		thongke.add(doanhthu);
 		thongke.add(itemkhachhang);
@@ -225,9 +234,12 @@ public class trangChu extends JFrame implements ActionListener{
 		itemkhuyenmai.setFont(itemFont);
 
 		itemphieudatphong.setFont(itemFont);
-
+		itemtimkiemkhachhang.setFont(itemFont);
+		itemtimkiemnhanvien.setFont(itemFont);
+		
 		itemdatphong.setFont(itemFont);
 		itemhoadon.setFont(itemFont);
+		itemdatdichvu.setFont(itemFont);
 
 		doanhthu.setFont(itemFont);
 		itemDoanhThuNgay.setFont(itemFont);
