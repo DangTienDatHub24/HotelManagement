@@ -1,6 +1,7 @@
 package gui;
 
 import java.awt.BorderLayout;
+import java.awt.Button;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -16,8 +17,10 @@ import java.awt.event.MouseListener;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -25,9 +28,11 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.border.Border;
 
 public class quanLyDatPhong extends JFrame implements ActionListener, MouseListener{
 	private JMenuBar menubar;
@@ -100,7 +105,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		JLabel lblTang = new JLabel("Danh sách các tầng: ");
 		String tang[] = {"Tầng 1","Tầng 2","Tầng 3","Tầng 4","Tầng 5"};
 		JComboBox<String> cmbTang = new JComboBox<>(tang);
-		
+		cmbTang.setBackground(Color.WHITE);
+		cmbTang.setFont(new Font("Arial", Font.PLAIN, 20));
 		lblTang.setFont(new Font("Arial", Font.PLAIN, 20));
 		cmbTang.setPreferredSize(new Dimension(200, 35));
 
@@ -108,6 +114,34 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		pMainTopLeft.add(cmbTang);
 		pMainTopLeft.setOpaque(false);
 
+		// ===== BÊN GIỮA =====
+		JPanel pMainTopMid = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10)); // khoảng cách giữa các thành phần
+		pMainTopMid.setOpaque(false);
+
+		// Label tiêu đề
+		JLabel lblLoaiPhong = new JLabel("Loại phòng:");
+		lblLoaiPhong.setFont(new Font("Arial", Font.BOLD, 20));
+		pMainTopMid.add(lblLoaiPhong);
+
+		// Tạo các checkbox
+		Font fontCheck = new Font("Arial", Font.BOLD, 16);
+		JCheckBox cbStandard = new JCheckBox("Standard");
+		JCheckBox cbDeluxe = new JCheckBox("Deluxe");
+		JCheckBox cbSuite = new JCheckBox("Suite");
+		cbStandard.setOpaque(false);
+		cbDeluxe.setOpaque(false);
+		cbSuite.setOpaque(false);
+		cbStandard.setFont(fontCheck);
+		cbDeluxe.setFont(fontCheck);
+		cbSuite.setFont(fontCheck);
+
+		// Thêm vào panel chính
+		pMainTopMid.add(cbStandard);
+		pMainTopMid.add(cbDeluxe);
+		pMainTopMid.add(cbSuite);
+
+		
+		
 		// ===== BÊN PHẢI =====
 		JPanel pMainTopRight = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 		JTextField txtSearch = new JTextField(15); // ô nhập
@@ -115,13 +149,13 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	
 		ImageIcon iconTimKiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
 
-		// Resize ảnh về kích thước mong muốn (ví dụ 20x20)
+		// Resize ảnh 
 		Image img = iconTimKiem.getImage();
 		Image newImg = img.getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon scaledIcon = new ImageIcon(newImg);
 
 		JLabel lblIcon = new JLabel(scaledIcon);
-
+		
 		
 		pMainTopRight.add(txtSearch);
 		pMainTopRight.add(lblIcon);   // thêm icon thay vì button
@@ -130,6 +164,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 		// Add vào pMainTop
 		pMainTop.add(pMainTopLeft, BorderLayout.WEST);
+		pMainTop.add(pMainTopMid,BorderLayout.CENTER);
 		pMainTop.add(pMainTopRight, BorderLayout.EAST);
 
 		// Add vào pMain (CENTER)
@@ -180,28 +215,95 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 		
 		// Panel chứa danh sách phòngs
+		JPanel pMainMid = new JPanel(new BorderLayout());
+		
+		JPanel pMainLeft = new JPanel();
+		pMainMid.setOpaque(false);
+//		Box b = Box.createVerticalBox();
+//		b.setPreferredSize(new Dimension(300, 300));
+//		b.setOpaque(false);
+//		b.add(Box.createVerticalStrut(100));
+//		Box b1,b2;
+//		b.add(b1 = Box.createHorizontalBox());
+//		b.add(Box.createVerticalStrut(100));
+		JButton btnPhongTrong = new JButton("Hiển thị phòng trống");
+		JButton btnPhongDat = new JButton("Hiển thị phòng đang sử dụng");
+		btnPhongDat.setFont(new Font("Arial", Font.BOLD, 16));
+		btnPhongTrong.setFont(new Font("Arial", Font.BOLD, 16));
+		Dimension btnSize = new Dimension(270, 40); // bạn có thể chỉnh số này
+		btnPhongDat.setBackground(new Color(99, 58, 76)); // cam nhạt
+		btnPhongDat.setForeground(Color.WHITE); // chữ đen
+		btnPhongTrong.setBackground(new Color(99, 58, 76)); // cam nhạt
+		btnPhongTrong.setForeground(Color.WHITE); // chữ đen
+
+//		btnPhongDat.setOpaque(false);
+
+		btnPhongDat.setPreferredSize(btnSize);
+		btnPhongTrong.setPreferredSize(btnSize);
+		
+		pMainLeft.setPreferredSize(new Dimension(300, 150));
+		pMainLeft.setBackground(new Color(255, 255, 204)); // vàng nhạt
+
+		pMainLeft.add(btnPhongDat);
+		pMainLeft.add(btnPhongTrong);
+
+
+//		b1.add(btnPhongDat);
+//		b.add(b2=Box.createHorizontalBox());
+//		b2.add(btnPhongTrong);
+		
 		JPanel pMainCenter = new JPanel(new GridLayout(5,5,30,30));
-		for (int i = 1;i<=30;i++) {
-			JButton btnRoom = new JButton("P"+(100+i));
-			btnRoom.setPreferredSize(new Dimension(200, 200)); 
-			btnRoom.setOpaque(true);
-			 btnRoom.addMouseListener(this);
+		pMainCenter.setBorder(BorderFactory.createEmptyBorder(10, 30, 10, 30));
+		for (int i = 1; i <= 30; i++) {
+		    String tenPhong = "Phòng " + (100 + i);
 
-			
-			 if (i % 4 == 0) {
-			        btnRoom.setBackground(Color.RED); // đã đặt
+		    // Tạo panel chứa nút và tên phòng
+		    JPanel roomPanel = new JPanel(new BorderLayout());
+		    roomPanel.setPreferredSize(new Dimension(200, 220)); // cao hơn để chứa label
+
+		    // Tạo nút phòng
+		    JButton btnRoom = new JButton(); // không cần text
+		    btnRoom.setPreferredSize(new Dimension(200, 200));
+		    btnRoom.setOpaque(true);
+		    btnRoom.addMouseListener(this);
+		    btnRoom.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+
+		  
+
+			String duongDan = "";
+
+			  if (i % 4 == 0) {
+			   duongDan = "/icon/PhongDat.png";
 			    } else if (i % 3 == 0) {
-			        btnRoom.setBackground(Color.YELLOW); // chờ dọn dẹp
+			    	   duongDan = "/icon/PhongChuaDon.png";
 			    } else if (i % 5 == 0) {
-			        btnRoom.setBackground(Color.GRAY); // bảo trì
+			    	   duongDan = "/icon/PhongBaoTri.png";
 			    } else {
-			        btnRoom.setBackground(Color.GREEN); // sẵn sàng
+			    	   duongDan = "/icon/PhongTrong.png";
 			    }
+			
+			  btnRoom.setOpaque(false);
+			  btnRoom.setContentAreaFilled(false);
+			  btnRoom.setBorderPainted(false);
+			  
+			ImageIcon tinhTrangIcon = new ImageIcon(getClass().getResource(duongDan));
+			Image tinhTrangImage = tinhTrangIcon.getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH);
+	        btnRoom.setIcon(new ImageIcon(tinhTrangImage));
+	        btnRoom.setHorizontalAlignment(SwingConstants.CENTER);
+	        btnRoom.setVerticalAlignment(SwingConstants.CENTER);
+		    
+		    // Tạo label tên phòng
+		    JLabel lblTenPhong = new JLabel(tenPhong);
+		    lblTenPhong.setHorizontalAlignment(SwingConstants.CENTER);
+		    lblTenPhong.setFont(new Font("Arial", Font.BOLD, 14));
 
-			 
-			 btnRoom.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-			pMainCenter.add(btnRoom);
+		    // Thêm vào panel
+		    roomPanel.add(btnRoom, BorderLayout.CENTER);
+		    roomPanel.add(lblTenPhong, BorderLayout.SOUTH);
+
+		    pMainCenter.add(roomPanel);
 		}
+
 		JScrollPane scp = new JScrollPane(pMainCenter);
 		
 		cmbTang.addActionListener(e->{
@@ -210,8 +312,12 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		});
 
 		
-		pMain.add(scp,BorderLayout.CENTER);
+	
+		pMainMid.add(scp,BorderLayout.CENTER);
+		pMainMid.add(pMainLeft,BorderLayout.WEST);
 		
+		
+		pMain.add(pMainMid);
 
 		
 		pMain.setBackground(new Color(240, 240, 194));
@@ -393,28 +499,52 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		int soPhong = 30;
 		int textPhong = tang * 100;
 		for (int i=1;i<=soPhong;i++) {
-			JButton btnRoom = new JButton("P"+(textPhong+i));
-			btnRoom.setPreferredSize(new Dimension(200,200));
-			btnRoom.setOpaque(true);
-			 if (i % 4 == 0) {
-			        btnRoom.setBackground(Color.RED); // đã đặt
-			    } else if (i % 3 == 0) {
-			        btnRoom.setBackground(Color.YELLOW); // chờ dọn dẹp
-			    } else if (i % 5 == 0) {
-			        btnRoom.setBackground(Color.GRAY); // bảo trì
-			    } else {
-			        btnRoom.setBackground(Color.GREEN); // sẵn sàng
-			    }
-
-			 
-			 btnRoom.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+			String tenPhong = "Phòng "+(textPhong+i);
 		
-			pMainCenter.add(btnRoom);
+			JPanel roomPanel = new JPanel(new BorderLayout());
+			roomPanel.setPreferredSize(new Dimension(200,220));
+			
+			JButton btnRoom = new JButton();	
+			btnRoom.setPreferredSize(new Dimension(200,200));
+			btnRoom.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+			btnRoom.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+			roomPanel.add(btnRoom,BorderLayout.CENTER);
+			btnRoom.setOpaque(false);
+			JLabel lblSoPhong = new JLabel(tenPhong);
+			
+
+			lblSoPhong.setHorizontalAlignment(SwingConstants.CENTER);
+			lblSoPhong.setFont(new Font("Arial", Font.BOLD, 14));
+			roomPanel.add(lblSoPhong,BorderLayout.SOUTH);
+			
+			String duongDan = "";
+
+			  if (i % 4 == 0) {
+			   duongDan = "/icon/PhongDat.png";
+			    } else if (i % 3 == 0) {
+			    	   duongDan = "/icon/PhongChuaDon.png";
+			    } else if (i % 5 == 0) {
+			    	   duongDan = "/icon/PhongBaoTri.png";
+			    } else {
+			    	   duongDan = "/icon/PhongTrong.png";
+			    }
+			
+			ImageIcon tinhTrangIcon = new ImageIcon(getClass().getResource(duongDan));
+			Image img = tinhTrangIcon.getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH);
+	        btnRoom.setIcon(new ImageIcon(img));
+	        btnRoom.setHorizontalAlignment(SwingConstants.CENTER);
+	        btnRoom.setVerticalAlignment(SwingConstants.CENTER);
+
+	        btnRoom.setOpaque(false);
+			  btnRoom.setContentAreaFilled(false);
+			  btnRoom.setBorderPainted(false);
+
+			pMainCenter.add(roomPanel);
 			
 		}
 	
 		 pMainCenter.revalidate();
-		    pMainCenter.repaint();
+		 pMainCenter.repaint();
 
 	}
 	
