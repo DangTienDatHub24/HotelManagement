@@ -406,6 +406,9 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		hethong.add(itemdangxuat);
 		hethong.add(itemthoat);
 		
+		itemthoat.addActionListener(e->{
+			System.exit(1);
+		});
 		danhmuc.add(itemqlphong);
 		danhmuc.add(itemqlkhachhang);
 		danhmuc.add(itemqlnhanvien);
