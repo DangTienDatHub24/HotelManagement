@@ -6,5 +6,6 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="src" path="Nhom14_HotelManagement/src"/>
+	<classpathentry kind="lib" path="Nhom14_HotelManagement/lib/sqljdbc42.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

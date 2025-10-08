@@ -8,7 +8,7 @@ public class ConnectDB {
 	private static Connection con  = null;
 	private static ConnectDB instace = new ConnectDB();
 	
-	public static ConnectDB getInstace() {
+	public static ConnectDB getInstance() {
 		return instace;
 	}
 	
