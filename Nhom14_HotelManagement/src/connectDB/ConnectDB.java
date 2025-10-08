@@ -6,10 +6,10 @@ import java.sql.SQLException;
 
 public class ConnectDB {
 	private static Connection con  = null;
-	private static ConnectDB instace = new ConnectDB();
+	private static ConnectDB instance = new ConnectDB();
 	
-	public static ConnectDB getInstace() {
-		return instace;
+	public static ConnectDB getInstance() {
+		return instance;
 	}
 	
 	public void connect() {

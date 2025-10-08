@@ -26,7 +26,7 @@ public class quanLyPhong extends JFrame implements ActionListener {
         getContentPane().setBackground(Color.WHITE);
 
         // Kết nối DB
-        ConnectDB.getInstace().connect();
+        ConnectDB.getInstance().connect();
         phongDAO = new QuanLyPhong_DAO();
 
         // ======= TIÊU ĐỀ =======
@@ -36,7 +36,7 @@ public class quanLyPhong extends JFrame implements ActionListener {
         lblTitle.setBorder(new EmptyBorder(20, 0, 20, 0));
         add(lblTitle, BorderLayout.NORTH);
 
-        // ===================== PANEL CHÍNH =====================
+        // ===================== PANEL CHÍNH =======	==============
         JPanel mainPanel = new JPanel(new GridLayout(1, 2, 25, 15));
         mainPanel.setBorder(new EmptyBorder(10, 20, 20, 20));
         mainPanel.setBackground(Color.WHITE);

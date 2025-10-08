@@ -17,6 +17,10 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+
+import DAO.Login_DAO;
+import connectDB.ConnectDB;
 
 public class trangChu extends JFrame implements ActionListener{
 
@@ -67,12 +71,17 @@ public class trangChu extends JFrame implements ActionListener{
 	private JMenuItem itemtimkiemkhachhang;
 	private JMenuItem itemtimkiemnhanvien;
 	private JMenuItem itemdatdichvu;
-
+	private Login_DAO login_dao;
+	
 	public trangChu() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setSize(1600,900);
 		setLocationRelativeTo(null);
+		
+		//Keets noi database
+		ConnectDB.getInstance().connect();
+		login_dao = new Login_DAO();
 		
 		
 		// Hình trang chính
@@ -198,8 +207,15 @@ public class trangChu extends JFrame implements ActionListener{
 
 		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
-
-		JLabel lblNhanVien = new JLabel("Quản lý: Nguyễn Văn A", iconNhanVien, JLabel.LEFT);
+		
+		
+		String tenNV = login.tenNhanVien;
+		String chucVu = login.chucVu;
+		if (!chucVu.equalsIgnoreCase("Quản lý")) {
+			itemtimkiemnhanvien.hide();
+			itemqlnhanvien.hide();
+		}
+		JLabel lblNhanVien = new JLabel(chucVu+": "+ tenNV, iconNhanVien, JLabel.LEFT);
 		lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
 
 		menubar.add(lblNhanVien);
@@ -245,6 +261,20 @@ public class trangChu extends JFrame implements ActionListener{
 		itemDoanhThuThang.setFont(itemFont);
 		itemDoanhThuNam.setFont(itemFont);
 		itemkhachhang.setFont(itemFont);
+		
+		
+		itemdangxuat.addActionListener(e->{
+			dispose();
+			new login().setVisible(true);
+			
+		});
+		
+		itemthoat.addActionListener(e->{
+			if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
+			        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+				System.exit(0);
+			}
+		});
 		
 		
 		
