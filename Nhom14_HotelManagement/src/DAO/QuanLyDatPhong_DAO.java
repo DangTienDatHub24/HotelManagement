@@ -8,17 +8,20 @@ import java.sql.Statement;
 import java.util.ArrayList;
 
 import connectDB.ConnectDB;
+import entity.DichVu;
 import entity.Phong;
 
 public class QuanLyDatPhong_DAO {
 	ArrayList<Phong> dsPhong;
 	Phong phong;
 	ArrayList<Integer> dsTang;
+	ArrayList<DichVu> dsDichVu;
 	
 	public QuanLyDatPhong_DAO() {
 		dsPhong = new ArrayList<Phong>();
 		phong = new Phong();
 		dsTang = new ArrayList<Integer>();
+		dsDichVu = new ArrayList<DichVu>();
 		
 	}
 	
@@ -61,22 +64,6 @@ public class QuanLyDatPhong_DAO {
 		return dsTang;
 	}
 	
-	public int getSoPhongTrenMotTang(int tang) {
-		int soLuong = 0;
-		Connection con =  ConnectDB.getConnection();
-		PreparedStatement stmt = null;
-		try {
-			stmt = con.prepareStatement("select count(*) from PHONG where tang = ?");
-			stmt.setInt(1, tang);
-			ResultSet rs = stmt.executeQuery();
-			if (rs.next()) {
-				soLuong = rs.getInt(1);
-			}
-		}catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return soLuong;
-	}
 	
 	public ArrayList<Phong> getPhongTheoTang(int tang) {
 	    ArrayList<Phong> dsPhongTang = new ArrayList<>();
@@ -101,6 +88,53 @@ public class QuanLyDatPhong_DAO {
 	        e.printStackTrace();
 	    }
 	    return dsPhongTang;
+	}
+	
+	public ArrayList<Phong> getPhongTrongTheoTang(int tang){
+		ArrayList<Phong> dsPhongTrong = new ArrayList<Phong>();
+		try {
+			ConnectDB.getInstance().connect();
+			Connection con = ConnectDB.getConnection();
+			String sql = "SELECT * FROM PHONG WHERE tang = ? and trangThai = ?";
+			PreparedStatement stmt = con.prepareStatement(sql);
+			stmt.setInt(1, tang);
+			stmt.setString(2, "Sẵn sàng");
+			ResultSet rs = stmt.executeQuery();
+			while (rs.next()) {
+				  String maPhong = rs.getString(1);
+		            String soPhong = rs.getString(2);
+		            String loaiPhong = rs.getString(3);
+		            String trangThai = rs.getString(4);
+		            double giaPhong = rs.getDouble(5);
+		            int tangPhong = rs.getInt(6);
+		            Phong p = new Phong(maPhong, soPhong, loaiPhong, trangThai, giaPhong, tangPhong);
+		            dsPhongTrong.add(p);
+			}
+		}catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return dsPhongTrong;
+	}
+	
+	public ArrayList<DichVu> getDsDichVu(){
+		try {
+			 ConnectDB.getInstance();
+			 Connection con = ConnectDB.getConnection();
+			 String sql = "SELECT * FROM DICHVU ORDER BY maDV ASC";
+			 Statement statement = con.createStatement();
+			 ResultSet rs = statement.executeQuery(sql);
+			 while (rs.next()) {
+				 String maDV = rs.getString(1);
+				 String tenDV = rs.getString(2);
+				 double giaDV = rs.getDouble(3);
+				 String loaiDV = rs.getString(4);
+				 DichVu dv = new DichVu(maDV,tenDV,giaDV,loaiDV);
+				 dsDichVu.add(dv);
+			 }
+			 }catch (SQLException e) {
+				e.printStackTrace();
+			}
+		return dsDichVu;
 	}
 
 }
