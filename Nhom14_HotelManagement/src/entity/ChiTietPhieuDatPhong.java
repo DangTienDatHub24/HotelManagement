@@ -4,30 +4,22 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class ChiTietPhieuDatPhong {
-	private Phong phong;
 	private PhieuDatPhong phieuDatPhong;
-	private LocalDate ngayNhanPhong;
-	private LocalDate ngayTraPhong;
+	private Phong phong;
+	private LocalDateTime ngayNhanPhong;
+	private LocalDateTime ngayTraPhong;
 	
 	public ChiTietPhieuDatPhong() {
-		this(null,null,LocalDate.now().minusDays(1),LocalDate.now());
+		this(null,null,LocalDateTime.now().minusDays(1),LocalDateTime.now());
 	}
 
-	public ChiTietPhieuDatPhong(Phong phong, PhieuDatPhong phieuDatPhong, LocalDate ngayNhanPhong,
-			LocalDate ngayTraPhong) {
+	public ChiTietPhieuDatPhong(PhieuDatPhong phieuDatPhong,Phong phong, LocalDateTime ngayNhanPhong,
+			LocalDateTime ngayTraPhong) {
 		super();
-		this.phong = phong;
 		this.phieuDatPhong = phieuDatPhong;
+		this.phong = phong;
 		this.ngayNhanPhong = ngayNhanPhong;
 		this.ngayTraPhong = ngayTraPhong;
-	}
-
-	public Phong getPhong() {
-		return phong;
-	}
-
-	public void setPhong(Phong phong) {
-		this.phong = phong;
 	}
 
 	public PhieuDatPhong getPhieuDatPhong() {
@@ -37,26 +29,36 @@ public class ChiTietPhieuDatPhong {
 	public void setPhieuDatPhong(PhieuDatPhong phieuDatPhong) {
 		this.phieuDatPhong = phieuDatPhong;
 	}
+	
+	public Phong getPhong() {
+		return phong;
+	}
 
-	public LocalDate getNgayNhanPhong() {
+	public void setPhong(Phong phong) {
+		this.phong = phong;
+	}
+
+	
+
+	public LocalDateTime getNgayNhanPhong() {
 		return ngayNhanPhong;
 	}
 
-	public void setNgayNhanPhong(LocalDate ngayNhanPhong) {
+	public void setNgayNhanPhong(LocalDateTime ngayNhanPhong) {
 		this.ngayNhanPhong = ngayNhanPhong;
 	}
 
-	public LocalDate getNgayTraPhong() {
+	public LocalDateTime getNgayTraPhong() {
 		return ngayTraPhong;
 	}
 
-	public void setNgayTraPhong(LocalDate ngayTraPhong) {
+	public void setNgayTraPhong(LocalDateTime ngayTraPhong) {
 		this.ngayTraPhong = ngayTraPhong;
 	}
 
 	@Override
 	public String toString() {
-		return "ChiTietPhieuDatPhong [phong=" + phong + ", phieuDatPhong=" + phieuDatPhong + ", ngayNhanPhong="
+		return "ChiTietPhieuDatPhong [phieuDatPhong=" + phieuDatPhong + ", phong=" + phong + ", ngayNhanPhong="
 				+ ngayNhanPhong + ", ngayTraPhong=" + ngayTraPhong + "]";
 	}
 	

@@ -20,6 +20,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 
 import DAO.Login_DAO;
+import DAO.QuanLyDatPhong_DAO;
 import connectDB.ConnectDB;
 
 public class trangChu extends JFrame implements ActionListener{
@@ -276,6 +277,7 @@ public class trangChu extends JFrame implements ActionListener{
 			}
 		});
 		
+		itemdatphong.addActionListener(this);
 		
 		
 	}
@@ -285,8 +287,12 @@ public class trangChu extends JFrame implements ActionListener{
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		// TODO Auto-generated method stub
-		
+	    Object o = e.getSource();
+	    if (o == itemdatphong) {
+	    	dispose();
+	        new quanLyDatPhong().setVisible(true);
+	        
+	    }
 	}
 	private ImageIcon resizeIcon(ImageIcon originalIcon, int width, int height) {
 	    if (originalIcon == null) return null; 
