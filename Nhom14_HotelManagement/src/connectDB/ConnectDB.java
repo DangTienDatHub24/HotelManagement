@@ -15,7 +15,7 @@ public class ConnectDB {
 	public void connect() {
 		String url = "jdbc:sqlserver://localhost:1433;database=QuanLyKhachSan";
 		String user = "sa";
-		String password = "sapassword";
+		String password = "1111";
 		try {
 			con = DriverManager.getConnection(url,user,password);
 		}catch (SQLException e) {

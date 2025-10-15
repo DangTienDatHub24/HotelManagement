@@ -72,6 +72,11 @@ public class trangChu extends JFrame implements ActionListener{
 	private JMenuItem itemtimkiemnhanvien;
 	private JMenuItem itemdatdichvu;
 	private Login_DAO login_dao;
+	private java.awt.CardLayout card;
+	private javax.swing.JPanel centerContainer;
+
+	private DAO.DichVu_DAO dvDAO;
+	private gui.quanlyDV pnlDichVu;
 	
 	public trangChu() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
@@ -88,7 +93,25 @@ public class trangChu extends JFrame implements ActionListener{
 		ImageIcon icon = new ImageIcon(getClass().getResource("/image/hotel.png"));
 		Image img = icon.getImage().getScaledInstance(1700, 1000, Image.SCALE_SMOOTH);
 		JLabel lblTrangChinh = new JLabel(new ImageIcon(img));
-		add(lblTrangChinh, BorderLayout.CENTER);
+//		add(lblTrangChinh, BorderLayout.CENTER);
+		// ====== Container trung tâm dùng CardLayout ======
+		card = new java.awt.CardLayout();
+		centerContainer = new javax.swing.JPanel(card);
+		add(centerContainer, BorderLayout.CENTER);
+
+		// Card 1: Trang chủ (ảnh nền)
+		javax.swing.JPanel homePanel = new javax.swing.JPanel(new java.awt.BorderLayout());
+		homePanel.add(lblTrangChinh, BorderLayout.CENTER);
+		centerContainer.add(homePanel, "HOME");
+
+		// Card 2: Quản lý dịch vụ
+		dvDAO = new DAO.DichVu_DAO();                    // dùng ConnectDB đã connect ở trên
+		pnlDichVu = new gui.quanlyDV(dvDAO);      // GUI đã tạo trước đó
+		centerContainer.add(pnlDichVu, "DICHVU");
+
+		// Hiển thị mặc định HOME
+		card.show(centerContainer, "HOME");
+
 
 		// ===== Khai báo hình ảnh cho menu chính =====
 		imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
@@ -276,6 +299,16 @@ public class trangChu extends JFrame implements ActionListener{
 			}
 		});
 		
+		// Chuyển qua lại giữa các màn hình
+		itemtrangchu.addActionListener(e -> card.show(centerContainer, "HOME"));
+		itemqldichvu.addActionListener(e -> {
+		    // Nếu muốn, có thể reload lại bảng trước khi show:
+		    // pnlDichVu.requestFocus();  // hoặc thêm hàm refresh trong QuanLyDichVu_GUI rồi gọi ở đây
+		    card.show(centerContainer, "DICHVU");
+		});
+
+		itemdatphong.addActionListener(this);
+		itemqldichvu.addActionListener(this);
 		
 		
 	}
@@ -285,9 +318,21 @@ public class trangChu extends JFrame implements ActionListener{
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		// TODO Auto-generated method stub
+		Object o=e.getSource();
+		if(o==itemdatphong) {
+			new quanLyDatPhong().setVisible(true);
+			dispose();
+			
+			
+		}
+		if(o==itemqldichvu) {
+			new quanlyDV(dvDAO).setVisible(true);
+			dispose();
+			
+		}
 		
 	}
+	
 	private ImageIcon resizeIcon(ImageIcon originalIcon, int width, int height) {
 	    if (originalIcon == null) return null; 
 	    Image img = originalIcon.getImage();

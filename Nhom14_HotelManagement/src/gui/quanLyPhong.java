@@ -19,7 +19,7 @@ public class quanLyPhong extends JFrame implements ActionListener {
     private QuanLyPhong_DAO phongDAO;
 
     public quanLyPhong() {
-        setTitle("🏨 HỆ THỐNG QUẢN LÝ PHÒNG KHÁCH SẠN MINH TÂM");
+        setTitle("🏨HỆ THỐNG QUẢN LÝ PHÒNG KHÁCH SẠN MINH TÂM");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1500, 850);
         setLocationRelativeTo(null);
