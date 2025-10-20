@@ -789,7 +789,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    	    "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Phú Yên", "Quảng Bình",
 					    	    "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sóc Trăng", "Sơn La",
 					    	    "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang",
-					    	    "TP Hồ Chí Minh", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái"
+					    	    "TP Hồ Chí Minh", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái","Khác"
 					    	};
 					    b3.add(cmbQueQuan = new JComboBox<String>(tinhThanh));
 					    cmbQueQuan.setPreferredSize(cmb);
@@ -1373,11 +1373,13 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    			PhieuDatPhong pd = taoPhieuDat(kh);
 						    			
 						    			
-						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd) ) {
+						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd)) {
 						    				themChiTietPhieuDatPhong(pd);
 						    				loadTatCaPhong(pMainCenter);
-						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công! (Khách hàng mới)");
+						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công! Đã lưu khách hàng mới vào hệ thống");
 						    				datPhong.dispose();
+						    				
+						    				
 						    				}
 						    			}else {
 						    				KhachHang kh = revertFromField(false);
@@ -1385,7 +1387,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
 						    					themChiTietPhieuDatPhong(pd);
 						    					loadTatCaPhong(pMainCenter);
-						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công! (Khách hàng cũ)");
+						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công! Khách hàng đã có thông tin trong hệ thống");
 							    				datPhong.dispose();
 						    				}
 						    			}
@@ -1471,6 +1473,12 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					});
 				}else if (trangThai.equalsIgnoreCase("Đang sử dụng")) {
 					btnRoom.setIcon(ICON_DANG_SU_DUNG);
+					btnRoom.addActionListener(a->{
+						JDialog thongTinDatPhong = new JDialog(this,"Thông tin đặt phòng",true);
+						thongTinDatPhong.setSize(1000,400);
+						thongTinDatPhong.setLocationRelativeTo(this);
+						thongTinDatPhong.setVisible(true);
+					});
 					
 				
 				}else if (trangThai.equalsIgnoreCase("Chờ dọn dẹp")) {
@@ -1525,6 +1533,11 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			String thoiGianCheckIn = checkIn.format(formatter);
 			String thoiGianCheckOut = checkOut.format(formatter);
 			
+			if (checkIn.isAfter(LocalDateTime.now())){{
+				if (lastValidCheckIn != null) {
+					JOptionPane.showMessageDialog(this,"Ngày check in phải sau ngày hiện tại");
+				}
+			}
 
 			if (checkOut.isBefore(checkIn)) {
 				 if (lastValidCheckIn != null) {
@@ -1540,6 +1553,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		
 			return;
 			}
+			}
 			
 		
 			  lastValidCheckIn = checkIn;
@@ -1548,20 +1562,25 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			
 		
 			int row = tblPhongChon.getSelectedRow();
+		
 			if (row ==-1) {
 				row = 0;
+				mdlPhongChon.setValueAt(thoiGianCheckIn, row, 5); 
+				mdlPhongChon.setValueAt(thoiGianCheckOut, row, 6); 
+			}else {
+				mdlPhongChon.setValueAt(thoiGianCheckIn, row, 5); 
+				mdlPhongChon.setValueAt(thoiGianCheckOut, row, 6); 
 			}
-			mdlPhongChon.setValueAt(thoiGianCheckIn, row, 5); 
-			mdlPhongChon.setValueAt(thoiGianCheckOut, row, 6); 
 			
 		
 			for (int i =0;i<mdlDichVu.getRowCount();i++) {
 				if (mdlDichVu.getValueAt(i, 0).toString().equalsIgnoreCase(soPhong)) {
 					mdlDichVu.setValueAt(thoiGianCheckIn, i, 6);
 				}
-			}
 			
 		}
+	}
+		
 	
 	private void showMessage(String message, JTextField tf) {
 		tf.requestFocus();
@@ -1586,7 +1605,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 	        ChiTietPhieuDatPhong ctpd = new ChiTietPhieuDatPhong(pd, ph, ngayNhanPhong, ngayTraPhong);
 	        qlDatPhong_dao.taoChiTietDatPhong(ctpd);
-	        qlPhong_dao.thayDoiTrangThaiPhong("Đang sử dụng", maPhong);
+	        qlDatPhong_dao.capNhatTrangThaiPhong("Đang sử dụng", maPhong);
 	    }
 	}
 

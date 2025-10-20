@@ -80,7 +80,8 @@ public class QuanLyDatPhong_DAO {
 	    try {
 	        ConnectDB.getInstance().connect();
 	        Connection con = ConnectDB.getConnection();
-	        String sql = "SELECT * FROM PHONG WHERE tang = ?";
+	        String sql = "select p.maPhong, p.soPhong, p.maLoaiPhong,lp.tenLoaiPhong,lp.giaPhong, tt.maTrangThai, tt.tenTrangThai,p.tang,p.hoatDong from"
+	        		+ " Phong p join TrangThaiPhong tt on p.maTrangThai = tt.maTrangThai join LoaiPhong lp on p.maLoaiPhong = lp.maLoaiPhong where p.tang = ?";
 	        PreparedStatement stmt = con.prepareStatement(sql);
 	        stmt.setInt(1, tang);
 	        ResultSet rs = stmt.executeQuery();
@@ -311,4 +312,19 @@ public class QuanLyDatPhong_DAO {
 		}
 		return n>0;
 	}
+	
+	 public boolean capNhatTrangThaiPhong(String trangThai, String maPhong) {
+			Connection con = ConnectDB.getConnection();
+			PreparedStatement stmt = null;
+			int n = 0;
+			try {
+				stmt = con.prepareStatement("update PHONG set trangThai = ? where maPhong = ?");
+				stmt.setString(1, trangThai);
+				stmt.setString(2, maPhong);
+				n = stmt.executeUpdate();
+			}catch (SQLException e) {
+				e.printStackTrace();
+			}
+			return n>0;
+		}
 }

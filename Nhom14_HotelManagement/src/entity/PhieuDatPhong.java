@@ -1,64 +1,59 @@
 package entity;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class PhieuDatPhong {
-	private String maDatPhong;
-	private KhachHang khachHang;
-	private NhanVien nhanVien;
-	private LocalDateTime ngayXuatPhieu;
-	
-	public PhieuDatPhong() {
-		this("",null,null,LocalDateTime.now());
-	}
+    private String maDatPhong;
+    private KhachHang khachHang;
+    private NhanVien nhanVien;
+    private LocalDateTime ngayXuatPhieu;
 
-	public PhieuDatPhong(String maDatPhong, KhachHang khachHang, NhanVien nhanVien, LocalDateTime ngayXuatPhieu) {
-		super();
-		this.maDatPhong = maDatPhong;
-		this.khachHang = khachHang;
-		this.nhanVien = nhanVien;
-		this.ngayXuatPhieu = ngayXuatPhieu;
-	}
+    public PhieuDatPhong() {
+        this("", null, null, LocalDateTime.now());
+    }
 
-	
-	public String getMaDatPhong() {
-		return maDatPhong;
-	}
+    public PhieuDatPhong(String maDatPhong, KhachHang khachHang, NhanVien nhanVien, LocalDateTime ngayXuatPhieu) {
+        this.maDatPhong = maDatPhong;
+        this.khachHang = khachHang;
+        this.nhanVien = nhanVien;
+        this.ngayXuatPhieu = ngayXuatPhieu;
+    }
 
-	public void setMaDatPhong(String maDatPhong) {
-		this.maDatPhong = maDatPhong;
-	}
+    public String getMaDatPhong() {
+        return maDatPhong;
+    }
 
-	public KhachHang getKhachHang() {
-		return khachHang;
-	}
+    public void setMaDatPhong(String maDatPhong) {
+        this.maDatPhong = maDatPhong;
+    }
 
-	public void setKhachHang(KhachHang khachHang) {
-		this.khachHang = khachHang;
-	}
+    public KhachHang getKhachHang() {
+        return khachHang;
+    }
 
-	public NhanVien getNhanVien() {
-		return nhanVien;
-	}
+    public void setKhachHang(KhachHang khachHang) {
+        this.khachHang = khachHang;
+    }
 
-	public void setNhanVien(NhanVien nhanVien) {
-		this.nhanVien = nhanVien;
-	}
+    public NhanVien getNhanVien() {
+        return nhanVien;
+    }
 
-	public LocalDateTime getNgayXuatPhieu() {
-		return ngayXuatPhieu;
-	}
+    public void setNhanVien(NhanVien nhanVien) {
+        this.nhanVien = nhanVien;
+    }
 
-	public void setNgayXuatPhieu(LocalDateTime ngayXuatPhieu) {
-		this.ngayXuatPhieu = ngayXuatPhieu;
-	}
+    public LocalDateTime getNgayXuatPhieu() {
+        return ngayXuatPhieu;
+    }
 
-	@Override
-	public String toString() {
-		return "PhieuDatPhong [maDatPhong=" + maDatPhong + ", khachHang=" + khachHang + ", nhanVien=" + nhanVien
-				+ ", ngayXuatPhieu=" + ngayXuatPhieu + "]";
-	}
-	
-	
+    public void setNgayXuatPhieu(LocalDateTime ngayXuatPhieu) {
+        this.ngayXuatPhieu = ngayXuatPhieu;
+    }
+
+    @Override
+    public String toString() {
+        return "PhieuDatPhong [maDatPhong=" + maDatPhong + ", khachHang=" + khachHang
+                + ", nhanVien=" + nhanVien + ", ngayXuatPhieu=" + ngayXuatPhieu + "]";
+    }
 }

@@ -1,60 +1,67 @@
 package entity;
 
 public class DichVu {
-	private String maDV;
-	private String tenDV;
-	private double giaDV;
-	private String loaiDV;
-	
-	public DichVu() {
-		this("","",0.0,"");
-	}
+    private String maDV;
+    private String tenDV;
+    private double giaDV;
+    private LoaiDichVu loaiDichVu;
+    private DonViTinh donViTinh;
 
-	public DichVu(String maDV, String tenDV, double giaDV, String loaiDV) {
-		super();
-		this.maDV = maDV;
-		this.tenDV = tenDV;
-		this.giaDV = giaDV;
-		this.loaiDV = loaiDV;
-	}
+    public DichVu() {
+        this("", "", 0.0, null, null);
+    }
 
-	public String getMaDV() {
-		return maDV;
-	}
+    public DichVu(String maDV, String tenDV, double giaDV, LoaiDichVu loaiDichVu, DonViTinh donViTinh) {
+        this.maDV = maDV;
+        this.tenDV = tenDV;
+        this.giaDV = giaDV;
+        this.loaiDichVu = loaiDichVu;
+        this.donViTinh = donViTinh;
+    }
 
-	public void setMaDV(String maDV) {
-		this.maDV = maDV;
-	}
+    public String getMaDV() {
+        return maDV;
+    }
 
-	public String getTenDV() {
-		return tenDV;
-	}
+    public void setMaDV(String maDV) {
+        this.maDV = maDV;
+    }
 
-	public void setTenDV(String tenDV) {
-		this.tenDV = tenDV;
-	}
+    public String getTenDV() {
+        return tenDV;
+    }
 
-	public double getGiaDV() {
-		return giaDV;
-	}
+    public void setTenDV(String tenDV) {
+        this.tenDV = tenDV;
+    }
 
-	public void setGiaDV(double giaDV) {
-		this.giaDV = giaDV;
-	}
+    public double getGiaDV() {
+        return giaDV;
+    }
 
-	public String getLoaiDV() {
-		return loaiDV;
-	}
+    public void setGiaDV(double giaDV) {
+        this.giaDV = giaDV;
+    }
 
-	public void setLoaiDV(String loaiDV) {
-		this.loaiDV = loaiDV;
-	}
+    public LoaiDichVu getLoaiDichVu() {
+        return loaiDichVu;
+    }
 
-	@Override
-	public String toString() {
-		return "DichVu [maDV=" + maDV + ", tenDV=" + tenDV + ", giaDV=" + giaDV + ", loaiDV=" + loaiDV + "]";
-	}
-	
-	
+    public void setLoaiDichVu(LoaiDichVu loaiDichVu) {
+        this.loaiDichVu = loaiDichVu;
+    }
 
+    public DonViTinh getDonViTinh() {
+        return donViTinh;
+    }
+
+    public void setDonViTinh(DonViTinh donViTinh) {
+        this.donViTinh = donViTinh;
+    }
+
+    @Override
+    public String toString() {
+        return "DichVu [maDV=" + maDV + ", tenDV=" + tenDV + ", giaDV=" + giaDV
+                + ", loaiDichVu=" + loaiDichVu + ", donViTinh=" + donViTinh + "]";
+    }
 }

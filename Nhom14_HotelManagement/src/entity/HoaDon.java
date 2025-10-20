@@ -17,7 +17,6 @@ public class HoaDon {
 
 	public HoaDon(String maHoaDon, NhanVien nhanVien, KhachHang khachHang, PhieuDatPhong phieuDatPhong,
 			LocalDateTime ngayLap, double thue) {
-		super();
 		this.maHoaDon = maHoaDon;
 		this.nhanVien = nhanVien;
 		this.khachHang = khachHang;

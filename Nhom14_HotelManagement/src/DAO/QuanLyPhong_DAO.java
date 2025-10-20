@@ -190,18 +190,5 @@ public class QuanLyPhong_DAO {
         return dsPhong;
     }
     
-    public boolean thayDoiTrangThaiPhong(String trangThai, String maPhong) {
-		Connection con = ConnectDB.getConnection();
-		PreparedStatement stmt = null;
-		int n = 0;
-		try {
-			stmt = con.prepareStatement("update PHONG set trangThai = ? where maPhong = ?");
-			stmt.setString(1, trangThai);
-			stmt.setString(2, maPhong);
-			n = stmt.executeUpdate();
-		}catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return n>0;
-	}
+   
 }

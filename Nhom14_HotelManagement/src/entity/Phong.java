@@ -1,89 +1,85 @@
 package entity;
 
 public class Phong {
-	private String maPhong;
-	private String soPhong;
-	private String loaiPhong;
-	private String trangThai;
-	private double giaPhong;
-	private int tang;
-	
-	public Phong( ) {
-		this("","","","",0.0,1);
-	}
+    private String maPhong;
+    private String soPhong;
+    private LoaiPhong loaiPhong;
+    private TrangThaiPhong trangThai;
+    private int tang;
+    private boolean hoatDong;
 
-	public Phong(String maPhong, String soPhong, String loaiPhong, String trangThai, double giaPhong, int tang) {
-		super();
-		this.maPhong = maPhong;
-		this.soPhong = soPhong;
-		this.loaiPhong = loaiPhong;
-		this.trangThai = trangThai;
-		this.giaPhong = giaPhong;
-		this.tang = tang;
-	}
+    public Phong() {
+        this("", "", null, null, 1, true);
+    }
 
-	public String getMaPhong() {
-		return maPhong;
-	}
+    public Phong(String maPhong, String soPhong, LoaiPhong loaiPhong,
+                 TrangThaiPhong trangThai, int tang, boolean hoatDong) {
+        this.maPhong = maPhong;
+        this.soPhong = soPhong;
+        this.loaiPhong = loaiPhong;
+        this.trangThai = trangThai;
+        this.tang = tang;
+        this.hoatDong = hoatDong;
+    }
 
-	public void setMaPhong(String maPhong) {
-		if (maPhong == null || !maPhong.matches("^P\\d{3}$")) {
-			throw new IllegalArgumentException("Mã phòng không hợp lệ. Chữ cái đầu phải là P và theo sau là 3 kí tự số");
-		}
-		this.maPhong = maPhong;
-	}
+    public String getMaPhong() {
+        return maPhong;
+    }
 
-	public String getSoPhong() {
-		return soPhong;
-	}
+    public void setMaPhong(String maPhong) {
+        if (maPhong == null || !maPhong.matches("^P\\d+$")) {
+            throw new IllegalArgumentException("Mã phòng không hợp lệ. Phải bắt đầu bằng P và theo sau là số");
+        }
+        this.maPhong = maPhong;
+    }
 
-	public void setSoPhong(String soPhong) {
-		if (soPhong == null || !soPhong.matches("^\\d+$")) {
-			throw new IllegalArgumentException("Số phòng không hợp lệ. Số phòng phải là kí số");
-		}
-		this.soPhong = soPhong;
-	}
+    public String getSoPhong() {
+        return soPhong;
+    }
 
-	public String getLoaiPhong() {
-		return loaiPhong;
-	}
+    public void setSoPhong(String soPhong) {
+        if (soPhong == null || !soPhong.matches("^\\d+$")) {
+            throw new IllegalArgumentException("Số phòng không hợp lệ. Số phòng phải là kí số");
+        }
+        this.soPhong = soPhong;
+    }
 
-	public void setLoaiPhong(String loaiPhong) {
-		this.loaiPhong = loaiPhong;
-	}
+    public LoaiPhong getLoaiPhong() {
+        return loaiPhong;
+    }
 
-	public String getTrangThai() {
-		return trangThai;
-	}
+    public void setLoaiPhong(LoaiPhong loaiPhong) {
+        this.loaiPhong = loaiPhong;
+    }
 
-	public void setTrangThai(String trangThai) {
-		this.trangThai = trangThai;
-	}
+    public TrangThaiPhong getTrangThai() {
+        return trangThai;
+    }
 
-	public double getGiaPhong() {
-		return giaPhong;
-	}
+    public void setTrangThai(TrangThaiPhong trangThai) {
+        this.trangThai = trangThai;
+    }
 
-	public void setGiaPhong(double giaPhong) {
-		this.giaPhong = giaPhong;
-	}
+    public int getTang() {
+        return tang;
+    }
 
-	public int getTang() {
-		return tang;
-	}
+    public void setTang(int tang) {
+        this.tang = tang;
+    }
 
-	public void setTang(int tang) {
-		this.tang = tang;
-	}
+    public boolean isHoatDong() {
+        return hoatDong;
+    }
 
-	@Override
-	public String toString() {
-		return "Phong [maPhong=" + maPhong + ", soPhong=" + soPhong + ", loaiPhong=" + loaiPhong + ", trangThai="
-				+ trangThai + ", giaPhong=" + giaPhong + ", tang=" + tang + "]";
-	}
-	
-	
-	
-	
-	
+    public void setHoatDong(boolean hoatDong) {
+        this.hoatDong = hoatDong;
+    }
+
+    @Override
+    public String toString() {
+        return "Phong [maPhong=" + maPhong + ", soPhong=" + soPhong
+                + ", loaiPhong=" + loaiPhong + ", trangThai=" + trangThai
+                + ", tang=" + tang + ", hoatDong=" + hoatDong + "]";
+    }
 }

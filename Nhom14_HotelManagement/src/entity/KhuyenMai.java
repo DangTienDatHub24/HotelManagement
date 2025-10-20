@@ -3,81 +3,81 @@ package entity;
 import java.time.LocalDate;
 
 public class KhuyenMai {
-	private String maKM;
-	private String tenKM;
-	private String loaiKM;
-	private double giaTri;
-	private LocalDate ngayBatDau;
-	private LocalDate ngayKetThuc;
-	
-	 public KhuyenMai() {
-		this("","","",0.0,LocalDate.now().minusDays(1),LocalDate.now());
-	}
+    private String maKM;
+    private String tenKM;
+    private LoaiKhuyenMai loaiKhuyenMai; // thay vì String loaiKM
+    private double giaTri;
+    private LocalDate ngayBatDau;
+    private LocalDate ngayKetThuc;
 
-	 public KhuyenMai(String maKM, String tenKM, String loaiKM, double giaTri, LocalDate ngayBatDau,
-			LocalDate ngayKetThuc) {
-		super();
-		this.maKM = maKM;
-		this.tenKM = tenKM;
-		this.loaiKM = loaiKM;
-		this.giaTri = giaTri;
-		this.ngayBatDau = ngayBatDau;
-		this.ngayKetThuc = ngayKetThuc;
-	 }
+    public KhuyenMai() {
+        this("", "", null, 0.0, LocalDate.now().minusDays(1), LocalDate.now());
+    }
 
-	 public String getMaKM() {
-		 return maKM;
-	 }
+    public KhuyenMai(String maKM, String tenKM, LoaiKhuyenMai loaiKhuyenMai,
+                     double giaTri, LocalDate ngayBatDau, LocalDate ngayKetThuc) {
+        this.maKM = maKM;
+        this.tenKM = tenKM;
+        this.loaiKhuyenMai = loaiKhuyenMai;
+        this.giaTri = giaTri;
+        this.ngayBatDau = ngayBatDau;
+        this.ngayKetThuc = ngayKetThuc;
+    }
 
-	 public void setMaKM(String maKM) {
-		 this.maKM = maKM;
-	 }
+    public String getMaKM() {
+        return maKM;
+    }
 
-	 public String getTenKM() {
-		 return tenKM;
-	 }
+    public void setMaKM(String maKM) {
+        this.maKM = maKM;
+    }
 
-	 public void setTenKM(String tenKM) {
-		 this.tenKM = tenKM;
-	 }
+    public String getTenKM() {
+        return tenKM;
+    }
 
-	 public String getLoaiKM() {
-		 return loaiKM;
-	 }
+    public void setTenKM(String tenKM) {
+        this.tenKM = tenKM;
+    }
 
-	 public void setLoaiKM(String loaiKM) {
-		 this.loaiKM = loaiKM;
-	 }
+    public LoaiKhuyenMai getLoaiKhuyenMai() {
+        return loaiKhuyenMai;
+    }
 
-	 public double getGiaTri() {
-		 return giaTri;
-	 }
+    public void setLoaiKhuyenMai(LoaiKhuyenMai loaiKhuyenMai) {
+        this.loaiKhuyenMai = loaiKhuyenMai;
+    }
 
-	 public void setGiaTri(double giaTri) {
-		 this.giaTri = giaTri;
-	 }
+    public double getGiaTri() {
+        return giaTri;
+    }
 
-	 public LocalDate getNgayBatDau() {
-		 return ngayBatDau;
-	 }
+    public void setGiaTri(double giaTri) {
+        this.giaTri = giaTri;
+    }
 
-	 public void setNgayBatDau(LocalDate ngayBatDau) {
-		 this.ngayBatDau = ngayBatDau;
-	 }
+    public LocalDate getNgayBatDau() {
+        return ngayBatDau;
+    }
 
-	 public LocalDate getNgayKetThuc() {
-		 return ngayKetThuc;
-	 }
+    public void setNgayBatDau(LocalDate ngayBatDau) {
+        this.ngayBatDau = ngayBatDau;
+    }
 
-	 public void setNgayKetThuc(LocalDate ngayKetThuc) {
-		 this.ngayKetThuc = ngayKetThuc;
-	 }
+    public LocalDate getNgayKetThuc() {
+        return ngayKetThuc;
+    }
 
-	 @Override
-	 public String toString() {
-		return "KhuyenMai [maKM=" + maKM + ", tenKM=" + tenKM + ", loaiKM=" + loaiKM + ", giaTri=" + giaTri
-				+ ", ngayBatDau=" + ngayBatDau + ", ngayKetThuc=" + ngayKetThuc + "]";
-	 }
-	 
-	 
+    public void setNgayKetThuc(LocalDate ngayKetThuc) {
+        this.ngayKetThuc = ngayKetThuc;
+    }
+
+    @Override
+    public String toString() {
+        return "KhuyenMai [maKM=" + maKM + ", tenKM=" + tenKM
+                + ", loaiKhuyenMai=" + loaiKhuyenMai
+                + ", giaTri=" + giaTri
+                + ", ngayBatDau=" + ngayBatDau
+                + ", ngayKetThuc=" + ngayKetThuc + "]";
+    }
 }

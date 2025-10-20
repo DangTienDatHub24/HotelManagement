@@ -10,7 +10,6 @@ public class HoaDon_KhuyenMai {
 	}
 
 	public HoaDon_KhuyenMai(HoaDon hoaDon, KhuyenMai khuyenMai, String ghiChu) {
-		super();
 		this.hoaDon = hoaDon;
 		this.khuyenMai = khuyenMai;
 		this.ghiChu = ghiChu;
