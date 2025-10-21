@@ -9,7 +9,7 @@ public class NhanVien {
     private String gioiTinh;
     private String soDienThoai;
     private String soCCCD;
-    private String chucVu;
+    private ChucVu chucVu;
     private String tenDangNhap;
     private String matKhau;
     private String diaChi;
@@ -18,11 +18,11 @@ public class NhanVien {
     private boolean trangThai;
 
     public NhanVien() {
-        this("", "", null, "", "", "", "", "", "", "", "", 0.0, false);
+        this("", "", null, "", "", "", null, "", "", "", "", 0.0, false);
     }
 
     public NhanVien(String maNV, String hoTen, LocalDate ngaySinh, String gioiTinh,
-    		String soDienThoai, String soCCCD, String chucVu, String tenDangNhap,String matKhau, String diaChi,String queQuan
+    		String soDienThoai, String soCCCD, ChucVu chucVu, String tenDangNhap,String matKhau, String diaChi,String queQuan
     		,double luong, boolean trangThai) {
         this.maNV = maNV;
         this.hoTen = hoTen;
@@ -87,11 +87,11 @@ public class NhanVien {
         this.soCCCD = soCCCD;
     }
 
-    public String getChucVu() {
+    public ChucVu getChucVu() {
         return chucVu;
     }
 
-    public void setChucVu(String chucVu) {
+    public void setChucVu(ChucVu chucVu) {
         this.chucVu = chucVu;
     }
 

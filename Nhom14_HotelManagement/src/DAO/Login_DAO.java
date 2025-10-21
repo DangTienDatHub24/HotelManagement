@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 import connectDB.ConnectDB;
+import entity.ChucVu;
 import entity.NhanVien;
 import entity.Phong;
 
@@ -19,7 +20,8 @@ public class Login_DAO {
 	    try {
 	        ConnectDB.getInstance();
 	        Connection con = ConnectDB.getConnection();
-	        String sql = "SELECT maNV, hoTen, chucVu FROM NHANVIEN WHERE tenDangNhap = ? AND matKhau = ?";
+	        String sql = "SELECT maNV, hoTen, cv.tenChucVu  FROM NHANVIEN "
+	        		+ " nv join ChucVu cv on nv.maChucVu = cv.maChucVu WHERE tenDangNhap = ? AND matKhau = ?";
 	        PreparedStatement ps = con.prepareStatement(sql);
 	        ps.setString(1, username);
 	        ps.setString(2, password);
@@ -28,7 +30,9 @@ public class Login_DAO {
 	            nv = new NhanVien();
 	            nv.setMaNV(rs.getString("maNV"));
 	            nv.setHoTen(rs.getString("hoTen"));
-	            nv.setChucVu(rs.getString("chucVu"));
+	            ChucVu cv = new ChucVu();
+	            cv.setTenChucVu(rs.getString("tenChucVu"));
+	            nv.setChucVu(cv);
 	        }
 	    } catch (SQLException e) {
 	        e.printStackTrace();

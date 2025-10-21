@@ -15,9 +15,13 @@ import com.sun.jdi.connect.Connector;
 import connectDB.ConnectDB;
 import entity.ChiTietPhieuDatPhong;
 import entity.DichVu;
+import entity.DonViTinh;
 import entity.KhachHang;
+import entity.LoaiDichVu;
+import entity.LoaiPhong;
 import entity.PhieuDatPhong;
 import entity.Phong;
+import entity.TrangThaiPhong;
 
 public class QuanLyDatPhong_DAO {
 	ArrayList<Phong> dsPhong;
@@ -35,28 +39,47 @@ public class QuanLyDatPhong_DAO {
 		
 	}
 	
-	public ArrayList<Phong> getAllPhongFromDb(){
-		try {
-			ConnectDB.getInstance();
-			Connection con = ConnectDB.getConnection();
-			String sql = "Select * from PHONG order by maPhong asc";
-			Statement statement = con.createStatement();
-			ResultSet rs = statement.executeQuery(sql);
-			while (rs.next()) {
-				String maPhong = rs.getString(1);
-				String soPhong = rs.getString(2);
-				String loaiPhong = rs.getString(3);
-				String trangThai = rs.getString(4);
-				double giaPhong = rs.getDouble(5);
-				int tang = rs.getInt(6);
-				Phong phong = new Phong(maPhong,soPhong,loaiPhong,trangThai,giaPhong,tang);
-				dsPhong.add(phong);
-			}
-		}catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return dsPhong;
+	public ArrayList<Phong> getAllPhongFromDb() {
+	    ArrayList<Phong> dsPhong = new ArrayList<>();
+	    try {
+	        ConnectDB.getInstance().connect();
+	        Connection con = ConnectDB.getConnection();
+
+	        String sql = "SELECT p.maPhong, p.soPhong, lp.tenLoaiPhong, lp.giaPhong, tt.tenTrangThai, p.tang " +
+	                     "FROM Phong p " +
+	                     "JOIN TrangThaiPhong tt ON p.maTrangThai = tt.maTrangThai " +
+	                     "JOIN LoaiPhong lp ON p.maLoaiPhong = lp.maLoaiPhong " +
+	                     "WHERE p.hoatDong = ? " +
+	                     "ORDER BY p.maPhong ASC";
+
+	        PreparedStatement stmt = con.prepareStatement(sql);
+	        stmt.setBoolean(1, true); 
+	        ResultSet rs = stmt.executeQuery();
+
+	        while (rs.next()) {
+	            String maPhong = rs.getString(1);
+	            String soPhong = rs.getString(2);
+	            String tenLoaiPhong = rs.getString(3);
+	            double giaPhong = rs.getDouble(4);
+	            String tenTrangThai = rs.getString(5);
+	            int tang = rs.getInt(6);
+
+	            LoaiPhong lp = new LoaiPhong();
+	            lp.setTenLoaiPhong(tenLoaiPhong);
+	            lp.setGiaPhong(giaPhong);
+
+	            TrangThaiPhong tt = new TrangThaiPhong();
+	            tt.setTenTrangThai(tenTrangThai);
+
+	            Phong p = new Phong(maPhong, soPhong, lp, tt, tang, true);
+	            dsPhong.add(p);
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    }
+	    return dsPhong;
 	}
+
 	
 	public ArrayList<Integer> getAllTangFromDb(){
 		try {
@@ -80,20 +103,28 @@ public class QuanLyDatPhong_DAO {
 	    try {
 	        ConnectDB.getInstance().connect();
 	        Connection con = ConnectDB.getConnection();
-	        String sql = "select p.maPhong, p.soPhong, p.maLoaiPhong,lp.tenLoaiPhong,lp.giaPhong, tt.maTrangThai, tt.tenTrangThai,p.tang,p.hoatDong from"
-	        		+ " Phong p join TrangThaiPhong tt on p.maTrangThai = tt.maTrangThai join LoaiPhong lp on p.maLoaiPhong = lp.maLoaiPhong where p.tang = ?";
+	        String sql = "select p.maPhong, p.soPhong, lp.tenLoaiPhong,lp.giaPhong, tt.tenTrangThai from "
+	        		+ " Phong p join TrangThaiPhong tt on p.maTrangThai = tt.maTrangThai join LoaiPhong lp on p.maLoaiPhong = lp.maLoaiPhong where p.tang = ? and p.hoatDong = ?";
 	        PreparedStatement stmt = con.prepareStatement(sql);
 	        stmt.setInt(1, tang);
+	        stmt.setBoolean(2, true);
 	        ResultSet rs = stmt.executeQuery();
 	        while (rs.next()) {
-	            String maPhong = rs.getString(1);
-	            String soPhong = rs.getString(2);
-	            String loaiPhong = rs.getString(3);
-	            String trangThai = rs.getString(4);
-	            double giaPhong = rs.getDouble(5);
-	            int tangPhong = rs.getInt(6);
-	            Phong p = new Phong(maPhong, soPhong, loaiPhong, trangThai, giaPhong, tangPhong);
-	            dsPhongTang.add(p);
+	           String maPhong = rs.getString(1);
+	           String soPhong = rs.getString(2);	        
+	           String tenLoaiPhong = rs.getString(3);
+	           double giaPhong = rs.getDouble(4);
+	           String tenTrangThai = rs.getString(5);
+	          
+	           LoaiPhong lp = new LoaiPhong();
+	           lp.setTenLoaiPhong(tenLoaiPhong);
+	           lp.setGiaPhong(giaPhong);
+	           TrangThaiPhong tt = new TrangThaiPhong();
+	           tt.setTenTrangThai(tenTrangThai);
+	           
+	           Phong p = new Phong(maPhong,soPhong,lp,tt,tang,true);
+	           dsPhongTang.add(p);
+	          
 	        }
 	    } catch (SQLException e) {
 	        e.printStackTrace();
@@ -101,30 +132,41 @@ public class QuanLyDatPhong_DAO {
 	    return dsPhongTang;
 	}
 	
-	public ArrayList<Phong> getPhongTrongTheoTang(int tang){
-		ArrayList<Phong> dsPhongTrong = new ArrayList<Phong>();
-		try {
-			ConnectDB.getInstance().connect();
-			Connection con = ConnectDB.getConnection();
-			String sql = "SELECT * FROM PHONG WHERE tang = ? and trangThai = ?";
-			PreparedStatement stmt = con.prepareStatement(sql);
-			stmt.setInt(1, tang);
-			stmt.setString(2, "Sẵn sàng");
-			ResultSet rs = stmt.executeQuery();
-			while (rs.next()) {
-				  String maPhong = rs.getString(1);
-		            String soPhong = rs.getString(2);
-		            String loaiPhong = rs.getString(3);
-		            String trangThai = rs.getString(4);
-		            double giaPhong = rs.getDouble(5);
-		            int tangPhong = rs.getInt(6);
-		            Phong p = new Phong(maPhong, soPhong, loaiPhong, trangThai, giaPhong, tangPhong);
-		            dsPhongTrong.add(p);
-			}
-		}catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return dsPhongTrong;
+	public ArrayList<Phong> getPhongTrongTheoTang(int tang) {
+	    ArrayList<Phong> dsPhongTrong = new ArrayList<>();
+	    try {
+	        ConnectDB.getInstance().connect();
+	        Connection con = ConnectDB.getConnection();
+
+	        String sql = "select p.maPhong, p.soPhong, lp.tenLoaiPhong,lp.giaPhong, tt.tenTrangThai, p.tang from Phong p join TrangThaiPhong tt on p.maTrangThai = tt.maTrangThai "
+	        		+ "join LoaiPhong lp on p.maLoaiPhong = lp.maLoaiPhong where p.tang = ? and tt.tenTrangThai = ? and p.hoatDong = ?";
+
+	        PreparedStatement stmt = con.prepareStatement(sql);
+	        stmt.setInt(1, tang);
+	        stmt.setString(2, "Sẵn sàng");
+	        stmt.setBoolean(3, true);
+	        ResultSet rs = stmt.executeQuery();
+
+	        while (rs.next()) {
+	            String maPhong = rs.getString(1);
+	            String soPhong = rs.getString(2);
+	            String tenLoaiPhong = rs.getString(3);
+	            double giaPhong = rs.getDouble(4);
+	           String tenTrangThai = rs.getString(5);
+	           int tangphong = rs.getInt(6);
+	           LoaiPhong lp = new LoaiPhong();
+	           lp.setTenLoaiPhong(tenLoaiPhong);
+	           lp.setGiaPhong(giaPhong);
+	           TrangThaiPhong tt = new TrangThaiPhong();
+	           tt.setTenTrangThai(tenTrangThai);
+	            
+	            Phong p = new Phong(maPhong, soPhong, lp, tt, tangphong, true);
+	            dsPhongTrong.add(p);
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    }
+	    return dsPhongTrong;
 	}
 	
 	public ArrayList<String> getDsLoaiDichVu() {
@@ -132,11 +174,11 @@ public class QuanLyDatPhong_DAO {
 	    try {
 	        ConnectDB.getInstance().connect();
 	        Connection con = ConnectDB.getConnection();
-	        String sql = "select distinct loaiDV from DICHVU";
+	        String sql = "SELECT DISTINCT tenLoaiDV, maLoaiDV FROM LoaiDichVu ORDER BY maLoaiDV ASC";
 	        Statement statement = con.createStatement();
 	        ResultSet rs = statement.executeQuery(sql);
 	        while (rs.next()) {
-	            dsLoaiDichVu.add(rs.getString("loaiDV")); 
+	            dsLoaiDichVu.add(rs.getString("tenLoaiDV")); 
 	        }
 	    } catch (SQLException e) {
 	        e.printStackTrace();
@@ -144,34 +186,49 @@ public class QuanLyDatPhong_DAO {
 	    return dsLoaiDichVu;
 	}
 	
-	public ArrayList<DichVu> getAllDichVu(){
-		ArrayList<DichVu> dsDichVu = new ArrayList<>();
-		try {
-			ConnectDB.getInstance().connect();
-			Connection con = ConnectDB.getConnection();
-			String sql = "Select * from DICHVU";
-			Statement statement = con.createStatement();
-			ResultSet rs = statement.executeQuery(sql);
-			while(rs.next()) {
-				String madv = rs.getString(1);
-				String tenDV = rs.getString(2);
-				double giaDV = rs.getDouble(3);
-				String loaiDV = rs.getString(4);
-				DichVu dv = new DichVu(madv,tenDV,giaDV,loaiDV);
-				dsDichVu.add(dv);
+		public ArrayList<DichVu> getAllDichVu(){
+			ArrayList<DichVu> dsDichVu = new ArrayList<>();
+			try {
+				ConnectDB.getInstance().connect();
+				Connection con = ConnectDB.getConnection();
+				String sql = "select dv.maDV, dv.tenDV, dv.giaDV,ldv.maLoaiDV ,ldv.tenLoaiDV,dvt.maDVT ,dvt.tenDVT "
+						+ "from DichVu dv join LoaiDichVu ldv on dv.maLoaiDV = ldv.maLoaiDV "
+						+ "	join DonViTinh dvt on dvt.maDVT = dv.maDVT";
+				Statement statement = con.createStatement();
+				ResultSet rs = statement.executeQuery(sql);
+				while(rs.next()) {
+					String madv = rs.getString(1);
+					String tenDV = rs.getString(2);
+					double giaDV = rs.getDouble(3);
+					String maloaidv = rs.getString(4);
+					String tenloaidv = rs.getString(5);
+					String madvt = rs.getString(6);
+					String tendvt = rs.getString(7);
+					
+					LoaiDichVu ldv = new LoaiDichVu();
+					ldv.setMaLoaiDV(maloaidv);
+					ldv.setTenLoaiDV(tenloaidv);
+					DonViTinh dvt = new DonViTinh();
+					dvt.setMaDVT(madvt);
+					dvt.setTenDVT(tendvt);
+					
+					DichVu dv = new DichVu(madv,tenDV,giaDV,ldv,dvt);
+					dsDichVu.add(dv);
+				}
+			}catch (SQLException e) {
+				e.printStackTrace();
 			}
-		}catch (SQLException e) {
-			e.printStackTrace();
+			return dsDichVu;
 		}
-		return dsDichVu;
-	}
 	
 	public ArrayList<DichVu> getDichVuTheoLoai(String loaiDV){
 		ArrayList<DichVu> dsDvTheoLoai = new ArrayList<>();
 		try {
 			ConnectDB.getInstance().connect();
 			Connection con =  ConnectDB.getConnection();
-			String sql = "Select * from DICHVU where loaiDV = ?";
+			String sql = "select dv.maDV, dv.tenDV, dv.giaDV,ldv.maLoaiDV ,ldv.tenLoaiDV,dvt.maDVT ,dvt.tenDVT "
+					+ "from DichVu dv join LoaiDichVu ldv on dv.maLoaiDV = ldv.maLoaiDV "
+					+ "	join DonViTinh dvt on dvt.maDVT = dv.maDVT where ldv.tenLoaiDV = ?";
 			PreparedStatement stmt = con.prepareStatement(sql);
 			stmt.setString(1,loaiDV);
 			ResultSet rs = stmt.executeQuery();
@@ -179,8 +236,19 @@ public class QuanLyDatPhong_DAO {
 				String madv = rs.getString(1);
 				String tenDV = rs.getString(2);
 				double giaDV = rs.getDouble(3);
-				String loaidv = rs.getString(4);
-				DichVu dv = new DichVu(madv,tenDV,giaDV,loaidv);
+				String maloaidv = rs.getString(4);
+				String tenloaidv = rs.getString(5);
+				String madvt = rs.getString(6);
+				String tendvt = rs.getString(7);
+				
+				LoaiDichVu ldv = new LoaiDichVu();
+				ldv.setMaLoaiDV(maloaidv);
+				ldv.setTenLoaiDV(tenloaidv);
+				DonViTinh dvt = new DonViTinh();
+				dvt.setMaDVT(madvt);
+				dvt.setTenDVT(tendvt);
+				
+				DichVu dv = new DichVu(madv,tenDV,giaDV,ldv,dvt);
 				dsDvTheoLoai.add(dv);
 			}
 		}catch (SQLException e) {
@@ -327,4 +395,5 @@ public class QuanLyDatPhong_DAO {
 			}
 			return n>0;
 		}
+	 
 }

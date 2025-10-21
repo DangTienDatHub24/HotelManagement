@@ -141,13 +141,11 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	private JTable tblPhongChon;
 	private JTable tblPhongThem;
 	private JTable tblDichVu;
-	private JTextField txtTen,txtSoCCCD,txtQueQuan,txtDiaChi,txtEmail, txtSoDienThoai,txtMess;
+	private JTextField txtTen,txtSoCCCD,txtDiaChi,txtEmail, txtSoDienThoai,txtMess;
 	private JComboBox cmbGioiTinh, cmbQuocTich, cmbQueQuan;
 	private DatePicker datePickerNgaySinh, datePickerCheckIn, datePickerCheckOut;
 	private TimePicker timePickerCheckIn, timePickerCheckOut; 
-	
-	private LocalDateTime lastValidCheckIn = null;
-	private LocalDateTime lastValidCheckOut = null;
+
 	
 
 
@@ -607,7 +605,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		for (Phong ph : dsPhongTheoTang) {
 			if (ph.getTang()!= tang) continue;
 			String tenPhong = "Phòng " + ph.getSoPhong();
-			String trangThai = ph.getTrangThai();
+			String trangThai = ph.getTrangThai().getTenTrangThai();
 			JPanel roomPanel = new JPanel(new BorderLayout());
 			roomPanel.setPreferredSize(new Dimension(200,220));
 			
@@ -656,7 +654,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			for (Phong p : dsPhong) {
 				if (p.getTang() != t) continue;
 				String tenPhong = "Phòng " + p.getSoPhong();
-				String trangThai = p.getTrangThai();
+				String trangThai = p.getTrangThai().getTenTrangThai();
 				
 				JPanel roomPanel = new JPanel(new BorderLayout());
 				roomPanel.setPreferredSize(new Dimension(200,220));
@@ -695,6 +693,10 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    timePickerCheckOut.setPreferredSize(pickerSize);
 					    datePickerCheckOut.setMaximumSize(pickerSize);
 					    timePickerCheckOut.setMaximumSize(pickerSize);
+					    
+					    timePickerCheckIn.getComponentTimeTextField().setEditable(true);
+					    timePickerCheckOut.getComponentTimeTextField().setEditable(true);
+
 
 
 					    JPanel pTTDat = new JPanel(new BorderLayout());
@@ -925,6 +927,53 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    Font fontMess = txtMess.getFont();
 					    txtMess.setFont(new Font(fontMess.toString(), Font.ITALIC, 14));
 					    txtMess.setForeground(Color.RED);
+					    JButton btnKiemTra = new JButton("Kiểm tra khách hàng");
+					    bMess.add(Box.createHorizontalStrut(40));
+					    bMess.add(btnKiemTra);
+					    btnKiemTra.setBackground(new Color(186, 196, 47));
+					    txtTen.setEditable(false);
+					    cmbGioiTinh.setEnabled(false);
+					   
+					    cmbQueQuan.setEnabled(false);
+					    datePickerNgaySinh.setEnabled(false);
+					    cmbQuocTich.setEnabled(false);
+					    txtDiaChi.setEditable(false);
+					    txtEmail.setEditable(false);
+					    txtSoDienThoai.setEditable(false);
+					    txtSoCCCD.setFocusable(true);
+					    
+					    btnKiemTra.addActionListener(a->{
+					    	String soCCCD = txtSoCCCD.getText().trim();
+					    	if (qlKhachHang_dao.kiemTraKhachHangTrongDB(soCCCD)) {
+					    		txtSoCCCD.setEditable(false);
+					    		JOptionPane.showMessageDialog(this,"Khách hàng đã có trong hệ thống");
+					    		KhachHang kh = qlKhachHang_dao.getKHTheoCCCD(soCCCD);
+					    		txtTen.setText(kh.getHoTen());
+					    		txtSoCCCD.setText(kh.getSoCCCD());					    	
+					    		datePickerNgaySinh.setDate(kh.getNgaySinh());
+					    		cmbGioiTinh.setSelectedItem(kh.getGioiTinh());
+					    		cmbQueQuan.setSelectedItem(kh.getQueQuan());
+					    		cmbQuocTich.setSelectedItem(kh.getQuocTich());
+					    		txtDiaChi.setText(kh.getDiaChi());
+					    		txtEmail.setText(kh.getEmail());
+					    		txtSoDienThoai.setText(kh.getSoDienThoai());
+					    						    							   
+					    	}else {
+					    		JOptionPane.showMessageDialog(this,"Khách hàng chưa có trong hệ thống! Vui lòng nhập thông tin khách hàng");
+					    		txtTen.setEditable(true);
+							    cmbGioiTinh.setEnabled(true);							   
+							    cmbQueQuan.setEnabled(true);
+							    datePickerNgaySinh.setEnabled(true);
+							    cmbQuocTich.setEnabled(true);
+							    txtDiaChi.setEditable(true);
+							    txtEmail.setEditable(true);
+							    txtSoDienThoai.setEditable(true);
+							    txtSoCCCD.setFocusable(true);
+					    		
+					    	}
+					    });
+					    
+					    
 					    bMess.setAlignmentX(Component.LEFT_ALIGNMENT);
 					    bMess.setAlignmentY(Component.TOP_ALIGNMENT);		
 					    
@@ -947,10 +996,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    
 					   
 					    
-					    cmbTang.addItem("");
-					    for (Integer tang : dsTang) {
-					    	cmbTang.addItem("Tầng "+tang);
-					    }
+					   
 					    
 					   
 
@@ -977,24 +1023,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					 
 					    pTTDat.add(thongTinPhongThem,BorderLayout.EAST);
 					    
-					    cmbTang.addActionListener(a->{
-					    	String selectedItem = (String) cmbTang.getSelectedItem();
-					    	if (selectedItem.equals("")) {
-					    		mdlPhongThem.setRowCount(0);
-					    	}else {
-					    		int tangChon = Integer.parseInt(selectedItem.replace("Tầng ", ""));
-					    		ArrayList<Phong> dsPhongTrong = qlDatPhong_dao.getPhongTrongTheoTang(tangChon);
-					    		mdlPhongThem.setRowCount(0);
-					    		for (Phong ph : dsPhongTrong) {
-					    			DecimalFormat df = new DecimalFormat("#,###");
-					    			String giaFormatted = df.format(ph.getGiaPhong()) + " VNĐ";
-					    			Object[] row = {ph.getMaPhong(),ph.getSoPhong(),ph.getLoaiPhong(),giaFormatted};
-					    			mdlPhongThem.addRow(row);
-					    		}
-					    		
-					    		
-					    	}
-					    });
+					   
 					    b7.setAlignmentX(Component.CENTER_ALIGNMENT);
 					    b7.setAlignmentY(Component.CENTER_ALIGNMENT);
 					    
@@ -1043,7 +1072,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    b9.add(scrPhongChon);
 					    
 					    DecimalFormat df = new DecimalFormat("#,###");
-					    String giaFormatted = df.format(p.getGiaPhong()) + " VNĐ";
+					    String giaFormatted = df.format(p.getLoaiPhong().getGiaPhong()) + " VNĐ";
 					    
 					 
 
@@ -1051,7 +1080,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    Object[] row = {
 					        p.getMaPhong(),
 					        "Phòng " + p.getSoPhong(),
-					        p.getLoaiPhong(),
+					        p.getLoaiPhong().getTenLoaiPhong(),
 					        p.getTang(),
 					        giaFormatted,
 					        "",""
@@ -1090,7 +1119,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					   bangDichVu.add(b11 = Box.createHorizontalBox());
 					   bangDichVu.setBorder(BorderFactory.createTitledBorder(vien,"Thông tin dịch vụ của phòng"));
 					   bangDichVu.add(b11 = Box.createHorizontalBox());
-					   String[] colDichVu = {"Số phòng","Tầng","Tên dịch vụ","Loại dịch vụ","Số lượng","Giá","Thời gian đặt"};
+					   String[] colDichVu = {"Số phòng","Tầng","Tên dịch vụ","Loại dịch vụ","Số lượng","Đơn vị tính","Giá","Thời gian đặt"};
 					   mdlDichVu = new DefaultTableModel(colDichVu,0 );
 					   JScrollPane scrDichVu = new JScrollPane(tblDichVu);
 					   scrDichVu.setViewportView(tblDichVu = new JTable(mdlDichVu));
@@ -1162,10 +1191,14 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					   b14.setAlignmentY(Component.TOP_ALIGNMENT);
 					   
 					   JPanel nutHoanThanh = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 30));
-					   JButton btnDatPhong = new JButton("ĐẶT PHÒNG");
+					   JButton btnDatPhong = new JButton("NHẬN PHÒNG");
 					   btnDatPhong.setBackground(new Color(42, 98, 120));
 					   btnDatPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
 					   btnDatPhong.setForeground(Color.white);
+					   JButton btnDatTruoc = new JButton("ĐẶT TRƯỚC");
+					   btnDatTruoc.setBackground(new Color(255, 5, 5));
+					   btnDatTruoc.setFont(new Font("Segoe UI", Font.BOLD, 20));
+					   btnDatTruoc.setForeground(Color.white);
 					   JButton btnHuy = new JButton("HỦY");
 					   btnHuy.setBackground(new Color(64, 16, 48));
 					   btnHuy.setFont(new Font("Segoe UI", Font.BOLD, 20));
@@ -1173,6 +1206,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					  
 
 					   nutHoanThanh.add(btnDatPhong);
+					   nutHoanThanh.add(btnDatTruoc);
 					   nutHoanThanh.add(btnHuy);
 
 					   pFooter.add(nutHoanThanh, BorderLayout.SOUTH);
@@ -1242,6 +1276,28 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    });
 					    
 					    
+					    cmbTang.addItem("");
+					    for (Integer tang : dsTang) {
+					    	cmbTang.addItem("Tầng "+tang);
+					    }
+					    
+					    cmbTang.addActionListener(a->{
+					    	String selectedItem = (String) cmbTang.getSelectedItem();
+					    	if (selectedItem.equals("")) {
+					    		mdlPhongThem.setRowCount(0);
+					    	}else {
+					    		int tangChon = Integer.parseInt(selectedItem.replace("Tầng ", ""));
+					    		ArrayList<Phong> dsPhongTrong = qlDatPhong_dao.getPhongTrongTheoTang(tangChon);
+					    		mdlPhongThem.setRowCount(0);
+					    		for (Phong ph : dsPhongTrong) {					    								    		
+					    			Object[] dong = {ph.getMaPhong(),ph.getSoPhong(),ph.getLoaiPhong().getTenLoaiPhong(),giaFormatted};
+					    			mdlPhongThem.addRow(dong);
+					    		}
+					    		
+					    		
+					    	}
+					    });
+					    
 						   btnThem.addActionListener(a->{
 						    	int dongChon = tblPhongThem.getSelectedRow();
 						    	if (dongChon != -1) {
@@ -1270,10 +1326,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						                
 						              
 						                
-						                if (ngayGioCheckIn.isAfter(ngayGioCheckOut)) {
-						                	JOptionPane.showMessageDialog(this,"Ngày giờ check in phải trước ngày giờ check out");
-						                	return;
-						                }
+						                
 						                String thoiGianCheckOut = ngayGioCheckOut.format(formatter);
 
 						    	Object[] thongTinChon = {maphong,"Phòng "+tenphong,loaiphong,tang.replaceAll("Tầng ", "")
@@ -1295,9 +1348,12 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 							    if (dongChon == -1 || dongChon == 0) {
 							        return; 
 							    } else {
+							    	   String soPhongXoa = tblPhongChon.getValueAt(dongChon,1).toString();
 							        mdlPhongChon.removeRow(dongChon); 
-							        int soLuongPhongDat = mdlPhongChon.getRowCount();
+							        int soLuongPhongDat = mdlPhongChon.getRowCount();							     
+							        cmbPhongChonDichVu.removeItem(soPhongXoa);
 							        lblSo.setText(String.valueOf(soLuongPhongDat));
+							        
 							    }
 							});
 					    
@@ -1347,8 +1403,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					                		itemChonPhong.toString(),
 					                    tang,
 					                    dsdv.getTenDV(),
-					                    dsdv.getLoaiDV(),
-					                    soLuongDV,
+					                    dsdv.getLoaiDichVu().getTenLoaiDV(),
+					                    soLuongDV,dsdv.getDonViTinh().getTenDVT(),
 					                    df.format(dsdv.getGiaDV()),
 					                    thoiGianCheckIn
 					                };
@@ -1366,7 +1422,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    
 					    
 					    btnDatPhong.addActionListener(a->{
-					    	if (validData()) {
+					    	if (validData(true)) {
 					    		try {
 					    			if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
 						    			KhachHang kh = revertFromField(true);
@@ -1376,7 +1432,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd)) {
 						    				themChiTietPhieuDatPhong(pd);
 						    				loadTatCaPhong(pMainCenter);
-						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công! Đã lưu khách hàng mới vào hệ thống");
+						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
 						    				datPhong.dispose();
 						    				
 						    				
@@ -1387,7 +1443,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
 						    					themChiTietPhieuDatPhong(pd);
 						    					loadTatCaPhong(pMainCenter);
-						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công! Khách hàng đã có thông tin trong hệ thống");
+						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
 							    				datPhong.dispose();
 						    				}
 						    			}
@@ -1397,7 +1453,39 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 									}
 					    		}
 					    		
-					    	
+					    });
+					    
+					    btnDatTruoc.addActionListener(a->{
+					    	if (validData(false)) {
+					    		try {
+					    			if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
+						    			KhachHang kh = revertFromField(true);
+						    			PhieuDatPhong pd = taoPhieuDat(kh);
+						    			
+						    			
+						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd)) {
+						    				themChiTietPhieuDatPhong(pd);
+						    				loadTatCaPhong(pMainCenter);
+						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
+						    				datPhong.dispose();
+						    				
+						    				
+						    				}
+						    			}else {
+						    				KhachHang kh = revertFromField(false);
+						    				PhieuDatPhong pd = taoPhieuDat(kh);
+						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
+						    					themChiTietPhieuDatPhong(pd);
+						    					loadTatCaPhong(pMainCenter);
+						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
+							    				datPhong.dispose();
+						    				}
+						    			}
+						    		}catch (Exception ex) {
+										ex.printStackTrace();
+										JOptionPane.showMessageDialog(this,"Đã có lỗi xảy ra trong lúc đặt phòng");
+									}
+					    		}
 					    });
 					    
 					    btnXoaDichVu.addActionListener(a->{
@@ -1411,44 +1499,133 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    });
 					
 					    
+				
 					    datePickerCheckIn.addDateChangeListener(a -> {
-					    	int phongChon = tblPhongChon.getSelectedRow();
-					    	if (phongChon == -1) {
-					    		phongChon = 0;
-					    	}
-						    capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut, mdlPhongChon,mdlDichVu,mdlPhongChon.getValueAt(phongChon, 1).toString());
-						});
+					    	int phongChon = tblPhongChon.getSelectedRow();					    	
+							if (phongChon == -1) phongChon = 0;							        					    
+					    	
+					     
+					        LocalDate ngayCheckIn = datePickerCheckIn.getDate();
+					        LocalDate ngayCheckOut = datePickerCheckOut.getDate();
 
-						timePickerCheckIn.addTimeChangeListener(a -> {
-							int phongChon = tblPhongChon.getSelectedRow();
-					    	if (phongChon == -1) {
-					    		phongChon = 0;
-					    	}
-							 capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut, mdlPhongChon,mdlDichVu,mdlPhongChon.getValueAt(phongChon, 1).toString());
-						});
+					        if (ngayCheckIn == null) return;
 
-						datePickerCheckOut.addDateChangeListener(a -> {
-							int phongChon = tblPhongChon.getSelectedRow();
-					    	if (phongChon == -1) {
-					    		phongChon = 0;
-					    	}
-							 capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut, mdlPhongChon,mdlDichVu,mdlPhongChon.getValueAt(phongChon, 1).toString());
-						});
+					        if (ngayCheckIn.isBefore(LocalDate.now())) {
+					            JOptionPane.showMessageDialog(this,"Ngày check-in phải sau ngày hiện tại");
+					            datePickerCheckIn.clear();
+					            return;
+					        }
 
-						timePickerCheckOut.addTimeChangeListener(a -> {
-							int phongChon = tblPhongChon.getSelectedRow();
-					    	if (phongChon == -1) {
-					    		phongChon = 0;
-					    	}
-							 capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut, mdlPhongChon,mdlDichVu,mdlPhongChon.getValueAt(phongChon, 1).toString());
-						});
+					        if (ngayCheckOut != null && ngayCheckIn.isAfter(ngayCheckOut)) {
+					            JOptionPane.showMessageDialog(this,"Ngày check-in phải trước ngày check-out");
+					            datePickerCheckIn.clear();
+					            return;
+					        }
+					        
+					        if (tblPhongThem.getSelectedRow() == -1) {
+					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
+					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(),phongChon);
+					        }
+
+					    });
+
+					  
+					    timePickerCheckIn.addTimeChangeListener(a -> {
+					    	int phongChon = tblPhongChon.getSelectedRow();					    	
+							if (phongChon == -1) phongChon = 0;							        					    
+					    	
+
+					        LocalDate ngayCheckIn = datePickerCheckIn.getDate();
+					        LocalDate ngayCheckOut = datePickerCheckOut.getDate();
+					        LocalTime gioCheckIn = timePickerCheckIn.getTime();
+					        LocalTime gioCheckOut = timePickerCheckOut.getTime();
+
+					        if (ngayCheckIn == null || gioCheckIn == null) return;
+
+					        
+					        if (ngayCheckIn.isEqual(LocalDate.now()) && !(gioCheckIn.isAfter(LocalTime.now()))) {
+					        	 JOptionPane.showMessageDialog(this,"Giờ check-in phải sau giờ hiện tại");
+						            timePickerCheckIn.clear();
+						            return;
+					        }
+					      
+					        if (ngayCheckOut != null && ngayCheckIn.isEqual(ngayCheckOut)
+					                && gioCheckOut != null && !gioCheckIn.isBefore(gioCheckOut)) {
+					            JOptionPane.showMessageDialog(this,"Giờ check-in phải trước giờ check-out");
+					            timePickerCheckIn.clear();
+					            return;
+					        }
+
+					        if (tblPhongThem.getSelectedRow() == -1) {
+					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
+					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(),phongChon);
+					        }
+					    });
+
 					 
+					    datePickerCheckOut.addDateChangeListener(a -> {
+					    	int phongChon = tblPhongChon.getSelectedRow();					    	
+							if (phongChon == -1) phongChon = 0;							        					    
+					    	
+					    	
+					        LocalDate ngayCheckOut = datePickerCheckOut.getDate();
+					        LocalDate ngayCheckIn = datePickerCheckIn.getDate();
+
+					        if (ngayCheckOut == null) return;
+
+					        if (ngayCheckOut.isBefore(LocalDate.now())) {
+					            JOptionPane.showMessageDialog(this,"Ngày check-out phải sau ngày hiện tại");
+					            datePickerCheckOut.clear();
+					            return;
+					        }
+
+					        if (ngayCheckIn != null && ngayCheckOut.isBefore(ngayCheckIn)) {
+					            JOptionPane.showMessageDialog(this,"Ngày check-out phải sau ngày check-in");
+					            datePickerCheckOut.clear();
+					            return;
+					        }
+
+					        if (tblPhongThem.getSelectedRow() == -1) {
+					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
+					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(),phongChon);
+					        }
+					    });
+
+				
+					    timePickerCheckOut.addTimeChangeListener(a -> {
+					    	int phongChon = tblPhongChon.getSelectedRow();					    	
+							if (phongChon == -1) phongChon = 0;							        					    
+					    	
+
+					        LocalDate ngayCheckIn = datePickerCheckIn.getDate();
+					        LocalDate ngayCheckOut = datePickerCheckOut.getDate();
+					        LocalTime gioCheckIn = timePickerCheckIn.getTime();
+					        LocalTime gioCheckOut = timePickerCheckOut.getTime();
+
+					        if (ngayCheckOut == null || gioCheckOut == null) return;
+
+					 
+					        if (ngayCheckIn != null && ngayCheckIn.isEqual(ngayCheckOut)
+					                && gioCheckIn != null && !gioCheckOut.isAfter(gioCheckIn)) {
+					            JOptionPane.showMessageDialog(this,"Giờ check-out phải sau giờ check-in");
+					            timePickerCheckOut.clear();
+					            return;
+					        }
+
+					        if (tblPhongThem.getSelectedRow() == -1) {
+					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
+					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(), phongChon);
+					        }
+					    });
+
 					    
 						
 					    
 					datPhong.setVisible(true);
 					    
 					});
+					
+					
 
 					
 					
@@ -1511,75 +1688,37 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	
 	
 	private void capNhatThoiGianPhong(DatePicker datePickerCheckIn, TimePicker timePickerCheckIn,
-            DatePicker datePickerCheckOut, TimePicker timePickerCheckOut,
-            DefaultTableModel mdlPhongChon, DefaultTableModel mdlDichVu, String soPhong) {
-		
-		
+	        DatePicker datePickerCheckOut, TimePicker timePickerCheckOut,
+	        DefaultTableModel mdlPhongChon, DefaultTableModel mdlDichVu, String soPhong, int phongChon) {
 
-			LocalDate ngayCheckIn = datePickerCheckIn.getDate();
-			LocalTime gioCheckIn  = timePickerCheckIn.getTime();
-			LocalDate ngayCheckOut = datePickerCheckOut.getDate();
-			LocalTime gioCheckOut  = timePickerCheckOut.getTime();
-			
-		
-			if (ngayCheckIn == null || gioCheckIn == null || ngayCheckOut == null || gioCheckOut == null) {
-			return; 
-			}
-			
-			
-			LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
-			LocalDateTime checkOut = LocalDateTime.of(ngayCheckOut, gioCheckOut);
-			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
-			String thoiGianCheckIn = checkIn.format(formatter);
-			String thoiGianCheckOut = checkOut.format(formatter);
-			
-			if (checkIn.isAfter(LocalDateTime.now())){{
-				if (lastValidCheckIn != null) {
-					JOptionPane.showMessageDialog(this,"Ngày check in phải sau ngày hiện tại");
-				}
-			}
+	    LocalDate ngayCheckIn = datePickerCheckIn.getDate();
+	    LocalTime gioCheckIn  = timePickerCheckIn.getTime();
+	    LocalDate ngayCheckOut = datePickerCheckOut.getDate();
+	    LocalTime gioCheckOut  = timePickerCheckOut.getTime();
 
-			if (checkOut.isBefore(checkIn)) {
-				 if (lastValidCheckIn != null) {
-			            datePickerCheckIn.setDate(lastValidCheckIn.toLocalDate());
-			            timePickerCheckIn.setTime(lastValidCheckIn.toLocalTime());
-			        }
-			        if (lastValidCheckOut != null) {
-			            datePickerCheckOut.setDate(lastValidCheckOut.toLocalDate());
-			            timePickerCheckOut.setTime(lastValidCheckOut.toLocalTime());
-			        }
+	    if (ngayCheckIn == null || gioCheckIn == null || ngayCheckOut == null || gioCheckOut == null) {
+	        return; 
+	    }
 
-			JOptionPane.showMessageDialog(null, "Check-out phải sau check-in");
-		
-			return;
-			}
-			}
-			
-		
-			  lastValidCheckIn = checkIn;
-			    lastValidCheckOut = checkOut;
+	    LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
+	    LocalDateTime checkOut = LocalDateTime.of(ngayCheckOut, gioCheckOut);
+	    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+	    String thoiGianCheckIn = checkIn.format(formatter);
+	    String thoiGianCheckOut = checkOut.format(formatter);
 
-			
-		
-			int row = tblPhongChon.getSelectedRow();
-		
-			if (row ==-1) {
-				row = 0;
-				mdlPhongChon.setValueAt(thoiGianCheckIn, row, 5); 
-				mdlPhongChon.setValueAt(thoiGianCheckOut, row, 6); 
-			}else {
-				mdlPhongChon.setValueAt(thoiGianCheckIn, row, 5); 
-				mdlPhongChon.setValueAt(thoiGianCheckOut, row, 6); 
-			}
-			
-		
-			for (int i =0;i<mdlDichVu.getRowCount();i++) {
-				if (mdlDichVu.getValueAt(i, 0).toString().equalsIgnoreCase(soPhong)) {
-					mdlDichVu.setValueAt(thoiGianCheckIn, i, 6);
-				}
-			
-		}
+
+	   
+	    mdlPhongChon.setValueAt(thoiGianCheckIn, phongChon, 5); 
+	    mdlPhongChon.setValueAt(thoiGianCheckOut, phongChon, 6); 
+
+	    for (int i = 0; i < mdlDichVu.getRowCount(); i++) {
+	        if (mdlDichVu.getValueAt(i, 0).toString().equalsIgnoreCase(soPhong)) {
+	            mdlDichVu.setValueAt(thoiGianCheckIn, i, 6);
+	        }
+	    }
 	}
+			
+	
 		
 	
 	private void showMessage(String message, JTextField tf) {
@@ -1639,7 +1778,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		return pd;	
 	}
 	
-	private boolean validData() {
+	private boolean validData(boolean nhanPhong) {
 		LocalDate ngayCheckIn = datePickerCheckIn.getDate();
 		LocalTime gioCheckIn = timePickerCheckIn.getTime();
 		LocalDate ngayCheckOut = datePickerCheckOut.getDate();
@@ -1666,12 +1805,26 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			showMessage("",txtMess);
 		}
 		
+		if (nhanPhong) {
+			if (!(LocalDateTime.of(ngayCheckIn,gioCheckIn).isEqual(LocalDateTime.now()))) {
+				JOptionPane.showMessageDialog(this,"Không thể nhận phòng trong tương lai. Bạn có thể Đặt trước hoặc cập nhật giờ nhận về giờ hiện tại để nhận phòng.");
+				return false;
+			}
+		}else {
+			if (!(LocalDateTime.of(ngayCheckIn,gioCheckIn).isAfter(LocalDateTime.now()))) {
+				JOptionPane.showMessageDialog(this,"Không thể đặt trước phòng trong quá khứ. Bạn hãy cập nhật ngày giờ check-in sau ngày hiện tại để đặt trước phòng.");
+				return false;
+			}
+		}
+		
+		
 		if (ngayCheckOut == null || gioCheckOut == null) {
 			showMessage("Vui lòng chọn ngày giờ check out", txtMess);
 			return false;
 		}else {
 			showMessage("",txtMess);
 		}
+		
 		
 		if (!(tenKH.length()>0)) {
 			showMessage("Tên khách hàng không được trống", txtTen);

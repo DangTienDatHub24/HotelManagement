@@ -5,6 +5,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 import connectDB.ConnectDB;
@@ -68,12 +69,40 @@ public class QuanLyKhachHang_DAO {
 			stmt.setString(1,soCCCD);
 			ResultSet rs = stmt.executeQuery();
 			while (rs.next()) {
-				 kh = new KhachHang();
-				 kh.setMaKH(rs.getString("1"));
+				String maKH = rs.getString(1);
+				String tenKh = rs.getString(2);
+				LocalDate ngaySinh = rs.getDate(3).toLocalDate();
+				String gioiTinh = rs.getString(4);
+				String cccd = rs.getString(5);
+				String sdt = rs.getString(6);
+				String quocTich = rs.getString(7);
+				String email = rs.getString(8);
+				String diaChi = rs.getString(9);
+				String queQuan = rs.getString(10);
+				
+				kh = new KhachHang(maKH,tenKh,ngaySinh,gioiTinh,cccd,sdt,quocTich,email,diaChi,queQuan);
+				
 			}
 		}catch (SQLException e) {
 			e.printStackTrace();
 		}
 		return kh;
+	}
+	
+	public boolean kiemTraKhachHangTrongDB(String soCCCD) {
+		Connection con = ConnectDB.getInstance().getConnection();
+		PreparedStatement stmt = null;
+		boolean tonTai = false;
+		try {
+			stmt = con.prepareStatement("select * from KHACHHANG where soCCCD = ?");
+			stmt.setString(1, soCCCD);
+			ResultSet rs = stmt.executeQuery();
+			if (rs.next()) {
+				tonTai= true;
+			}
+		}catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return tonTai;
 	}
 }

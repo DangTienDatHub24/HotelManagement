@@ -158,7 +158,7 @@ public class login extends JFrame implements ActionListener, KeyListener {
 		NhanVien nv = login_dao.checkNhanVien(username, password);
 		if (nv!= null) {
 			tenNhanVien = nv.getHoTen();
-			chucVu = nv.getChucVu();
+			chucVu = nv.getChucVu().getTenChucVu();
 			maNhanVien = nv.getMaNV();
 		return true;	
 		}
