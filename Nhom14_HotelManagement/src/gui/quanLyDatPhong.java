@@ -674,7 +674,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					btnRoom.addActionListener(e -> {
 					    JDialog datPhong = new JDialog(this, "Đặt phòng", true); 
 					    datPhong.getContentPane().setBackground(new Color(224, 224, 224)); 
-					    datPhong.setSize(1400, 1000);
+					    datPhong.setSize(1400, 950);
 					    datPhong.setLocationRelativeTo(this); 
 					   
 					    datPhong.setLayout(new BorderLayout());
@@ -702,8 +702,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    timePickerCheckOut.getComponentTimeTextField().setEditable(true);
 					    timePickerCheckIn.getSettings().setAllowKeyboardEditing(true);
 					    timePickerCheckOut.getSettings().setAllowKeyboardEditing(true);
-
-
 
 
 					    JPanel pTTDat = new JPanel(new BorderLayout());
@@ -1491,7 +1489,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    			}
 						    		}catch (Exception ex) {
 										ex.printStackTrace();
-										JOptionPane.showMessageDialog(this,"Đã có lỗi xảy ra trong lúc đặt phòng");
+//										JOptionPane.showMessageDialog(this,"Đã có lỗi xảy ra trong lúc đặt phòng");
 									}
 					    		}
 					    		
@@ -2098,6 +2096,59 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    	}
 						    });
 						    
+						    //thong tin khach hang da dat phong
+						    
+						    datePickerCheckIn.setEnabled(false);
+						    datePickerCheckOut.setEnabled(false);
+						    timePickerCheckIn.setEnabled(false);
+						    timePickerCheckOut.setEnabled(false);
+						    
+						    //ngay gio checkin
+						    ArrayList<LocalDateTime> checkincheckout = qlDatPhong_dao.getcheckincheckot(p.getMaPhong());
+
+						 // Nếu có check-in
+						     LocalDateTime checkIn = checkincheckout.get(0);
+						     // LGoodDatePicker: DatePicker nhận LocalDate, TimePicker nhận LocalTime
+						     datePickerCheckIn.setDate(checkIn.toLocalDate());
+						     timePickerCheckIn.setTime(checkIn.toLocalTime());
+			
+
+						 // Nếu có check-ou
+						     LocalDateTime checkOut = checkincheckout.get(1);
+						         datePickerCheckOut.setDate(checkOut.toLocalDate());
+						         timePickerCheckOut.setTime(checkOut.toLocalTime());
+
+						 // Không cho sửa các TextField
+						    txtTen.setEditable(false);
+						    txtSoCCCD.setEditable(false);
+						    txtDiaChi.setEditable(false);
+						    txtEmail.setEditable(false);
+						    txtSoDienThoai.setEditable(false);
+
+						    // Không cho sửa DatePicker
+						    datePickerNgaySinh.setEnabled(false);
+
+						    // Không cho sửa ComboBox
+						    cmbQuocTich.setEnabled(false);
+						    cmbGioiTinh.setEnabled(false);
+						    cmbQueQuan.setEnabled(false);
+
+						   
+						    KhachHang kh = qlDatPhong_dao.getallthongtindatphong(p.getMaPhong());
+						    txtTen.setText(kh.getHoTen());
+						    txtSoCCCD.setText(kh.getSoCCCD());
+						    datePickerNgaySinh.setDate(kh.getNgaySinh());
+						    cmbQuocTich.setSelectedItem(kh.getQuocTich().toString());
+						    cmbGioiTinh.setSelectedItem(kh.getGioiTinh().toString());
+						    cmbQueQuan.setSelectedItem(kh.getQueQuan().toString());
+						    txtDiaChi.setText(kh.getDiaChi());
+						    txtEmail.setText(kh.getEmail());
+						    txtSoDienThoai.setText(kh.getSoDienThoai());
+						   
+
+
+
+
 							thongTinDatPhong.setVisible(true);
 					});
 					
@@ -2177,8 +2228,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	
 	private void themCacChiTiet(PhieuDatPhong pd, HoaDon hd) {
 	    DateTimeFormatter hienThiFmt = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
-	   
-
 	    for (int i = 0; i < mdlPhongChon.getRowCount(); i++) {	      
 	            String maPhong = mdlPhongChon.getValueAt(i, 0).toString();
 	            Phong ph = new Phong();
@@ -2189,11 +2238,15 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	            LocalDateTime ngayNhanPhong = LocalDateTime.parse(strNgayCheckIn, hienThiFmt);
 	            LocalDateTime ngayTraPhong = LocalDateTime.parse(strNgayCheckOut, hienThiFmt);
 	         
-	            Double giaPhong =Double.parseDouble(mdlPhongChon.getValueAt(i, 4).toString()); 
+	            
+	            String giaphong = mdlPhongChon.getValueAt(i, 4).toString();
+	            String giaphongbovnd = giaphong.replaceAll(" VNĐ","");
+	            String giaphongfinal = giaphongbovnd.replaceAll(",","" );
+	            Double giaphongfinal2  = Double.parseDouble(giaphongfinal) ;
 	            qlDatPhong_dao.capNhatTrangThaiPhong("TT002", ph.getMaPhong());	     
 	            ChiTietPhieuDatPhong ctpd = new ChiTietPhieuDatPhong(pd, ph, ngayNhanPhong, ngayTraPhong);
 	            
-	            ChiTietHoaDonPhong cthdp = new ChiTietHoaDonPhong(hd,ph,1,ngayNhanPhong,ngayTraPhong,giaPhong);
+	            ChiTietHoaDonPhong cthdp = new ChiTietHoaDonPhong(hd,ph,1,ngayNhanPhong,ngayTraPhong,giaphongfinal2);
 	            qlDatPhong_dao.taoChiTietDatPhong(ctpd);
 	            qlDatPhong_dao.taoChiTietHoaDonPhong(cthdp);
 	    }
@@ -2215,9 +2268,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	    	qlDatPhong_dao.taoChiTietHoaDonDichVu(cthddv);
 	    }
 	}
-
-
-	
 	
 	//--------------------------------------------- Hàm khởi tạo khách hàng mới chia ra 2 trường hợp 
 	//--------------------nếu chưa có khách hàng trong DB thì tạo mã khách hàng mới còn có rồi thì lấy mã khách hàng theo số CCCD ----------------//
@@ -2282,8 +2332,9 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		}
 		
 		if (nhanPhong) {
+			LocalDateTime now = LocalDateTime.now();
 		    LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
-		    if (checkIn.isAfter(LocalDateTime.now())) {
+		    if ((checkIn.isBefore(now.minusSeconds(50)))) {
 		        JOptionPane.showMessageDialog(this,
 		            "Không thể nhận phòng trong tương lai. Bạn có thể Đặt trước hoặc cập nhật giờ nhận về giờ hiện tại để nhận phòng.");
 		        datePickerCheckIn.setDateToToday();
