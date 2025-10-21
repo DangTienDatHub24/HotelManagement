@@ -13,9 +13,12 @@ import java.util.ArrayList;
 import com.sun.jdi.connect.Connector;
 
 import connectDB.ConnectDB;
+import entity.ChiTietHoaDonDichVu;
+import entity.ChiTietHoaDonPhong;
 import entity.ChiTietPhieuDatPhong;
 import entity.DichVu;
 import entity.DonViTinh;
+import entity.HoaDon;
 import entity.KhachHang;
 import entity.LoaiDichVu;
 import entity.LoaiPhong;
@@ -349,12 +352,12 @@ public class QuanLyDatPhong_DAO {
 		PreparedStatement stmt = null;
 		int n = 0;
 		try {
-			stmt = con.prepareStatement("insert into PHIEUDATPHONG (maDatPhong,maKH,maNV,ngayXuatPhieu) values (?,?,?,?)");
+			stmt = con.prepareStatement("insert into PHIEUDATPHONG (maDatPhong,maKH,maNV,ngayXuatPhieu, trangThai) values (?,?,?,?,?)");
 			stmt.setString(1, pd.getMaDatPhong());
 			stmt.setString(2, pd.getKhachHang().getMaKH());
 			stmt.setString(3,pd.getNhanVien().getMaNV());
 			stmt.setTimestamp(4,Timestamp.valueOf(pd.getNgayXuatPhieu()));
-			
+			stmt.setString(5, "Đã nhận phòng");
 			n = stmt.executeUpdate();
 		}catch (SQLException e) {
 			e.printStackTrace();
@@ -386,7 +389,7 @@ public class QuanLyDatPhong_DAO {
 			PreparedStatement stmt = null;
 			int n = 0;
 			try {
-				stmt = con.prepareStatement("update PHONG set trangThai = ? where maPhong = ?");
+				stmt = con.prepareStatement("update PHONG set maTrangThai = ? where maPhong = ?");
 				stmt.setString(1, trangThai);
 				stmt.setString(2, maPhong);
 				n = stmt.executeUpdate();
@@ -396,4 +399,115 @@ public class QuanLyDatPhong_DAO {
 			return n>0;
 		}
 	 
+	 public String taoMaHoaDon() {
+		 String maHoaDon = "";
+		 try {
+			 ConnectDB.getInstance();
+			 Connection con = ConnectDB.getConnection();
+			 String sql = "select top 1 maHoaDon from HoaDon order by maHoaDon desc";
+			 Statement statement = con.createStatement();
+			 ResultSet rs = statement.executeQuery(sql);
+			 if (rs.next()) {
+				 maHoaDon = rs.getString(1);
+			 }
+		 }catch (SQLException e) {
+			e.printStackTrace();
+		}
+		 
+		 if (maHoaDon == null) {
+			 return "HD001";
+		 }
+		 
+		 int soHoaDon = Integer.parseInt(maHoaDon.replaceAll("HD",""));
+		 int soHoaDonMoi = soHoaDon+1;
+		 String maHoaDonCuoiCung = String.format("HD%03d",soHoaDonMoi );
+		 return maHoaDonCuoiCung;
+	 }
+	 
+	 public boolean taoHoaDon(HoaDon hd) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+		    try {
+		        String sql = "INSERT INTO HoaDon(maHoaDon, maDatPhong, maKH, maNV, ngayLap, trangThai) "
+		                   + "VALUES(?,?,?,?,?,?)";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, hd.getMaHoaDon());
+		        stmt.setString(2, hd.getPhieuDatPhong().getMaDatPhong());
+		        stmt.setString(3, hd.getKhachHang().getMaKH());
+		        stmt.setString(4, hd.getNhanVien().getMaNV());
+		        stmt.setTimestamp(5, Timestamp.valueOf(hd.getNgayLap()));
+		        stmt.setString(6, hd.getTrangThai());
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
+	 
+	 public boolean taoChiTietHoaDonPhong(ChiTietHoaDonPhong cthdp) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+		    try {
+		        String sql = "INSERT INTO ChiTietHoaDonPhong(maHoaDon, maPhong, soLuong, thoiGianNhan, thoiGianTra, donGia) "
+		                   + "VALUES(?,?,?,?,?,?)";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, cthdp.getHoaDon().getMaHoaDon());
+		        stmt.setString(2, cthdp.getPhong().getMaPhong());
+		        stmt.setInt(3, cthdp.getSoLuong());
+		        stmt.setTimestamp(4, Timestamp.valueOf(cthdp.getThoiGianNhan()));
+		        stmt.setTimestamp(5, Timestamp.valueOf(cthdp.getThoiGianTra()));
+		        stmt.setDouble(6, cthdp.getDonGia());
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
+	 
+	 public boolean taoChiTietHoaDonDichVu(ChiTietHoaDonDichVu cthddv) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+		    try {
+		        String sql = "INSERT INTO ChiTietHoaDonDichVu(maHD, maPhong, maDV, soLuong, gia, ngayDat) "
+		                   + "VALUES(?,?,?,?,?,?)";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, cthddv.getHoaDon().getMaHoaDon());
+		        stmt.setString(2, cthddv.getPhong().getMaPhong());
+		        stmt.setString(3, cthddv.getDichVu().getMaDV());
+		        stmt.setInt(4, cthddv.getSoLuong());
+		        stmt.setDouble(5, cthddv.getGia());
+		        stmt.setTimestamp(6, Timestamp.valueOf(cthddv.getNgayDat()));
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
+
+	 public String getMaDichVuTheoTen(String tenDichVu) {
+		String maDV = "";
+		try {
+			ConnectDB.getInstance().connect();
+			Connection con = ConnectDB.getConnection();
+			String sql = "select maDV from DichVu where tenDV = ?";
+			PreparedStatement stmt = con.prepareStatement(sql);
+			stmt.setString(1, tenDichVu);
+			ResultSet rs = stmt.executeQuery();
+			if (rs.next()) {
+				maDV = rs.getString(1);
+			}
+		}catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return maDV;
+	 }
+
+	 
 }
+
