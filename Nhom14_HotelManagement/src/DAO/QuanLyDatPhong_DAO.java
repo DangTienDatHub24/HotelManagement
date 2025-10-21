@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 import com.sun.jdi.connect.Connector;
@@ -507,7 +508,130 @@ public class QuanLyDatPhong_DAO {
 		}
 		return maDV;
 	 }
+	 public KhachHang getallthongtindatphong(String maphong) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    ResultSet rs = null;
+		    KhachHang khachHang = null;
+		    
+		    try {
+		        String sql = "SELECT TOP 1\r\n"
+		                + "    pd.maDatPhong,\r\n"
+		                + "    pd.ngayXuatPhieu,\r\n"
+		                + "    pd.trangThai AS trangThaiPhieuDat,\r\n"
+		                + "    kh.maKH,\r\n"
+		                + "    kh.hoTen,\r\n"
+		                + "    kh.soCCCD,\r\n"
+		                + "    kh.gioiTinh,\r\n"
+		                + "    kh.ngaySinh,\r\n"
+		                + "    kh.quocTich,\r\n"
+		                + "    kh.diaChi,\r\n"
+		                + "    kh.soDienThoai,\r\n"
+		                + "    kh.email,\r\n"
+		                + "    ct.maPhong,\r\n"
+		                + "    ct.ngayNhanPhong,\r\n"
+		                + "    ct.ngayTraPhong,\r\n"
+		                + "    lp.tenLoaiPhong,\r\n"
+		                + "    lp.giaPhong,\r\n"
+		                + "    hd.maHoaDon,\r\n"
+		                + "    hd.trangThai AS trangThaiHoaDon,\r\n"
+		                + "    cthdp.soLuong AS soPhong,\r\n"
+		                + "    cthdp.donGia,\r\n"
+		                + "    cthdp.thoiGianNhan,\r\n"
+		                + "    cthdp.thoiGianTra,\r\n"
+		                + "    dv.tenDV,\r\n"
+		                + "    cthddv.soLuong AS soLuongDV,\r\n"
+		                + "    cthddv.gia AS giaDV,\r\n"
+		                + "    cthddv.ngayDat AS ngayDatDV\r\n"
+		                + "FROM PhieuDatPhong pd\r\n"
+		                + "JOIN KhachHang kh ON pd.maKH = kh.maKH\r\n"
+		                + "JOIN ChiTietPhieuDatPhong ct ON pd.maDatPhong = ct.maDatPhong\r\n"
+		                + "JOIN Phong p ON ct.maPhong = p.maPhong\r\n"
+		                + "JOIN LoaiPhong lp ON p.maLoaiPhong = lp.maLoaiPhong\r\n"
+		                + "LEFT JOIN HoaDon hd ON hd.maDatPhong = pd.maDatPhong\r\n"
+		                + "LEFT JOIN ChiTietHoaDonPhong cthdp ON hd.maHoaDon = cthdp.maHoaDon AND cthdp.maPhong = p.maPhong\r\n"
+		                + "LEFT JOIN ChiTietHoaDonDichVu cthddv ON hd.maHoaDon = cthddv.maHD AND cthddv.maPhong = p.maPhong\r\n"
+		                + "LEFT JOIN DichVu dv ON cthddv.maDV = dv.maDV\r\n"
+		                + "WHERE ct.maPhong = ?\r\n"
+		                + "ORDER BY pd.ngayXuatPhieu DESC";
+		        
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maphong);  // Tham số maPhong
+		        
+		        rs = stmt.executeQuery();  // THAY executeUpdate() → executeQuery()
+		        
+		        if (rs.next()) {
+		            // CHỈ LẤY THÔNG TIN KHÁCH HÀNG
+		            khachHang = new KhachHang();
+		            khachHang.setMaKH(rs.getString("maKH"));
+		            khachHang.setHoTen(rs.getString("hoTen"));
+		            khachHang.setNgaySinh(rs.getDate("ngaySinh").toLocalDate());
+		            khachHang.setGioiTinh(rs.getString("gioiTinh"));
+		            khachHang.setSoCCCD(rs.getString("soCCCD"));
+		            khachHang.setSoDienThoai(rs.getString("soDienThoai"));
+		            khachHang.setQuocTich(rs.getString("quocTich"));
+		            khachHang.setEmail(rs.getString("email"));
+		            khachHang.setDiaChi(rs.getString("diaChi"));
+		            // queQuan không có trong SELECT → set null hoặc "" nếu cần
+		            khachHang.setQueQuan(rs.getString("queQuan"));  // Nếu thêm vào SQL
+		        }
+		        
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    } finally {
+		        // Đóng kết nối
+		        try {
+		            if (rs != null) rs.close();
+		            if (stmt != null) stmt.close();
+		            if (con != null) con.close();
+		        } catch (SQLException e) {
+		            e.printStackTrace();
+		        }
+		    }
+		    
+		    return khachHang;
+		}
+	 public ArrayList<LocalDateTime> getcheckincheckot(String maphong){
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    ResultSet rs = null;
+		    ArrayList<LocalDateTime> times = new ArrayList<>();
+		    
+		    try {
+		        String sql = "SELECT TOP 1 " +
+		                "ct.ngayNhanPhong, ct.ngayTraPhong " +
+		                "FROM PhieuDatPhong pd " +
+		                "JOIN ChiTietPhieuDatPhong ct ON pd.maDatPhong = ct.maDatPhong " +
+		                "WHERE ct.maPhong = ? " +
+		                "ORDER BY pd.ngayXuatPhieu DESC";
 
-	 
+		        
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maphong);
+		        
+		        rs = stmt.executeQuery();
+		        
+		        if (rs.next()) {
+		            // CHỈ LẤY CHECK-IN VÀ CHECK-OUT
+		            Timestamp checkIn = rs.getTimestamp("ngayNhanPhong");
+		            Timestamp checkOut = rs.getTimestamp("ngayTraPhong");
+		            
+		            // Convert sang LocalDateTime
+		            if (checkIn != null) {
+		                times.add(checkIn.toLocalDateTime());
+		            }
+		            if (checkOut != null) {
+		                times.add(checkOut.toLocalDateTime());
+		            }
+		        }
+		        
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    } 
+		    return times;  // Trả về ArrayList[checkIn, checkOut]
+		}
+	 public DichVu getallthongtindichvu(String maphong) {
+		 
+	 }
 }
 
