@@ -430,15 +430,16 @@ public class QuanLyDatPhong_DAO {
 		    PreparedStatement stmt = null;
 		    int n = 0;
 		    try {
-		        String sql = "INSERT INTO HoaDon(maHoaDon, maDatPhong, maKH, maNV, ngayLap, trangThai) "
-		                   + "VALUES(?,?,?,?,?,?)";
+		        String sql = "INSERT INTO HoaDon(maHoaDon, maDatPhong, maKH, maNV, ngayLap, thue, trangThai) "
+		                   + "VALUES(?,?,?,?,?,?,?)";
 		        stmt = con.prepareStatement(sql);
 		        stmt.setString(1, hd.getMaHoaDon());
 		        stmt.setString(2, hd.getPhieuDatPhong().getMaDatPhong());
 		        stmt.setString(3, hd.getKhachHang().getMaKH());
 		        stmt.setString(4, hd.getNhanVien().getMaNV());
 		        stmt.setTimestamp(5, Timestamp.valueOf(hd.getNgayLap()));
-		        stmt.setString(6, hd.getTrangThai());
+		        stmt.setDouble(6, 0.1);
+		        stmt.setString(7, hd.getTrangThai());
 
 		        n = stmt.executeUpdate();
 		    } catch (SQLException e) {
@@ -630,8 +631,64 @@ public class QuanLyDatPhong_DAO {
 		    } 
 		    return times;  // Trả về ArrayList[checkIn, checkOut]
 		}
-	 public DichVu getallthongtindichvu(String maphong) {
-		 
-	 }
+	 public ArrayList<ChiTietHoaDonDichVu> getAllThongTinDichVu(String maPhong) {
+		    ArrayList<ChiTietHoaDonDichVu> list = new ArrayList<>();
+
+		    String sql = "SELECT dv.tenDV, ldv.tenLoaiDV, cthddv.soLuong, dvt.tenDVT, cthddv.gia, cthddv.ngayDat " +
+		                 "FROM HoaDon hd " +
+		                 "JOIN ChiTietHoaDonDichVu cthddv ON hd.maHoaDon = cthddv.maHD " +
+		                 "JOIN PhieuDatPhong dp ON hd.maDatPhong = dp.maDatPhong " +
+		                 "JOIN DichVu dv ON dv.maDV = cthddv.maDV " +
+		                 "JOIN Phong p ON p.maPhong = cthddv.maPhong " +
+		                 "JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
+		                 "JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
+		                 "WHERE p.maPhong = ? " +
+		                 "ORDER BY dp.maDatPhong DESC";
+
+		    try (Connection con = ConnectDB.getConnection();
+		         PreparedStatement ps = con.prepareStatement(sql)) {
+
+		        ps.setString(1, maPhong);
+
+		        try (ResultSet rs = ps.executeQuery()) {
+		            while (rs.next()) {
+		                String tenDV = rs.getString("tenDV");
+		                String tenLoaiDV = rs.getString("tenLoaiDV");
+		                int soLuong = rs.getInt("soLuong");
+		                String tenDVT = rs.getString("tenDVT");
+		                double gia = rs.getDouble("gia");
+		                Timestamp ts = rs.getTimestamp("ngayDat");
+		                LocalDateTime ngayDat = ts != null ? ts.toLocalDateTime() : LocalDateTime.now();
+
+		                // Tạo đối tượng DichVu
+		                DichVu dv = new DichVu();
+		                dv.setTenDV(tenDV);
+
+		                // Gắn loại dịch vụ
+		                LoaiDichVu ldv = new LoaiDichVu();
+		                ldv.setTenLoaiDV(tenLoaiDV);
+		                dv.setLoaiDichVu(ldv);
+
+		                // Gắn đơn vị tính
+		                DonViTinh dvt = new DonViTinh();
+		                dvt.setTenDVT(tenDVT);
+		                dv.setDonViTinh(dvt);
+
+		                // Tạo đối tượng ChiTietHoaDonDichVu
+		                ChiTietHoaDonDichVu cthddv = new ChiTietHoaDonDichVu();
+		                cthddv.setDichVu(dv);
+		                cthddv.setSoLuong(soLuong);
+		                cthddv.setGia(gia);
+		                cthddv.setNgayDat(ngayDat);
+
+		                list.add(cthddv);
+		            }
+		        }
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+
+		    return list;
+		}
 }
 
