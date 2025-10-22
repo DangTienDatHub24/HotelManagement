@@ -12,13 +12,14 @@ public class NhanVien {
 	private String tenDangNhap;
 	private String mauKhau;
 	private double luong;
+	private String dangLam;
 	
 	public NhanVien() {
-		this("","",LocalDate.now(),"","","","","",0.0);
+		this("","",LocalDate.now(),"","","","","",0.0,"");
 	}
 
 	public NhanVien(String maNV, String hoTen, LocalDate ngaySinh, String gioiTinh, String soDienThoai, String chucVu,
-			String tenDangNhap, String mauKhau, double luong) {
+			String tenDangNhap, String mauKhau, double luong, String dangLam) {
 		super();
 		this.maNV = maNV;
 		this.hoTen = hoTen;
@@ -29,6 +30,15 @@ public class NhanVien {
 		this.tenDangNhap = tenDangNhap;
 		this.mauKhau = mauKhau;
 		this.luong = luong;
+		this.dangLam = dangLam;
+	}
+
+	public String getDangLam() {
+		return dangLam;
+	}
+
+	public void setDangLam(String dangLam) {
+		this.dangLam = dangLam;
 	}
 
 	public String getMaNV() {

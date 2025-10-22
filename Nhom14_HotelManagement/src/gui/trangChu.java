@@ -78,7 +78,7 @@ public class trangChu extends JFrame implements ActionListener{
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setSize(1600,900);
 		setLocationRelativeTo(null);
-		
+		setExtendedState(JFrame.MAXIMIZED_BOTH);//full screen
 		//Keets noi database
 		ConnectDB.getInstance().connect();
 		login_dao = new Login_DAO();
@@ -93,7 +93,7 @@ public class trangChu extends JFrame implements ActionListener{
 		// ===== Khai báo hình ảnh cho menu chính =====
 		imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
 		imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
-		imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
+imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
 		imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
 		imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
 
@@ -152,7 +152,7 @@ public class trangChu extends JFrame implements ActionListener{
 		itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
 		//timkiem
 		itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
-		itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
+itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
 		itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
 		//xuly
 		itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
@@ -203,7 +203,7 @@ public class trangChu extends JFrame implements ActionListener{
 		menubar.add(timkiem);
 		menubar.add(xuly);
 		menubar.add(thongke);
-		menubar.add(Box.createRigidArea(new Dimension(780, 0)));
+		menubar.add(Box.createRigidArea(new Dimension(700, 0)));
 
 		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
@@ -221,9 +221,6 @@ public class trangChu extends JFrame implements ActionListener{
 		menubar.add(lblNhanVien);
 		setJMenuBar(menubar);
 
-		
-		
-		
 		// Tạo font chữ to hơn
 		Font menuFont = new Font("Arial", Font.BOLD, 16);
 		Font itemFont = new Font("Arial", Font.PLAIN, 16);
@@ -249,7 +246,7 @@ public class trangChu extends JFrame implements ActionListener{
 		itemkhuyenmai.setFont(itemFont);
 
 		itemphieudatphong.setFont(itemFont);
-		itemtimkiemkhachhang.setFont(itemFont);
+itemtimkiemkhachhang.setFont(itemFont);
 		itemtimkiemnhanvien.setFont(itemFont);
 		
 		itemdatphong.setFont(itemFont);
@@ -275,7 +272,18 @@ public class trangChu extends JFrame implements ActionListener{
 				System.exit(0);
 			}
 		});
-		
+//		itemdatphong.addActionListener(e->{
+//			dispose();
+//			new quanLyDatPhong().setVisible(true);
+//		});
+		itemtrangchu.addActionListener(e->{
+			dispose();
+			new trangChu().setVisible(true);
+		});
+		itemqlphong.addActionListener(e->{
+			dispose();
+			new quanLyPhong().setVisible(true);
+		});
 		
 		
 	}

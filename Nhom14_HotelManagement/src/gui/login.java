@@ -18,6 +18,7 @@ public class login extends JFrame implements ActionListener, KeyListener {
 	private Login_DAO login_dao;
 	public static String tenNhanVien;
 	public static String chucVu;
+	public static String maNhanVien;
 	
 	public login() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
@@ -88,6 +89,9 @@ public class login extends JFrame implements ActionListener, KeyListener {
 		
 		txtUsername.addKeyListener(this);
 		txtPassword.addKeyListener(this);
+		
+		txtUsername.setText("quanly1");
+		txtPassword.setText("pass001");
 
 
 		// ===== NÚT CHỨC NĂNG =====
@@ -151,14 +155,12 @@ public class login extends JFrame implements ActionListener, KeyListener {
 	}
 
 	private boolean checkAccount(String username,String password) {
-		ArrayList<NhanVien> dsnv = login_dao.getAllNhanVien();
-		for (NhanVien nv :  dsnv) {
-			if (nv.getTenDangNhap().equals(username)&&nv.getMauKhau().equals(password)) {
-				tenNhanVien = nv.getHoTen();
-				chucVu = nv.getChucVu();
-				return true;
-			}
-			
+		NhanVien nv = login_dao.checkNhanVien(username, password);
+		if (nv!= null) {
+			tenNhanVien = nv.getHoTen();
+			chucVu = nv.getChucVu();
+			maNhanVien = nv.getMaNV();
+		return true;	
 		}
 		
 		return false;
@@ -182,6 +184,7 @@ public class login extends JFrame implements ActionListener, KeyListener {
 			if (confirm == JOptionPane.YES_OPTION)
 				System.exit(0);
 		}
+		
 	}
 
 	public static void main(String[] args) {
