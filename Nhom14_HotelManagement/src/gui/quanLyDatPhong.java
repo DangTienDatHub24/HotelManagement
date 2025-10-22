@@ -1498,7 +1498,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    			HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh,pd,LocalDateTime.now(),0.10,"Chưa thanh toán");
 						    			
 						    			
-						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd)) {		
+						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd) && qlDatPhong_dao.taoHoaDon(hd)) {		
 						    				themCacChiTiet(pd, hd);
 						    				loadTatCaPhong(pMainCenter);
 						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
@@ -1512,7 +1512,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    				NhanVien nv = new NhanVien();
 							    			nv.setMaNV(login.maNhanVien);
 						    				HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh,pd,LocalDateTime.now(),0.10,"Chưa thanh toán");
-						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
+						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd) && qlDatPhong_dao.taoHoaDon(hd)) {
 						    					themCacChiTiet(pd, hd);
 						    					loadTatCaPhong(pMainCenter);
 						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
@@ -1987,7 +1987,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						   bangDichVu.add(b11 = Box.createHorizontalBox());
 						   bangDichVu.setBorder(BorderFactory.createTitledBorder(vien,"Thông tin dịch vụ của phòng"));
 						   bangDichVu.add(b11 = Box.createHorizontalBox());
-						   String[] colDichVu = {"Số phòng","Tầng","Tên dịch vụ","Loại dịch vụ","Số lượng","Đơn vị tính","Giá","Thời gian đặt"};
+						   String[] colDichVu = {"Tên dịch vụ","Loại dịch vụ","Số lượng","Đơn vị tính","Giá","Thời gian đặt"};
 						   mdlDichVu = new DefaultTableModel(colDichVu,0 );
 						   JScrollPane scrDichVu = new JScrollPane(tblDichVu);
 						   scrDichVu.setViewportView(tblDichVu = new JTable(mdlDichVu));
@@ -2176,8 +2176,23 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    txtDiaChi.setText(kh.getDiaChi());
 						    txtEmail.setText(kh.getEmail());
 						    txtSoDienThoai.setText(kh.getSoDienThoai());
-						   
+						    
+						   //thong tin dich vu cua khach hang
+		
+						    // Lấy danh sách dịch vụ của phòng
+						    ArrayList<ChiTietHoaDonDichVu> listhdv = qlDatPhong_dao.getAllThongTinDichVu(p.getMaPhong());
 
+						    // Đổ dữ liệu vào bảng
+						    for (ChiTietHoaDonDichVu ct : listhdv) {
+						        mdlDichVu.addRow(new Object[]{
+						            ct.getDichVu().getTenDV(),                                        // Tên dịch vụ
+						            ct.getDichVu().getLoaiDichVu().getTenLoaiDV(), // Loại dịch vụ
+						            ct.getSoLuong(),                                                  // Số lượng
+						            ct.getDichVu().getDonViTinh().getTenDVT(),     // Đơn vị tính
+						            ct.getGia(),                                                      // Giá
+						            ct.getNgayDat()                                                   // Thời gian đặt
+						        });
+						    }
 
 
 
@@ -2282,22 +2297,32 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	            qlDatPhong_dao.taoChiTietDatPhong(ctpd);
 	            qlDatPhong_dao.taoChiTietHoaDonPhong(cthdp);
 	    }
-	    for (int i =0;i<mdlDichVu.getRowCount();i++) {
-	    	String soPhong = mdlDichVu.getValueAt(i, 0).toString();
-	    	String maPhong = soPhong.replaceAll("Phòng ", "P");
-	    	Phong ph = new Phong();
-	    	ph.setMaPhong(maPhong);
-	    	String tenDichVu = mdlDichVu.getValueAt(i, 2).toString();
-	    	String maDichVu = qlDatPhong_dao.getMaDichVuTheoTen(tenDichVu);
-	    	DichVu dv = new DichVu();
-	    	dv.setMaDV(maDichVu);
-	    	dv.setTenDV(tenDichVu);
-	    	int soLuong = Integer.parseInt(mdlDichVu.getValueAt(i, 4).toString());
-	    	double gia = Double.parseDouble(mdlDichVu.getValueAt(i, 5).toString());
-	    	String ngayDatDV = mdlDichVu.getValueAt(i, 7).toString();
-	    	LocalDateTime ngatdatdv = LocalDateTime.parse(ngayDatDV,hienThiFmt);
-	    	ChiTietHoaDonDichVu cthddv = new ChiTietHoaDonDichVu(hd, ph, dv, soLuong, gia, ngatdatdv);
-	    	qlDatPhong_dao.taoChiTietHoaDonDichVu(cthddv);
+	    for (int i = 0; i < mdlDichVu.getRowCount(); i++) {
+	        String soPhong = mdlDichVu.getValueAt(i, 0).toString();
+	        String maPhong = soPhong.replaceAll("Phòng ", "P");
+	        Phong ph = new Phong();
+	        ph.setMaPhong(maPhong);
+
+	        String tenDichVu = mdlDichVu.getValueAt(i, 2).toString();
+	        String maDichVu = qlDatPhong_dao.getMaDichVuTheoTen(tenDichVu);
+
+	        DichVu dv = new DichVu();
+	        dv.setMaDV(maDichVu);
+	        dv.setTenDV(tenDichVu);
+
+	        int soLuong = Integer.parseInt(mdlDichVu.getValueAt(i, 4).toString());
+
+	        // Lấy giá từ cột 6
+	        String giaStr = mdlDichVu.getValueAt(i, 6).toString();
+	        String giaBoVND = giaStr.replaceAll(" VNĐ", "").replaceAll(",", "");
+	        double gia = Double.parseDouble(giaBoVND);
+
+	        // Lấy ngày đặt từ cột 7
+	        String ngayDatDV = mdlDichVu.getValueAt(i, 7).toString();
+	        LocalDateTime ngayDatDichVu = LocalDateTime.parse(ngayDatDV, hienThiFmt);
+
+	        ChiTietHoaDonDichVu cthddv = new ChiTietHoaDonDichVu(hd, ph, dv, soLuong, gia, ngayDatDichVu);
+	        qlDatPhong_dao.taoChiTietHoaDonDichVu(cthddv);
 	    }
 	}
 	
