@@ -384,7 +384,16 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		
 		add(pNor, BorderLayout.NORTH);
 		add(pMain,BorderLayout.CENTER);
+
 		// ===== Khai báo hình ảnh cho menu chính =====
+		imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
+		imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
+		imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
+		imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
+		imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
+
+		// ===== Khai báo hình ảnh cho menu con =====
+		// Hệ thống
 		imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
 		imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
 		imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
@@ -408,7 +417,10 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		// Thống kê
 		imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
 		imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
-			
+
+		
+		
+
 		//menu
 		hethong = new JMenu("Hệ thống");
 		hethong.setIcon(resizeIcon(imghethong, 20, 20));
@@ -490,7 +502,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
-
+		
+		
 		String tenNV = login.tenNhanVien;
 		String chucVu = login.chucVu;
 		if (!chucVu.equalsIgnoreCase("Quản lý")) {
@@ -502,7 +515,9 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 		menubar.add(lblNhanVien);
 		setJMenuBar(menubar);
-			
+
+		
+		
 		
 		// Tạo font chữ to hơn
 		Font menuFont = new Font("Arial", Font.BOLD, 16);
@@ -541,6 +556,22 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		itemDoanhThuThang.setFont(itemFont);
 		itemDoanhThuNam.setFont(itemFont);
 		itemkhachhang.setFont(itemFont);
+		
+		
+		itemdangxuat.addActionListener(e->{
+			dispose();
+			new login().setVisible(true);
+			
+		});
+		
+		itemthoat.addActionListener(e->{
+			if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
+			        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+				System.exit(0);
+			}
+		});
+		
+		itemdatphong.addActionListener(this);
 		
 		
 	}
@@ -1456,6 +1487,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    		txtSoCCCD.requestFocus();
 					    		return;
 					    	}
+					 
 					    	if (validData(true)) {
 					    		try {
 					    			if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
@@ -2333,23 +2365,46 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		
 		if (nhanPhong) {
 			LocalDateTime now = LocalDateTime.now();
+		    LocalDate today = now.toLocalDate();
 		    LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
-		    if ((checkIn.isBefore(now.minusSeconds(50)))) {
+		    // Kiểm tra ngày phải là hôm nay
+		    if (!ngayCheckIn.isEqual(today)) {
 		        JOptionPane.showMessageDialog(this,
-		            "Không thể nhận phòng trong tương lai. Bạn có thể Đặt trước hoặc cập nhật giờ nhận về giờ hiện tại để nhận phòng.");
+		            "Ngày nhận phòng phải là ngày hôm nay.");
 		        datePickerCheckIn.setDateToToday();
 		        timePickerCheckIn.setTimeToNow();
 		        return false;
 		    }
+		    if (checkIn.isBefore(now.minusSeconds(60))) {
+		        JOptionPane.showMessageDialog(this,
+		            "Không thể nhận phòng trong quá khứ. Vui lòng chọn lại giờ nhận phòng.");
+		        datePickerCheckIn.setDateToToday();
+		        timePickerCheckIn.setTimeToNow();
+		        return false;
+		    }
+		    // Kiểm tra giờ: phải <= now + 15 phút
+		    if (checkIn.isAfter(now.plusMinutes(15))) {
+		        int option = JOptionPane.showConfirmDialog(
+		            this,
+		            "Giờ nhận phòng cách hiện tại hơn 15 phút. Bạn có chắc muốn tiếp tục?",
+		            "Xác nhận nhận phòng",
+		            JOptionPane.YES_NO_OPTION,
+		            JOptionPane.WARNING_MESSAGE
+		        );if (option == JOptionPane.NO_OPTION) {
+		            datePickerCheckIn.setDateToToday();
+		            timePickerCheckIn.setTimeToNow();
+		            return false;
+		        }
+		    }
+		}	else {
+		    LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
+		    if (!checkIn.isAfter(LocalDateTime.now())) {
+		        JOptionPane.showMessageDialog(this,
+		            "Không thể đặt trước phòng trong quá khứ. Vui lòng chọn thời gian sau hiện tại.");
+		        return false;
+		    }
+
 		}
-		else {
-			if (!(LocalDateTime.of(ngayCheckIn,gioCheckIn).isAfter(LocalDateTime.now()))) {
-				JOptionPane.showMessageDialog(this,"Không thể đặt trước phòng trong quá khứ. Bạn hãy cập nhật ngày giờ check-in sau ngày hiện tại để đặt trước phòng.");
-				return false;
-			}
-		}
-		
-		
 		if (ngayCheckOut == null || gioCheckOut == null) {
 			showMessage("Vui lòng chọn ngày giờ check out", txtMess);
 			return false;
