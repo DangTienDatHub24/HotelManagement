@@ -67,6 +67,8 @@ import connectDB.ConnectDB;
 import entity.ChiTietHoaDonDichVu;
 import entity.ChiTietHoaDonPhong;
 import entity.ChiTietPhieuDatPhong;
+import entity.ChitietPhieuDatDichVu;
+import entity.ChitietPhieuDatDichVu;
 import entity.DichVu;
 import entity.HoaDon;
 import entity.KhachHang;
@@ -714,8 +716,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 					     datePickerCheckOut = new DatePicker();
 					     timePickerCheckOut = new TimePicker();
-
-					    
+					  // Cố định giờ check-out là 14:00
+					     timePickerCheckOut.setTime(LocalTime.of(14, 0));
 
 					    JLabel lblngayCheckIn, lblNgayCheckOut;
 					    Dimension pickerSize = new Dimension(150, 30);
@@ -1498,7 +1500,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    			HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh,pd,LocalDateTime.now(),0.10,"Chưa thanh toán");
 						    			
 						    			
-						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd) && qlDatPhong_dao.taoHoaDon(hd)) {		
+						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd,"Đã nhận phòng") && qlDatPhong_dao.taoHoaDon(hd)) {		
 						    				themCacChiTiet(pd, hd);
 						    				loadTatCaPhong(pMainCenter);
 						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
@@ -1512,7 +1514,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    				NhanVien nv = new NhanVien();
 							    			nv.setMaNV(login.maNhanVien);
 						    				HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh,pd,LocalDateTime.now(),0.10,"Chưa thanh toán");
-						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd) && qlDatPhong_dao.taoHoaDon(hd)) {
+						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd,"Đã nhận phòng") && qlDatPhong_dao.taoHoaDon(hd)) {
 						    					themCacChiTiet(pd, hd);
 						    					loadTatCaPhong(pMainCenter);
 						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
@@ -1526,7 +1528,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    		}
 					    		
 					    });
-					    
 					    btnDatTruoc.addActionListener(a->{
 					    	if (validData(false)) {
 					    		try {
@@ -1535,21 +1536,20 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    			PhieuDatPhong pd = taoPhieuDat(kh);
 						    			
 						    			
-						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd)) {
-						    			
+						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd,"Chưa nhân phòng")) {
+						    				themcacchitietdattruoc(pd);
 						    				loadTatCaPhong(pMainCenter);
-						    				JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
+						    				JOptionPane.showMessageDialog(this,"Đặt trước phòng thành công!");
 						    				datPhong.dispose();
-						    				
 						    				
 						    				}
 						    			}else {
 						    				KhachHang kh = revertFromField(false);
 						    				PhieuDatPhong pd = taoPhieuDat(kh);
-						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
-						    				
+						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd,"Chưa nhận phòng")) {
+						    					themcacchitietdattruoc(pd);
 						    					loadTatCaPhong(pMainCenter);
-						    					JOptionPane.showMessageDialog(this,"Đặt phòng thành công!");
+						    					JOptionPane.showMessageDialog(this,"Đặt trước phòng thành công!");
 							    				datPhong.dispose();
 						    				}
 						    			}
@@ -2004,8 +2004,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					
 						   Box b12,b13,b14,b15,b16;
 						 
-						 
-						   
 						
 						   chonDichVu.add(b13 = Box.createHorizontalBox());
 						   b13.add(lblLoaiDichVu = new JLabel("Loại dịch vụ:"));
@@ -2207,34 +2205,44 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        pKhachHang.setBorder(BorderFactory.createTitledBorder("Thông tin khách hàng"));
 						        pKhachHang.add(new JLabel("Họ tên:"));
 						        JTextField txtTenKH = new JTextField();
+						        txtTenKH.setText(txtTen.getText());
 						        txtTenKH.setEditable(false);
 						        pKhachHang.add(txtTenKH);
 
 						        pKhachHang.add(new JLabel("Số CCCD:"));
 						        JTextField txtCCCD = new JTextField();
+						        txtCCCD.setText(txtSoCCCD.getText());
 						        txtCCCD.setEditable(false);
 						        pKhachHang.add(txtCCCD);
 
 						        pKhachHang.add(new JLabel("Số điện thoại:"));
 						        JTextField txtSDT = new JTextField();
+						        txtSDT.setText(txtSoDienThoai.getText());
 						        txtSDT.setEditable(false);
 						        pKhachHang.add(txtSDT);
 
 						        // ====== Thông tin phòng ======
+						        Phong pnew = qlDatPhong_dao.getallthongtinphongdadat(p.getMaPhong());
+						    
+						      
 						        JPanel pPhong = new JPanel(new GridLayout(3,2,5,5));
 						        pPhong.setBorder(BorderFactory.createTitledBorder("Thông tin phòng"));
 						        pPhong.add(new JLabel("Phòng:"));
 						        JTextField txtPhong = new JTextField();
+						        txtPhong.setText(pnew.getSoPhong());
 						        txtPhong.setEditable(false);
 						        pPhong.add(txtPhong);
 
 						        pPhong.add(new JLabel("Loại phòng:"));
 						        JTextField txtLoaiPhong = new JTextField();
+						        txtLoaiPhong.setText(pnew.getLoaiPhong().getTenLoaiPhong());
 						        txtLoaiPhong.setEditable(false);
 						        pPhong.add(txtLoaiPhong);
 
 						        pPhong.add(new JLabel("Giá phòng/đêm:"));
 						        JTextField txtGiaPhong = new JTextField();
+						        Double giaphong = pnew.getLoaiPhong().getGiaPhong();
+						        txtGiaPhong.setText(giaphong.toString());
 						        txtGiaPhong.setEditable(false);
 						        pPhong.add(txtGiaPhong);
 
@@ -2243,11 +2251,12 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        pHoaDon.setBorder(BorderFactory.createTitledBorder("Thông tin hóa đơn"));
 						        pHoaDon.add(new JLabel("Mã nhân viên:"));
 						        JTextField txtMaNV = new JTextField();
+						        txtMaNV.setText(login.maNhanVien);
 						        txtMaNV.setEditable(false);
 						        pHoaDon.add(txtMaNV);
-
 						        pHoaDon.add(new JLabel("Mã đặt phòng:"));
 						        JTextField txtMaDatPhong = new JTextField();
+						        txtMaDatPhong.setText(qlDatPhong_dao.getmadatphongtheomaphong(p.getMaPhong()));
 						        txtMaDatPhong.setEditable(false);
 						        pHoaDon.add(txtMaDatPhong);
 
@@ -2258,40 +2267,64 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        JScrollPane scrDV = new JScrollPane(tblDV);
 						        scrDV.setBorder(BorderFactory.createTitledBorder("Dịch vụ đã sử dụng"));
 
-						        // Demo dữ liệu dịch vụ
-						        mdlDV.addRow(new Object[]{"Trà chiều","Ăn uống",1,"Phần","150,000 VNĐ","14:30 22/10/2025"});
-						        mdlDV.addRow(new Object[]{"Giặt ủi","Tiện ích",2,"Kg","100,000 VNĐ","15:00 22/10/2025"});
-
+						        for(int i=0;i<mdlDichVu.getRowCount();i++) {
+						        	mdlDV.addRow(new Object [] {mdlDichVu.getValueAt(i, 0),mdlDichVu.getValueAt(i, 1),
+						        			mdlDichVu.getValueAt(i, 2),mdlDichVu.getValueAt(i, 3),
+						        			mdlDichVu.getValueAt(i, 4),mdlDichVu.getValueAt(i, 5)});
+						        }
+						        
 						        // ====== Tổng tiền + khuyến mãi + thuế + nút thanh toán ======
 						        JPanel pThanhToan = new JPanel(new GridLayout(5,2,5,5));
 						        pThanhToan.setBorder(BorderFactory.createTitledBorder("Thanh toán"));
 
 						        pThanhToan.add(new JLabel("Tổng tiền phòng:"));
 						        JTextField txtTienPhong = new JTextField();
+						        txtTienPhong.setText(txtGiaPhong.getText());
 						        txtTienPhong.setEditable(false);
 						        pThanhToan.add(txtTienPhong);
 
 						        pThanhToan.add(new JLabel("Tổng tiền dịch vụ:"));
 						        JTextField txtTienDV = new JTextField();
+						        Double tongtiendv= 0.0;
+						        for(int i = 0;i<mdlDichVu.getRowCount();i++) {
+						        	int sldv = Integer.parseInt(mdlDichVu.getValueAt(i, 2).toString());
+						        	double giadv = Double.parseDouble(mdlDichVu.getValueAt(i, 4).toString());
+						        	tongtiendv += sldv*giadv;
+						        }
+						        txtTienDV.setText(tongtiendv.toString());
 						        txtTienDV.setEditable(false);
 						        pThanhToan.add(txtTienDV);
-
-						        // Khuyến mãi = ComboBox %
-						        pThanhToan.add(new JLabel("Khuyến mãi (%):"));
-						        JComboBox<String> cbKhuyenMai = new JComboBox<>();
-						        for (int i = 10; i <= 90; i += 10) {
-						            cbKhuyenMai.addItem(i + "%");
-						        }
-						        pThanhToan.add(cbKhuyenMai);
+						        
+						        pThanhToan.add(new JLabel("Phụ thu"));
+						        JTextField txtPhuThu = new JTextField();
+						        
+						        LocalDateTime ngaytraphong = LocalDateTime.now();
+						        LocalDate ngaykhachhangdachontruocdo = datePickerCheckOut.getDate();
+						        Double phuthucheckout = kiemtracheckout(ngaykhachhangdachontruocdo, ngaytraphong);
+						        
+						        LocalDateTime ngaynhanphong = LocalDateTime.of(datePickerCheckIn.getDate(),
+						        		timePickerCheckIn.getTime());
+						        Double phuthucheckin = kiemtracheckin(ngaynhanphong);
+						        Double tongphuthu = Double.parseDouble(txtGiaPhong.getText())*(phuthucheckout+phuthucheckin);
+						       
+						        txtPhuThu.setEditable(false);
+						        txtPhuThu.setText(tongphuthu.toString());
+						        
+						        pThanhToan.add(txtPhuThu);
 
 						        // Thuế
 						        pThanhToan.add(new JLabel("Thuế (10%):"));
 						        JTextField txtThue = new JTextField();
+						        Double giaph = Double.parseDouble( txtGiaPhong.getText());
+						        Double thue = (giaph+tongtiendv)*0.01;
+						        txtThue.setText(thue.toString());
 						        txtThue.setEditable(false);
 						        pThanhToan.add(txtThue);
 
 						        pThanhToan.add(new JLabel("Thành tiền:"));
 						        JTextField txtTongTien = new JTextField();
+						        Double thanhtien = thue+tongphuthu+tongtiendv+giaph;
+						        txtTongTien.setText(thanhtien.toString());
 						        txtTongTien.setFont(txtTongTien.getFont().deriveFont(Font.BOLD, 16f));
 						        txtTongTien.setForeground(Color.RED);
 						        txtTongTien.setEditable(false);
@@ -2306,23 +2339,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        btnXacNhan.addActionListener(ev -> {
 						            try {
 						                // Demo: tiền phòng + dịch vụ (sau này lấy từ DB)
-						                double tienPhong = 2400000;
-						                double tienDV = 250000;
-						                double tong = tienPhong + tienDV;
 
-						                // Lấy % khuyến mãi từ combobox
-						                String selected = (String) cbKhuyenMai.getSelectedItem(); // ví dụ "20%"
-						                int phanTram = Integer.parseInt(selected.replace("%",""));
-						                double km = tong * phanTram / 100.0;
-
-						                double sauKhuyenMai = tong - km;
-
-						                // Thuế 10%
-						                double thue = sauKhuyenMai * 0.10;
-						                txtThue.setText(String.format("%,.0f VNĐ", thue));
-
-						                double thanhTien = sauKhuyenMai + thue;
-						                txtTongTien.setText(String.format("%,.0f VNĐ", thanhTien));
 
 						                JOptionPane.showMessageDialog(jdlhoadon,
 						                    "Thanh toán thành công!\nSố tiền phải trả: " + txtTongTien.getText());
@@ -2478,6 +2495,56 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	        qlDatPhong_dao.taoChiTietHoaDonDichVu(cthddv);
 	    }
 	}
+	public void themcacchitietdattruoc(PhieuDatPhong pd) {
+	    DateTimeFormatter hienThiFmt = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+	    for (int i = 0; i < mdlPhongChon.getRowCount(); i++) {	      
+	            String maPhong = mdlPhongChon.getValueAt(i, 0).toString();
+	            Phong ph = new Phong();
+	            ph.setMaPhong(maPhong);
+	            String strNgayCheckIn = mdlPhongChon.getValueAt(i, 5).toString();
+	            String strNgayCheckOut = mdlPhongChon.getValueAt(i, 6).toString();
+
+	            LocalDateTime ngayNhanPhong = LocalDateTime.parse(strNgayCheckIn, hienThiFmt);
+	            LocalDateTime ngayTraPhong = LocalDateTime.parse(strNgayCheckOut, hienThiFmt);
+	         
+	            
+	            String giaphong = mdlPhongChon.getValueAt(i, 4).toString();
+	            String giaphongbovnd = giaphong.replaceAll(" VNĐ","");
+	            String giaphongfinal = giaphongbovnd.replaceAll(",","" );
+	            Double giaphongfinal2  = Double.parseDouble(giaphongfinal) ;
+	            qlDatPhong_dao.capNhatTrangThaiPhong("TT002", ph.getMaPhong());	     
+	            ChiTietPhieuDatPhong ctpd = new ChiTietPhieuDatPhong(pd, ph, ngayNhanPhong, ngayTraPhong);
+	            
+	            qlDatPhong_dao.taoChiTietDatPhong(ctpd);
+	    }
+	    for (int i = 0; i < mdlDichVu.getRowCount(); i++) {
+	        String soPhong = mdlDichVu.getValueAt(i, 0).toString();
+	        String sophong = soPhong.replaceAll("Phòng ", "");
+	        String maphong = qlDatPhong_dao.getMaPhongTheoSoPhong(sophong);
+	        Phong ph = new Phong();
+	        ph.setMaPhong(maphong);
+
+	        String tenDichVu = mdlDichVu.getValueAt(i, 2).toString();
+	        String maDichVu = qlDatPhong_dao.getMaDichVuTheoTen(tenDichVu);
+
+	        DichVu dv = new DichVu();
+	        dv.setMaDV(maDichVu);
+	        dv.setTenDV(tenDichVu);
+
+	        int soLuong = Integer.parseInt(mdlDichVu.getValueAt(i, 4).toString());
+
+	        // Lấy giá từ cột 6
+	        String giaStr = mdlDichVu.getValueAt(i, 6).toString();
+	        String giaBoVND = giaStr.replaceAll(" VNĐ", "").replaceAll(",", "");
+	        double gia = Double.parseDouble(giaBoVND);
+
+	        // Lấy ngày đặt từ cột 7
+	        String ngayDatDV = mdlDichVu.getValueAt(i, 7).toString();
+	        LocalDateTime ngayDatDichVu = LocalDateTime.parse(ngayDatDV, hienThiFmt);
+	        ChitietPhieuDatDichVu ctpddv = new ChitietPhieuDatDichVu(pd,dv,soLuong,gia,ngayDatDichVu);
+	        qlDatPhong_dao.taochitietphieudatdichvu(ctpddv);
+	    }
+	}
 	
 	//--------------------------------------------- Hàm khởi tạo khách hàng mới chia ra 2 trường hợp 
 	//--------------------nếu chưa có khách hàng trong DB thì tạo mã khách hàng mới còn có rồi thì lấy mã khách hàng theo số CCCD ----------------//
@@ -2542,9 +2609,14 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		}
 		
 		if (nhanPhong) {
-			LocalDateTime now = LocalDateTime.now();
+		    LocalDateTime now = LocalDateTime.now();
 		    LocalDate today = now.toLocalDate();
 		    LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
+
+		    // Giờ chuẩn check-in (14:00 hôm nay)
+		    LocalTime standardCheckIn = LocalTime.of(14, 0);
+		    LocalDateTime standardCheckInTime = LocalDateTime.of(ngayCheckIn, standardCheckIn);
+
 		    // Kiểm tra ngày phải là hôm nay
 		    if (!ngayCheckIn.isEqual(today)) {
 		        JOptionPane.showMessageDialog(this,
@@ -2553,6 +2625,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		        timePickerCheckIn.setTimeToNow();
 		        return false;
 		    }
+
+		    // Không cho nhận phòng trong quá khứ
 		    if (checkIn.isBefore(now.minusSeconds(60))) {
 		        JOptionPane.showMessageDialog(this,
 		            "Không thể nhận phòng trong quá khứ. Vui lòng chọn lại giờ nhận phòng.");
@@ -2560,15 +2634,33 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		        timePickerCheckIn.setTimeToNow();
 		        return false;
 		    }
-		    // Kiểm tra giờ: phải <= now + 15 phút
-		    if (checkIn.isAfter(now.plusMinutes(15))) {
+		    // Nếu giờ nhận phòng trễ hơn 14:00
+		    if (checkIn.isAfter(standardCheckInTime)) {
+		        // Tính số phút trễ
+		        long minutesLate = java.time.Duration.between(standardCheckInTime, checkIn).toMinutes();
+
+		        // Chuyển đổi sang giờ + phút cho dễ đọc
+		        long hours = minutesLate / 60;
+		        long minutes = minutesLate % 60;
+
+		        String message = "Giờ nhận phòng bạn chọn trễ hơn 14:00 là ";
+		        if (hours > 0) {
+		            message += hours + " giờ ";
+		        }
+		        if (minutes > 0) {
+		            message += minutes + " phút";
+		        }
+		        message += ".\nBạn có chắc muốn tiếp tục đặt không?";
+
 		        int option = JOptionPane.showConfirmDialog(
 		            this,
-		            "Giờ nhận phòng cách hiện tại hơn 15 phút. Bạn có chắc muốn tiếp tục?",
-		            "Xác nhận nhận phòng",
+		            message,
+		            "Xác nhận nhận phòng trễ",
 		            JOptionPane.YES_NO_OPTION,
 		            JOptionPane.WARNING_MESSAGE
-		        );if (option == JOptionPane.NO_OPTION) {
+		        );
+
+		        if (option == JOptionPane.NO_OPTION) {
 		            datePickerCheckIn.setDateToToday();
 		            timePickerCheckIn.setTimeToNow();
 		            return false;
@@ -2583,8 +2675,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		    }
 
 		}
-		if (ngayCheckOut == null || gioCheckOut == null) {
-			showMessage("Vui lòng chọn ngày giờ check out", txtMess);
+		if (ngayCheckOut == null ) {
+			showMessage("Vui lòng chọn ngày check out", txtMess);
 			return false;
 		}else {
 			showMessage("",txtMess);
@@ -2647,9 +2739,55 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		
 		
 		return true;
+	
+		
 	}
-	
-	
+	public Double kiemtracheckout(LocalDate ngayCheckoutDaChon, LocalDateTime thoiDiemTraPhong) {
+	    // Giờ chuẩn check-out: 12:00 trưa của ngày khách đã chọn
+	    LocalDateTime gioCheckoutChuan = LocalDateTime.of(ngayCheckoutDaChon, LocalTime.of(12, 0));
+
+	    // Nếu khách trả trước hoặc đúng 12:00 → không phụ thu
+	    if (!thoiDiemTraPhong.isAfter(gioCheckoutChuan)) {
+	        return 0.0;
+	    }
+
+	    LocalDateTime gio15h = LocalDateTime.of(ngayCheckoutDaChon, LocalTime.of(15, 0));
+	    LocalDateTime gio18h = LocalDateTime.of(ngayCheckoutDaChon, LocalTime.of(18, 0));
+
+	    if (thoiDiemTraPhong.isAfter(gioCheckoutChuan) && !thoiDiemTraPhong.isAfter(gio15h)) {
+	        return 0.3; // phụ thu 30%
+	    } else if (thoiDiemTraPhong.isAfter(gio15h) && !thoiDiemTraPhong.isAfter(gio18h)) {
+	        return 0.5; // phụ thu 50%
+	    } else {
+	        return 1.0; // sau 18h → phụ thu 100%
+	    }
+	}
+	public Double kiemtracheckin(LocalDateTime thoiDiemCheckIn) {
+	    // Các mốc giờ chuẩn
+	    LocalTime gio06h = LocalTime.of(6, 0);
+	    LocalTime gio12h = LocalTime.of(12, 0);
+	    LocalTime gio14h = LocalTime.of(14, 0);
+
+	    LocalTime gioKhachNhan = thoiDiemCheckIn.toLocalTime();
+
+	    // Nếu nhận phòng trước 06:00 → tính như thêm 1 đêm (100%)
+	    if (gioKhachNhan.isBefore(gio06h)) {
+	        return 1.0;
+	    }
+
+	    // Nếu nhận phòng từ 06:00 – 12:00 → phụ thu 30%
+	    if (!gioKhachNhan.isBefore(gio06h) && gioKhachNhan.isBefore(gio12h)) {
+	        return 0.3;
+	    }
+
+	    // Nếu nhận phòng từ 12:00 – 14:00 → miễn phí phụ thu
+	    if (!gioKhachNhan.isBefore(gio12h) && gioKhachNhan.isBefore(gio14h)) {
+	        return 0.0;
+	    }
+
+	    // Từ 14:00 trở đi → giờ chuẩn, không phụ thu
+	    return 0.0;
+	}
 
 	@Override
 	public void mouseClicked(MouseEvent e) {
@@ -2682,4 +2820,3 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 	
 }
-
