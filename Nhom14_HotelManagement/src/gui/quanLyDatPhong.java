@@ -2065,7 +2065,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						   nutHoanThanh.add(btnHuy);
 
 						   pFooter.add(nutHoanThanh, BorderLayout.SOUTH);
-
+						   
 						   
 						   ArrayList<DichVu> dsDv = qlDatPhong_dao.getAllDichVu();
 						   for (DichVu dsdv : dsDv) {
@@ -2193,9 +2193,163 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						            ct.getNgayDat()                                                   // Thời gian đặt
 						        });
 						    }
+						    btnTraPhong.addActionListener(e -> {
+						        JDialog jdlhoadon = new JDialog((Frame) null, "Hóa đơn trả phòng", true);
+						        jdlhoadon.setSize(900, 750);
+						        jdlhoadon.setLocationRelativeTo(null);
+						        jdlhoadon.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
+						        JPanel mainPanel = new JPanel(new BorderLayout(10,10));
+						        mainPanel.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
 
+						        // ====== Thông tin khách hàng ======
+						        JPanel pKhachHang = new JPanel(new GridLayout(3,2,5,5));
+						        pKhachHang.setBorder(BorderFactory.createTitledBorder("Thông tin khách hàng"));
+						        pKhachHang.add(new JLabel("Họ tên:"));
+						        JTextField txtTenKH = new JTextField();
+						        txtTenKH.setEditable(false);
+						        pKhachHang.add(txtTenKH);
 
+						        pKhachHang.add(new JLabel("Số CCCD:"));
+						        JTextField txtCCCD = new JTextField();
+						        txtCCCD.setEditable(false);
+						        pKhachHang.add(txtCCCD);
+
+						        pKhachHang.add(new JLabel("Số điện thoại:"));
+						        JTextField txtSDT = new JTextField();
+						        txtSDT.setEditable(false);
+						        pKhachHang.add(txtSDT);
+
+						        // ====== Thông tin phòng ======
+						        JPanel pPhong = new JPanel(new GridLayout(3,2,5,5));
+						        pPhong.setBorder(BorderFactory.createTitledBorder("Thông tin phòng"));
+						        pPhong.add(new JLabel("Phòng:"));
+						        JTextField txtPhong = new JTextField();
+						        txtPhong.setEditable(false);
+						        pPhong.add(txtPhong);
+
+						        pPhong.add(new JLabel("Loại phòng:"));
+						        JTextField txtLoaiPhong = new JTextField();
+						        txtLoaiPhong.setEditable(false);
+						        pPhong.add(txtLoaiPhong);
+
+						        pPhong.add(new JLabel("Giá phòng/đêm:"));
+						        JTextField txtGiaPhong = new JTextField();
+						        txtGiaPhong.setEditable(false);
+						        pPhong.add(txtGiaPhong);
+
+						        // ====== Thông tin hóa đơn ======
+						        JPanel pHoaDon = new JPanel(new GridLayout(2,2,5,5));
+						        pHoaDon.setBorder(BorderFactory.createTitledBorder("Thông tin hóa đơn"));
+						        pHoaDon.add(new JLabel("Mã nhân viên:"));
+						        JTextField txtMaNV = new JTextField();
+						        txtMaNV.setEditable(false);
+						        pHoaDon.add(txtMaNV);
+
+						        pHoaDon.add(new JLabel("Mã đặt phòng:"));
+						        JTextField txtMaDatPhong = new JTextField();
+						        txtMaDatPhong.setEditable(false);
+						        pHoaDon.add(txtMaDatPhong);
+
+						        // ====== Bảng dịch vụ ======
+						        String[] colddDichVu = {"Tên dịch vụ","Loại","Số lượng","Đơn vị","Giá","Thời gian đặt"};
+						        DefaultTableModel mdlDV = new DefaultTableModel(colddDichVu,0);
+						        JTable tblDV = new JTable(mdlDV);
+						        JScrollPane scrDV = new JScrollPane(tblDV);
+						        scrDV.setBorder(BorderFactory.createTitledBorder("Dịch vụ đã sử dụng"));
+
+						        // Demo dữ liệu dịch vụ
+						        mdlDV.addRow(new Object[]{"Trà chiều","Ăn uống",1,"Phần","150,000 VNĐ","14:30 22/10/2025"});
+						        mdlDV.addRow(new Object[]{"Giặt ủi","Tiện ích",2,"Kg","100,000 VNĐ","15:00 22/10/2025"});
+
+						        // ====== Tổng tiền + khuyến mãi + thuế + nút thanh toán ======
+						        JPanel pThanhToan = new JPanel(new GridLayout(5,2,5,5));
+						        pThanhToan.setBorder(BorderFactory.createTitledBorder("Thanh toán"));
+
+						        pThanhToan.add(new JLabel("Tổng tiền phòng:"));
+						        JTextField txtTienPhong = new JTextField();
+						        txtTienPhong.setEditable(false);
+						        pThanhToan.add(txtTienPhong);
+
+						        pThanhToan.add(new JLabel("Tổng tiền dịch vụ:"));
+						        JTextField txtTienDV = new JTextField();
+						        txtTienDV.setEditable(false);
+						        pThanhToan.add(txtTienDV);
+
+						        // Khuyến mãi = ComboBox %
+						        pThanhToan.add(new JLabel("Khuyến mãi (%):"));
+						        JComboBox<String> cbKhuyenMai = new JComboBox<>();
+						        for (int i = 10; i <= 90; i += 10) {
+						            cbKhuyenMai.addItem(i + "%");
+						        }
+						        pThanhToan.add(cbKhuyenMai);
+
+						        // Thuế
+						        pThanhToan.add(new JLabel("Thuế (10%):"));
+						        JTextField txtThue = new JTextField();
+						        txtThue.setEditable(false);
+						        pThanhToan.add(txtThue);
+
+						        pThanhToan.add(new JLabel("Thành tiền:"));
+						        JTextField txtTongTien = new JTextField();
+						        txtTongTien.setFont(txtTongTien.getFont().deriveFont(Font.BOLD, 16f));
+						        txtTongTien.setForeground(Color.RED);
+						        txtTongTien.setEditable(false);
+						        pThanhToan.add(txtTongTien);
+
+						        // Nút xác nhận
+						        JButton btnXacNhan = new JButton("Xác nhận thanh toán");
+						        btnXacNhan.setBackground(new Color(0,153,51));
+						        btnXacNhan.setForeground(Color.WHITE);
+						        btnXacNhan.setFont(btnXacNhan.getFont().deriveFont(Font.BOLD));
+
+						        btnXacNhan.addActionListener(ev -> {
+						            try {
+						                // Demo: tiền phòng + dịch vụ (sau này lấy từ DB)
+						                double tienPhong = 2400000;
+						                double tienDV = 250000;
+						                double tong = tienPhong + tienDV;
+
+						                // Lấy % khuyến mãi từ combobox
+						                String selected = (String) cbKhuyenMai.getSelectedItem(); // ví dụ "20%"
+						                int phanTram = Integer.parseInt(selected.replace("%",""));
+						                double km = tong * phanTram / 100.0;
+
+						                double sauKhuyenMai = tong - km;
+
+						                // Thuế 10%
+						                double thue = sauKhuyenMai * 0.10;
+						                txtThue.setText(String.format("%,.0f VNĐ", thue));
+
+						                double thanhTien = sauKhuyenMai + thue;
+						                txtTongTien.setText(String.format("%,.0f VNĐ", thanhTien));
+
+						                JOptionPane.showMessageDialog(jdlhoadon,
+						                    "Thanh toán thành công!\nSố tiền phải trả: " + txtTongTien.getText());
+						                jdlhoadon.dispose();
+						            } catch (Exception ex) {
+						                JOptionPane.showMessageDialog(jdlhoadon, "Có lỗi khi tính toán!");
+						            }
+						        });
+
+						        // ====== Ghép layout ======
+						        JPanel topPanel = new JPanel(new GridLayout(1,3,10,10));
+						        topPanel.add(pKhachHang);
+						        topPanel.add(pPhong);
+						        topPanel.add(pHoaDon);
+
+						        mainPanel.add(topPanel, BorderLayout.NORTH);
+						        mainPanel.add(scrDV, BorderLayout.CENTER);
+
+						        JPanel bottomPanel = new JPanel(new BorderLayout());
+						        bottomPanel.add(pThanhToan, BorderLayout.CENTER);
+						        bottomPanel.add(btnXacNhan, BorderLayout.SOUTH);
+
+						        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
+
+						        jdlhoadon.setContentPane(mainPanel);
+						        jdlhoadon.setVisible(true);
+						    });
 							thongTinDatPhong.setVisible(true);
 					});
 					
@@ -2257,9 +2411,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	    mdlPhongChon.setValueAt(thoiGianCheckOut, phongChon, 6); 
 
 	    for (int i = 0; i < mdlDichVu.getRowCount(); i++) {
-	        if (mdlDichVu.getValueAt(i, 0).toString().equalsIgnoreCase(soPhong)) {
-	            mdlDichVu.setValueAt(thoiGianCheckIn, i, 6);
-	        }
+	            mdlDichVu.setValueAt(thoiGianCheckIn, i, 7);
 	    }
 	}
 			
@@ -2299,9 +2451,10 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	    }
 	    for (int i = 0; i < mdlDichVu.getRowCount(); i++) {
 	        String soPhong = mdlDichVu.getValueAt(i, 0).toString();
-	        String maPhong = soPhong.replaceAll("Phòng ", "P");
+	        String sophong = soPhong.replaceAll("Phòng ", "");
+	        String maphong = qlDatPhong_dao.getMaPhongTheoSoPhong(sophong);
 	        Phong ph = new Phong();
-	        ph.setMaPhong(maPhong);
+	        ph.setMaPhong(maphong);
 
 	        String tenDichVu = mdlDichVu.getValueAt(i, 2).toString();
 	        String maDichVu = qlDatPhong_dao.getMaDichVuTheoTen(tenDichVu);
