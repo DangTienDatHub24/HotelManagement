@@ -138,6 +138,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	private final ImageIcon ICON_DANG_SU_DUNG;
 	private final ImageIcon ICON_CHO_DON_DEP;
 	private final ImageIcon ICON_BAO_TRI;
+	private final ImageIcon ICON_DAT_TRUOC;
+
 	private JLabel lblNgayHienTai;
 	private JLabel lblThoiGianHienTai;
 	private DefaultTableModel mdlPhongThem;
@@ -152,7 +154,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	private TimePicker timePickerCheckIn, timePickerCheckOut; 
 
 	
-
+	private JDialog thongTinDatPhong;
 
 	
 	public quanLyDatPhong() {
@@ -168,6 +170,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		    ICON_DANG_SU_DUNG = loadIcon("/icon/PhongDat.png");
 		    ICON_CHO_DON_DEP = loadIcon("/icon/PhongChuaDon.png");
 		    ICON_BAO_TRI = loadIcon("/icon/PhongBaoTri.png");
+		    ICON_DAT_TRUOC = loadIcon("/icon/PhongDatTruoc.png");
 		//Ket noi DB
 		
 		ConnectDB.getInstance().connect(); // mở kết nối
@@ -305,6 +308,15 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		JLabel lblGray = new JLabel("Đang bảo trì/sửa chữa");
 		pLegend.add(grayBox);
 		pLegend.add(lblGray);
+		
+		// Ô màu xanh + chữ "Đang đặt trước"
+		JLabel blueBox = new JLabel();
+		blueBox.setPreferredSize(new Dimension(20, 20));
+		blueBox.setOpaque(true);
+		blueBox.setBackground(new Color(20, 69, 97));
+		JLabel lblBlue = new JLabel("Đang đặt trước");
+		pLegend.add(blueBox);
+		pLegend.add(lblBlue);
 
 		// Add vào dưới cùng
 		pMain.add(pLegend, BorderLayout.SOUTH);
@@ -702,6 +714,9 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 				btnRoom.setContentAreaFilled(false);
 				btnRoom.setBorderPainted(false);
 				btnRoom.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+				
+				
+//--------------------------------------------------- Xử lí cho các phòng đang sẵn sàng đón khách -----------------------------------//
 				if (trangThai.equalsIgnoreCase("Sẵn sàng")) {
 					btnRoom.setIcon(ICON_SAN_SANG);
 					btnRoom.addActionListener(e -> {
@@ -716,8 +731,9 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 					     datePickerCheckOut = new DatePicker();
 					     timePickerCheckOut = new TimePicker();
-					  // Cố định giờ check-out là 14:00
-					     timePickerCheckOut.setTime(LocalTime.of(14, 0));
+					  // Cố định giờ check-out là 12:00 trưa
+					     timePickerCheckOut.setTime(LocalTime.of(12, 0));
+					     timePickerCheckOut.setEnabled(false);
 
 					    JLabel lblngayCheckIn, lblNgayCheckOut;
 					    Dimension pickerSize = new Dimension(150, 30);
@@ -830,7 +846,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    	    "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Phú Yên", "Quảng Bình",
 					    	    "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sóc Trăng", "Sơn La",
 					    	    "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang",
-					    	    "TP Hồ Chí Minh", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái","Khác"
+					    	    "Hồ Chí Minh", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái","Khác"
 					    	};
 					    b3.add(cmbQueQuan = new JComboBox<String>(tinhThanh));
 					    cmbQueQuan.setPreferredSize(cmb);
@@ -1727,7 +1743,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 				}else if (trangThai.equalsIgnoreCase("Đang sử dụng")) {
 					btnRoom.setIcon(ICON_DANG_SU_DUNG);
 					btnRoom.addActionListener(a->{
-						JDialog thongTinDatPhong = new JDialog(this,"Thông tin đặt phòng",true);
+						 thongTinDatPhong = new JDialog(this,"Thông tin đặt phòng",true);
 						thongTinDatPhong.getContentPane().setBackground(new Color(224, 224, 224)); 
 						thongTinDatPhong.setSize(1100, 800);
 						thongTinDatPhong.setLocationRelativeTo(this);
@@ -2134,7 +2150,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    timePickerCheckOut.setEnabled(false);
 						    
 						    //ngay gio checkin
-						    ArrayList<LocalDateTime> checkincheckout = qlDatPhong_dao.getcheckincheckot(p.getMaPhong());
+						    ArrayList<LocalDateTime> checkincheckout = qlDatPhong_dao.getCheckInCheckOut(p.getMaPhong());
 
 						 // Nếu có check-in
 						     LocalDateTime checkIn = checkincheckout.get(0);
@@ -2178,7 +2194,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						   //thong tin dich vu cua khach hang
 		
 						    // Lấy danh sách dịch vụ của phòng
-						    ArrayList<ChiTietHoaDonDichVu> listhdv = qlDatPhong_dao.getAllThongTinDichVu(p.getMaPhong());
+						    ArrayList<ChiTietHoaDonDichVu> listhdv = qlDatPhong_dao.getAllThongTinDichVu(p.getMaPhong(),qlDatPhong_dao.getHoaDonMoiNhatTheoMaPhong(p.getMaPhong()));
 
 						    // Đổ dữ liệu vào bảng
 						    for (ChiTietHoaDonDichVu ct : listhdv) {
@@ -2279,8 +2295,12 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 						        pThanhToan.add(new JLabel("Tổng tiền phòng:"));
 						        JTextField txtTienPhong = new JTextField();
-						        txtTienPhong.setText(txtGiaPhong.getText());
+						        DecimalFormat df = new DecimalFormat("#,###");
+						        double tienPhong = Double.parseDouble(txtGiaPhong.getText());
+						        txtTienPhong.setText(df.format(tienPhong) + " VNĐ");
+
 						        txtTienPhong.setEditable(false);
+						      
 						        pThanhToan.add(txtTienPhong);
 
 						        pThanhToan.add(new JLabel("Tổng tiền dịch vụ:"));
@@ -2291,9 +2311,10 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        	double giadv = Double.parseDouble(mdlDichVu.getValueAt(i, 4).toString());
 						        	tongtiendv += sldv*giadv;
 						        }
-						        txtTienDV.setText(tongtiendv.toString());
+						        txtTienDV.setText(df.format(tongtiendv) + " VNĐ");
 						        txtTienDV.setEditable(false);
 						        pThanhToan.add(txtTienDV);
+
 						        
 						        pThanhToan.add(new JLabel("Phụ thu"));
 						        JTextField txtPhuThu = new JTextField();
@@ -2308,7 +2329,9 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        Double tongphuthu = Double.parseDouble(txtGiaPhong.getText())*(phuthucheckout+phuthucheckin);
 						       
 						        txtPhuThu.setEditable(false);
-						        txtPhuThu.setText(tongphuthu.toString());
+						        txtPhuThu.setText(df.format(tongphuthu) + " VNĐ");
+						        pThanhToan.add(txtPhuThu);
+
 						        
 						        pThanhToan.add(txtPhuThu);
 
@@ -2317,18 +2340,20 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						        JTextField txtThue = new JTextField();
 						        Double giaph = Double.parseDouble( txtGiaPhong.getText());
 						        Double thue = (giaph+tongtiendv)*0.01;
-						        txtThue.setText(thue.toString());
+						        txtThue.setText(df.format(thue) + " VNĐ");
 						        txtThue.setEditable(false);
 						        pThanhToan.add(txtThue);
+
 
 						        pThanhToan.add(new JLabel("Thành tiền:"));
 						        JTextField txtTongTien = new JTextField();
 						        Double thanhtien = thue+tongphuthu+tongtiendv+giaph;
-						        txtTongTien.setText(thanhtien.toString());
+						        txtTongTien.setText(df.format(thanhtien) + " VNĐ");
 						        txtTongTien.setFont(txtTongTien.getFont().deriveFont(Font.BOLD, 16f));
 						        txtTongTien.setForeground(Color.RED);
 						        txtTongTien.setEditable(false);
 						        pThanhToan.add(txtTongTien);
+
 
 						        // Nút xác nhận
 						        JButton btnXacNhan = new JButton("Xác nhận thanh toán");
@@ -2338,12 +2363,16 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 						        btnXacNhan.addActionListener(ev -> {
 						            try {
-						                // Demo: tiền phòng + dịch vụ (sau này lấy từ DB)
-
-
+						            	
 						                JOptionPane.showMessageDialog(jdlhoadon,
 						                    "Thanh toán thành công!\nSố tiền phải trả: " + txtTongTien.getText());
+						                String maHoaDon = qlDatPhong_dao.getHoaDonMoiNhatTheoMaPhong(p.getMaPhong());
+						                qlDatPhong_dao.capNhatTrangThaiHoaDon(maHoaDon, "Đã thanh toán");
+						                qlDatPhong_dao.capNhatPhuThuTheoMaHoaDon(tongphuthu, maHoaDon);
+						                qlDatPhong_dao.capNhatTrangThaiPhong("TT001",p.getMaPhong());
+						                loadTatCaPhong(pMainCenter);
 						                jdlhoadon.dispose();
+						                thongTinDatPhong.dispose();
 						            } catch (Exception ex) {
 						                JOptionPane.showMessageDialog(jdlhoadon, "Có lỗi khi tính toán!");
 						            }
@@ -2370,8 +2399,391 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 							thongTinDatPhong.setVisible(true);
 					});
 					
+//----------------------------- Xử lí cho các phòng đang được đặt trước -------------------------------------------//
 				
-				}else if (trangThai.equalsIgnoreCase("Chờ dọn dẹp")) {
+				}else if (trangThai.equalsIgnoreCase("Đặt trước")) {
+					btnRoom.setIcon(ICON_DAT_TRUOC);
+					btnRoom.addActionListener(e->{
+						JDialog thongTinDatPhongTruoc = new JDialog(this,"Thông tin đặt phòng",true);
+						thongTinDatPhongTruoc.getContentPane().setBackground(new Color(224, 224, 224)); 
+						thongTinDatPhongTruoc.setSize(1100, 800);
+						thongTinDatPhongTruoc.setLocationRelativeTo(this);
+			
+						 
+						   
+						thongTinDatPhongTruoc.setLayout(new BorderLayout());
+						     datePickerCheckIn = new DatePicker();
+						     timePickerCheckIn = new TimePicker();
+
+						     datePickerCheckOut = new DatePicker();
+						     timePickerCheckOut = new TimePicker();
+
+						    
+
+						    JLabel lblngayCheckIn, lblNgayCheckOut;
+						    Dimension pickerSize = new Dimension(150, 30);
+						    datePickerCheckIn.setPreferredSize(pickerSize);
+						    timePickerCheckIn.setPreferredSize(pickerSize);
+						    datePickerCheckIn.setMaximumSize(pickerSize);
+						    timePickerCheckIn.setMaximumSize(pickerSize);
+
+						    datePickerCheckOut.setPreferredSize(pickerSize);
+						    timePickerCheckOut.setPreferredSize(pickerSize);
+						    datePickerCheckOut.setMaximumSize(pickerSize);
+						    timePickerCheckOut.setMaximumSize(pickerSize);
+						    
+						    timePickerCheckIn.getComponentTimeTextField().setEditable(true);
+						    timePickerCheckOut.getComponentTimeTextField().setEditable(true);
+						    timePickerCheckIn.getSettings().setAllowKeyboardEditing(true);
+						    timePickerCheckOut.getSettings().setAllowKeyboardEditing(true);
+
+
+
+
+						    JPanel pTTDat = new JPanel(new BorderLayout());
+						    pTTDat.setOpaque(false);
+						    
+						    Box boxThongTinKH = Box.createVerticalBox();
+						 
+						    Border vien = BorderFactory.createLineBorder(Color.BLACK);
+						    boxThongTinKH.setBorder(BorderFactory.createTitledBorder(vien,"Chi tiết thông tin khách hàng"));
+						    
+						    pTTDat.add(boxThongTinKH,BorderLayout.CENTER);
+						 
+						
+						    // Tiêu đề
+						    JLabel lblTitle = new JLabel("THÔNG TIN PHÒNG ĐẶT - "+tenPhong, SwingConstants.LEFT);
+						    lblTitle.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+						    lblTitle.setFont(new Font("Arial", Font.BOLD, 20));
+						    lblTitle.setForeground(Color.RED);
+						    pTTDat.add(lblTitle,BorderLayout.NORTH);
+						    
+						    Box b1,b2,b3,b4,b5, bMess;
+						    boxThongTinKH.add(Box.createVerticalStrut(10));
+						    
+						    boxThongTinKH.add(b1 = Box.createHorizontalBox());
+					
+						    b1.add(lblngayCheckIn = new JLabel("Ngày check in:"));
+						    b1.add(Box.createHorizontalStrut(10));
+						    b1.add(datePickerCheckIn);
+						    b1.add(Box.createHorizontalStrut(15));
+						    b1.add(new JLabel("Giờ:"));
+						    b1.add(Box.createHorizontalStrut(10));
+						    b1.add(timePickerCheckIn);
+						    b1.add(Box.createHorizontalStrut(20));
+						    b1.add(lblNgayCheckOut = new JLabel("Ngày check out:"));
+						    b1.add(Box.createHorizontalStrut(10));
+						    b1.add(datePickerCheckOut);
+						    b1.add(Box.createHorizontalStrut(15));
+						    b1.add(new JLabel("Giờ:"));
+						    b1.add(Box.createHorizontalStrut(10));
+						    b1.add(timePickerCheckOut);
+						    
+						    b1.setAlignmentX(Component.LEFT_ALIGNMENT);
+						    b1.setAlignmentY(Component.TOP_ALIGNMENT);
+						    
+						    boxThongTinKH.add(Box.createVerticalStrut(10));
+						    
+						    JLabel lblTen, lblGioiTinh;		
+						   
+					
+						    String[] gt = {"Nam","Nữ"};
+						    Dimension textField = new Dimension(300,30);
+						    Dimension cmb = new Dimension(200,30);
+						    boxThongTinKH.add(b2 = Box.createHorizontalBox());
+						    b2.add(lblTen = new JLabel("Tên khách hàng:"));
+						    b2.add(Box.createHorizontalStrut(10));
+						    b2.add(txtTen = new JTextField());
+						    txtTen.setPreferredSize(textField);
+						    txtTen.setMaximumSize(textField);
+						    txtTen.setMinimumSize(textField);
+						    b2.add(Box.createHorizontalStrut(40));
+						    b2.add(lblGioiTinh = new JLabel("Giới tính:"));
+						    b2.add(Box.createHorizontalStrut(10));
+						    b2.add(cmbGioiTinh = new JComboBox<String>(gt));
+						    cmbGioiTinh.setPreferredSize(cmb);
+						    cmbGioiTinh.setMaximumSize(cmb);
+						    cmbGioiTinh.setMinimumSize(cmb);
+						    b2.setAlignmentX(Component.LEFT_ALIGNMENT);
+						    b2.setAlignmentY(Component.TOP_ALIGNMENT);
+
+						    boxThongTinKH.add(Box.createVerticalStrut(10));
+						    
+						    JLabel lblSoCCCD, lblQueQuan;
+						  
+					
+						    boxThongTinKH.add(b3 = Box.createHorizontalBox());
+						    b3.add(lblSoCCCD = new JLabel("Số CCCD: "));
+						    b3.add(Box.createHorizontalStrut(10));
+						    b3.add(txtSoCCCD = new JTextField());
+						    txtSoCCCD.setPreferredSize(textField);
+						    txtSoCCCD.setMaximumSize(textField);
+						    txtSoCCCD.setMinimumSize(textField);
+						    txtSoCCCD.requestFocus();
+						    b3.add(Box.createHorizontalStrut(40));
+						    b3.add(lblQueQuan = new JLabel("Quê quán:"));
+						    b3.add(Box.createHorizontalStrut(10));
+						    String[] tinhThanh = {
+						    	    "An Giang", "Bà Rịa - Vũng Tàu", "Bắc Giang", "Bắc Kạn", "Bạc Liêu", "Bắc Ninh",
+						    	    "Bến Tre", "Bình Định", "Bình Dương", "Bình Phước", "Bình Thuận", "Cà Mau",
+						    	    "Cần Thơ", "Cao Bằng", "Đà Nẵng", "Đắk Lắk", "Đắk Nông", "Điện Biên", "Đồng Nai",
+						    	    "Đồng Tháp", "Gia Lai", "Hà Giang", "Hà Nam", "Hà Nội", "Hà Tĩnh", "Hải Dương",
+						    	    "Hải Phòng", "Hậu Giang", "Hòa Bình", "Hưng Yên", "Khánh Hòa", "Kiên Giang",
+						    	    "Kon Tum", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Long An", "Nam Định",
+						    	    "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Phú Yên", "Quảng Bình",
+						    	    "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sóc Trăng", "Sơn La",
+						    	    "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang",
+						    	    "TP Hồ Chí Minh", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái","Khác"
+						    	};
+						    b3.add(cmbQueQuan = new JComboBox<String>(tinhThanh));
+						    cmbQueQuan.setPreferredSize(cmb);
+						    cmbQueQuan.setMaximumSize(cmb);
+						    cmbQueQuan.setMinimumSize(cmb);
+						    b3.setAlignmentX(Component.LEFT_ALIGNMENT);
+						    b3.setAlignmentY(Component.TOP_ALIGNMENT);
+						    
+						    boxThongTinKH.add(Box.createVerticalStrut(10));
+						    
+						    JLabel lblNgaySinh, lblQuocTich;
+						
+						     datePickerNgaySinh  = new DatePicker();
+						    datePickerNgaySinh.setPreferredSize(pickerSize);
+						    datePickerNgaySinh.setMaximumSize(pickerSize);
+						    datePickerCheckIn.setMinimumSize(pickerSize);
+						    
+						    boxThongTinKH.add(b4 = Box.createHorizontalBox());
+						    b4.add(lblNgaySinh = new JLabel("Ngày sinh:"));
+						    b4.add(Box.createHorizontalStrut(10));
+						    b4.add(datePickerNgaySinh);					 
+						    b4.add(Box.createHorizontalStrut(190));
+						    b4.add(lblQuocTich = new JLabel("Quốc tịch:"));
+						    b4.add(Box.createHorizontalStrut(10));
+						    String[] quocTich = { "Việt Nam",
+						    	    "Trung Quốc",
+						    	    "Hàn Quốc",
+						    	    "Nhật Bản",
+						    	    "Hoa Kỳ",
+						    	    "Anh",
+						    	    "Pháp",
+						    	    "Đức",
+						    	    "Úc",
+						    	    "Canada",
+						    	    "Singapore",
+						    	    "Thái Lan",
+						    	    "Malaysia",
+						    	    "Nga",
+						    	    "Khác"};
+						    b4.add(cmbQuocTich = new JComboBox<String>(quocTich));
+						    cmbQuocTich.setPreferredSize(cmb);
+						    cmbQuocTich.setMaximumSize(cmb);
+						    cmbQuocTich.setMinimumSize(cmb);
+						    b4.setAlignmentX(Component.LEFT_ALIGNMENT);
+						    b4.setAlignmentY(Component.TOP_ALIGNMENT);					    
+						  
+						    boxThongTinKH.add(Box.createVerticalStrut(10));
+						    
+						    JLabel lblDiaChi, lblEmail;
+					
+						    
+						    boxThongTinKH.add(b5 = Box.createHorizontalBox());
+						    b5.add(lblDiaChi = new JLabel("Địa chỉ:"));
+						    b5.add(Box.createHorizontalStrut(10));
+						    b5.add(txtDiaChi = new JTextField());
+						    txtDiaChi.setPreferredSize(textField);
+						    txtDiaChi.setMaximumSize(textField);
+						    txtDiaChi.setMinimumSize(textField);
+						    b5.add(Box.createHorizontalStrut(40));
+						    b5.add(lblEmail = new JLabel("Email:"));
+						    b5.add(Box.createHorizontalStrut(10));
+						    b5.add(txtEmail = new JTextField());
+						    txtEmail.setPreferredSize(textField);
+						    txtEmail.setMaximumSize(textField);
+						    txtEmail.setMinimumSize(textField);
+						    b5.setAlignmentX(Component.LEFT_ALIGNMENT);
+						    b5.setAlignmentY(Component.TOP_ALIGNMENT);			
+						    
+						    //Chỉnh label đều bên trái
+						    Dimension labelLeftSize = lblTen.getPreferredSize();
+						    lblngayCheckIn.setPreferredSize(labelLeftSize);
+						    
+						    lblSoCCCD.setPreferredSize(labelLeftSize);
+						    lblSoCCCD.setMaximumSize(labelLeftSize);
+						    lblSoCCCD.setMinimumSize(labelLeftSize);
+						    
+						    lblNgaySinh.setPreferredSize(labelLeftSize);
+						    lblNgaySinh.setMaximumSize(labelLeftSize);
+						    lblNgaySinh.setMinimumSize(labelLeftSize);
+						    
+						    lblDiaChi.setPreferredSize(labelLeftSize);
+						    lblDiaChi.setMaximumSize(labelLeftSize);
+						    lblDiaChi.setMinimumSize(labelLeftSize);
+						    
+						    lblTen.setPreferredSize(labelLeftSize);
+						    lblTen.setMaximumSize(labelLeftSize);
+						    lblTen.setMinimumSize(labelLeftSize);
+						    
+						    //Chỉnh label đều bên phải
+						    Dimension labelRightSize = lblQuocTich.getPreferredSize();
+						    lblGioiTinh.setPreferredSize(labelRightSize);
+						    lblGioiTinh.setMaximumSize(labelRightSize);
+						    lblGioiTinh.setMinimumSize(labelRightSize);
+						   
+						    lblQueQuan.setPreferredSize(labelRightSize);
+						    lblQueQuan.setMaximumSize(labelRightSize);
+						    lblQueQuan.setMinimumSize(labelRightSize);
+						    
+						  
+						    
+						    lblEmail.setPreferredSize(labelRightSize);
+						    lblEmail.setMaximumSize(labelRightSize);
+						    lblEmail.setMinimumSize(labelRightSize);
+						    
+						    
+						    boxThongTinKH.add(Box.createVerticalStrut(10));
+						    Box bSdt;
+						    boxThongTinKH.add(bSdt = Box.createHorizontalBox());
+						    JLabel lblSdt = new JLabel("Số điện thoại:");
+						    bSdt.add(lblSdt);
+						    bSdt.add(Box.createHorizontalStrut(10));
+						    bSdt.add(txtSoDienThoai = new JTextField());
+						    txtSoDienThoai.setPreferredSize(textField);
+						    txtSoDienThoai.setMaximumSize(textField);
+						    txtSoDienThoai.setMinimumSize(textField);
+						    bSdt.setAlignmentX(LEFT_ALIGNMENT);
+						    bSdt.setAlignmentY(TOP_ALIGNMENT);
+						    
+						    lblSdt.setPreferredSize(lblTen.getPreferredSize());
+						    lblSdt.setMaximumSize(lblTen.getPreferredSize());
+						    lblSdt.setMinimumSize(lblTen.getPreferredSize());
+						  						    						    											   
+						   // Các dịch vụ
+						   JPanel pFooter = new JPanel(new BorderLayout());
+						   
+						   Box bangDichVu = Box.createVerticalBox();
+						   Box b11;
+						   bangDichVu.add(b11 = Box.createHorizontalBox());
+						   bangDichVu.setBorder(BorderFactory.createTitledBorder(vien,"Thông tin dịch vụ của phòng"));
+						   bangDichVu.add(b11 = Box.createHorizontalBox());
+						   String[] colDichVu = {"Tên dịch vụ","Loại dịch vụ","Số lượng","Đơn vị tính","Giá","Thời gian đặt"};
+						   JTable tblDichVuDatTruoc = new JTable();
+						  DefaultTableModel mdlDichVuDatTruoc = new DefaultTableModel(colDichVu,0 );
+						   JScrollPane scrDichVu = new JScrollPane(tblDichVuDatTruoc);
+						   scrDichVu.setViewportView(tblDichVuDatTruoc = new JTable(mdlDichVuDatTruoc));
+						   tblDichVuDatTruoc.setPreferredScrollableViewportSize(new Dimension(300,300));
+						   tblDichVuDatTruoc.setDefaultEditor(Object.class, null);
+						   b11.add(scrDichVu);
+						   pFooter.add(bangDichVu,BorderLayout.CENTER);
+						  
+						   Box chonDichVu = Box.createVerticalBox();
+						   JLabel lblChonDichVu, lblPhongChonDichVu, lblLoaiDichVu;
+						   JComboBox cmbChonDichVu,cmbLoaiDichVu;
+						  
+						   chonDichVu.setBorder(BorderFactory.createTitledBorder(vien, "Chọn dịch vụ"));
+					
+						   Box b12,b13,b14,b15,b16;
+						 
+						
+						   
+						   
+						   JPanel nutHoanThanh = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 30));
+						   JButton btnNhanPhong = new JButton("CHECK-IN");
+						   btnNhanPhong.setBackground(new Color(42, 98, 120));
+						   btnNhanPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
+						   btnNhanPhong.setForeground(Color.white);
+						   JButton btnHuyPhong = new JButton("HỦY PHÒNG");
+						   btnHuyPhong.setBackground(new Color(255, 5, 5));
+						   btnHuyPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
+						   btnHuyPhong.setForeground(Color.white);
+												
+
+						   nutHoanThanh.add(btnNhanPhong);
+						   nutHoanThanh.add(btnHuyPhong);
+
+
+						   pFooter.add(nutHoanThanh, BorderLayout.SOUTH);
+						   
+						   
+						  
+						   
+						   pFooter.add(chonDichVu, BorderLayout.EAST);					   
+						   thongTinDatPhongTruoc.add(pTTDat, BorderLayout.CENTER);
+					
+						   thongTinDatPhongTruoc.add(pFooter,BorderLayout.SOUTH);
+						   
+						  
+						    
+						    //thong tin khach hang da dat phong
+						    
+						    datePickerCheckIn.setEnabled(false);
+						    datePickerCheckOut.setEnabled(false);
+						    timePickerCheckIn.setEnabled(false);
+						    timePickerCheckOut.setEnabled(false);
+						    
+						    //ngay gio checkin
+						    ArrayList<LocalDateTime> checkincheckout = qlDatPhong_dao.getCheckInCheckOut(p.getMaPhong());
+
+						 // Nếu có check-in
+						     LocalDateTime checkIn = checkincheckout.get(0);
+						     // LGoodDatePicker: DatePicker nhận LocalDate, TimePicker nhận LocalTime
+						     datePickerCheckIn.setDate(checkIn.toLocalDate());
+						     timePickerCheckIn.setTime(checkIn.toLocalTime());
+			
+
+						 // Nếu có check-ou
+						     LocalDateTime checkOut = checkincheckout.get(1);
+						         datePickerCheckOut.setDate(checkOut.toLocalDate());
+						         timePickerCheckOut.setTime(checkOut.toLocalTime());
+
+						 // Không cho sửa các TextField
+						    txtTen.setEditable(false);
+						    txtSoCCCD.setEditable(false);
+						    txtDiaChi.setEditable(false);
+						    txtEmail.setEditable(false);
+						    txtSoDienThoai.setEditable(false);
+
+						    // Không cho sửa DatePicker
+						    datePickerNgaySinh.setEnabled(false);
+
+						    // Không cho sửa ComboBox
+						    cmbQuocTich.setEnabled(false);
+						    cmbGioiTinh.setEnabled(false);
+						    cmbQueQuan.setEnabled(false);
+
+						   
+						    KhachHang kh = qlDatPhong_dao.getallthongtindatphong(p.getMaPhong());
+						    txtTen.setText(kh.getHoTen());
+						    txtSoCCCD.setText(kh.getSoCCCD());
+						    datePickerNgaySinh.setDate(kh.getNgaySinh());
+						    cmbQuocTich.setSelectedItem(kh.getQuocTich().toString());
+						    cmbGioiTinh.setSelectedItem(kh.getGioiTinh().toString());
+						    cmbQueQuan.setSelectedItem(kh.getQueQuan().toString());
+						    txtDiaChi.setText(kh.getDiaChi());
+						    txtEmail.setText(kh.getEmail());
+						    txtSoDienThoai.setText(kh.getSoDienThoai());
+						    
+						   //thong tin dich vu cua khach hang
+		
+						    // Lấy danh sách dịch vụ của phòng
+						    String maDatPhongTheoMaPhong = qlDatPhong_dao.getmadatphongtheomaphong(p.getMaPhong());
+						    ArrayList<ChitietPhieuDatDichVu> listctpddv = qlDatPhong_dao.getAllThongTinDichVuDatTruoc(maDatPhongTheoMaPhong, p.getMaPhong());
+
+						    // Đổ dữ liệu vào bảng
+						    for (ChitietPhieuDatDichVu ct : listctpddv) {
+						        mdlDichVuDatTruoc.addRow(new Object[]{
+						            ct.getDichVu().getTenDV(),                                        // Tên dịch vụ
+						            ct.getDichVu().getLoaiDichVu().getTenLoaiDV(), // Loại dịch vụ
+						            ct.getSoLuong(),                                                  // Số lượng
+						            ct.getDichVu().getDonViTinh().getTenDVT(),     // Đơn vị tính
+						            ct.getGia(),                                                      // Giá
+						            ct.getNgayDat()                                                   // Thời gian đặt
+						        });
+						       
+						    }
+						    
+						    thongTinDatPhongTruoc.setVisible(true);
+					});
+				}
+				else if (trangThai.equalsIgnoreCase("Chờ dọn dẹp")) {
 					btnRoom.setIcon(ICON_CHO_DON_DEP);
 					
 				}else if (trangThai.equalsIgnoreCase("Bảo trì")) {
@@ -2512,7 +2924,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	            String giaphongbovnd = giaphong.replaceAll(" VNĐ","");
 	            String giaphongfinal = giaphongbovnd.replaceAll(",","" );
 	            Double giaphongfinal2  = Double.parseDouble(giaphongfinal) ;
-	            qlDatPhong_dao.capNhatTrangThaiPhong("TT002", ph.getMaPhong());	     
+	            qlDatPhong_dao.capNhatTrangThaiPhong("TT005", ph.getMaPhong());	     
 	            ChiTietPhieuDatPhong ctpd = new ChiTietPhieuDatPhong(pd, ph, ngayNhanPhong, ngayTraPhong);
 	            
 	            qlDatPhong_dao.taoChiTietDatPhong(ctpd);
