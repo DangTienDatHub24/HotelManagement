@@ -10,20 +10,26 @@ public class HoaDon {
 	private PhieuDatPhong phieuDatPhong;
 	private LocalDateTime ngayLap;
 	private double thue;
+	private String trangThai;
 	
 	public HoaDon() {
-		this("",null,null,null,LocalDateTime.now(),0.0);
+		this("",null,null,null,LocalDateTime.now(),0.0,"");
 	}
 
+	
+
 	public HoaDon(String maHoaDon, NhanVien nhanVien, KhachHang khachHang, PhieuDatPhong phieuDatPhong,
-			LocalDateTime ngayLap, double thue) {
+			LocalDateTime ngayLap, double thue, String trangThai) {	
 		this.maHoaDon = maHoaDon;
 		this.nhanVien = nhanVien;
 		this.khachHang = khachHang;
 		this.phieuDatPhong = phieuDatPhong;
 		this.ngayLap = ngayLap;
 		this.thue = thue;
+		this.trangThai = trangThai;
 	}
+
+
 
 	public String getMaHoaDon() {
 		return maHoaDon;
@@ -72,12 +78,31 @@ public class HoaDon {
 	public void setThue(double thue) {
 		this.thue = thue;
 	}
+	
+	
+
+	public String getTrangThai() {
+		return trangThai;
+	}
+
+
+
+	public void setTrangThai(String trangThai) {
+		this.trangThai = trangThai;
+	}
+
+
 
 	@Override
 	public String toString() {
 		return "HoaDon [maHoaDon=" + maHoaDon + ", nhanVien=" + nhanVien + ", khachHang=" + khachHang
-				+ ", phieuDatPhong=" + phieuDatPhong + ", ngayLap=" + ngayLap + ", thue=" + thue + "]";
+				+ ", phieuDatPhong=" + phieuDatPhong + ", ngayLap=" + ngayLap + ", thue=" + thue + ", trangThai="
+				+ trangThai + "]";
 	}
+
+
+
+	
 	
 	
 	

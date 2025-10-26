@@ -79,7 +79,7 @@ public class trangChu extends JFrame implements ActionListener{
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setSize(1600,900);
 		setLocationRelativeTo(null);
-		
+		setExtendedState(JFrame.MAXIMIZED_BOTH);
 		//Keets noi database
 		ConnectDB.getInstance().connect();
 		login_dao = new Login_DAO();
