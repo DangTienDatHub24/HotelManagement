@@ -142,23 +142,28 @@ public class QuanLyDatPhong_DAO {
 	    return dsPhongTang;
 	}
 	
-	public ArrayList<Phong> getPhongTrongTheoTang(int tang) {
+	public ArrayList<Phong> getPhongTrongTheoTang(int tang, String maPhong) {
 	    ArrayList<Phong> dsPhongTrong = new ArrayList<>();
 	    try {
 	        ConnectDB.getInstance().connect();
 	        Connection con = ConnectDB.getConnection();
 
-	        String sql = "select p.maPhong, p.soPhong, lp.tenLoaiPhong,lp.giaPhong, tt.tenTrangThai, p.tang from Phong p join TrangThaiPhong tt on p.maTrangThai = tt.maTrangThai "
-	        		+ "join LoaiPhong lp on p.maLoaiPhong = lp.maLoaiPhong where p.tang = ? and tt.tenTrangThai = ? and p.hoatDong = ?";
+	        String sql = "SELECT p.maPhong, p.soPhong, lp.tenLoaiPhong, lp.giaPhong, tt.tenTrangThai, p.tang "
+	                + "FROM Phong p "
+	                + "JOIN TrangThaiPhong tt ON p.maTrangThai = tt.maTrangThai "
+	                + "JOIN LoaiPhong lp ON p.maLoaiPhong = lp.maLoaiPhong "
+	                + "WHERE p.tang = ? AND tt.tenTrangThai = ? AND p.hoatDong = ? "
+	                + "AND p.maPhong <> ?";
 
 	        PreparedStatement stmt = con.prepareStatement(sql);
 	        stmt.setInt(1, tang);
 	        stmt.setString(2, "Sẵn sàng");
 	        stmt.setBoolean(3, true);
+	        stmt.setString(4, maPhong);
 	        ResultSet rs = stmt.executeQuery();
 
 	        while (rs.next()) {
-	            String maPhong = rs.getString(1);
+	            String maphong = rs.getString(1);
 	            String soPhong = rs.getString(2);
 	            String tenLoaiPhong = rs.getString(3);
 	            double giaPhong = rs.getDouble(4);
@@ -170,7 +175,7 @@ public class QuanLyDatPhong_DAO {
 	           TrangThaiPhong tt = new TrangThaiPhong();
 	           tt.setTenTrangThai(tenTrangThai);
 	            
-	            Phong p = new Phong(maPhong, soPhong, lp, tt, tangphong, true);
+	            Phong p = new Phong(maphong, soPhong, lp, tt, tangphong, true);
 	            dsPhongTrong.add(p);
 	        }
 	    } catch (SQLException e) {
