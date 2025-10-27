@@ -59,6 +59,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.table.DefaultTableModel;
 
+import DAO.Login_DAO;
 import DAO.QuanLyDatPhong_DAO;
 import DAO.QuanLyKhachHang_DAO;
 import DAO.QuanLyNhanVien_DAO;
@@ -101,10 +102,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	private JMenuItem itemdatphong;
 	private JMenuItem itemhoadon;
 	private JMenuItem itemkhachhang;
-	private JMenu doanhthu;
-	private JMenuItem itemDoanhThuNgay;
-	private JMenuItem itemDoanhThuThang;
-	private JMenuItem itemDoanhThuNam;
+	private JMenuItem itemDoanhThu;
+
 	private ImageIcon imghethong;
 	private ImageIcon imgdanhmuc;
 	private ImageIcon imgtimkiem;
@@ -128,6 +127,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	private JMenuItem itemtimkiemkhachhang;
 	private JMenuItem itemtimkiemnhanvien;
 	private JMenuItem itemdatdichvu;
+	private Login_DAO login_dao;
 	private QuanLyDatPhong_DAO qlDatPhong_dao;
 	private QuanLyKhachHang_DAO qlKhachHang_dao;
 	private QuanLyNhanVien_DAO qlNhanVien_dao;
@@ -400,176 +400,170 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		add(pMain,BorderLayout.CENTER);
 
 		// ===== Khai báo hình ảnh cho menu chính =====
-		imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
-		imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
-		imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
-		imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
-		imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
+				imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
+				imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
+				imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
+				imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
+				imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
 
-		// ===== Khai báo hình ảnh cho menu con =====
-		// Hệ thống
-		imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
-		imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
-		imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
-		imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
-		imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
+				// ===== Khai báo hình ảnh cho menu con =====
+				// Hệ thống
+				imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
+				imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
+				imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
+				imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
+				imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
 
-		// Danh mục
-		imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
-		imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
-		imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
-		imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
-		imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
+				// Danh mục
+				imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
+				imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
+				imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
+				imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
+				imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
 
-		// Tìm kiếm
-		imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
+				// Tìm kiếm
+				imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
 
-		// Xử lý
-		imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
-		imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
+				// Xử lý
+				imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
+				imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
 
-		// Thống kê
-		imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
-		imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
+				// Thống kê
+				imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
+				imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
 
-		
-		
+				
+				
 
-		//menu
-		hethong = new JMenu("Hệ thống");
-		hethong.setIcon(resizeIcon(imghethong, 20, 20));
-		danhmuc = new JMenu("Danh mục");
-		danhmuc.setIcon(resizeIcon(imgdanhmuc,20, 20));
-		timkiem = new JMenu("Tìm kiếm");
-		timkiem.setIcon(resizeIcon(imgtimkiem,20, 20));
-		thongke = new JMenu("Thống kê");
-		thongke.setIcon(resizeIcon(imgthongke,20, 20));
-		xuly = new JMenu("Xử lý");
-		xuly.setIcon(resizeIcon(imgxuly,20, 20));
-		//menuItem
-		//hethong
-		itemtrangchu = new JMenuItem("Trang chủ", resizeIcon(imgTrangChu, 20, 20));
-		itemtaikhoan = new JMenuItem("Tài khoản", resizeIcon(imgTaiKhoan, 20, 20));
-		itemtrogiup = new JMenuItem("Trợ giúp", resizeIcon(imgTroGiup, 20, 20));
-		itemdangxuat = new JMenuItem("Đăng xuất", resizeIcon(imgDangXuat, 20, 20));
-		itemthoat = new JMenuItem("Thoát", resizeIcon(imgThoat, 16, 16));
-		//danhmuc
-		itemqlphong = new JMenuItem("Quản lý phòng", resizeIcon(imgPhong, 20, 20));
-		itemqlkhachhang = new JMenuItem("Quản lý khách hàng", resizeIcon(imgKhachHang, 20, 20));
-		itemqlnhanvien = new JMenuItem("Quản lý nhân viên", resizeIcon(imgNhanVien, 20, 20));
-		itemqldichvu = new JMenuItem("Quản lý dịch vụ", resizeIcon(imgDichVu, 20, 20));
-		itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
-		//timkiem
-		itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
-		itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
-		itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
-		//xuly
-		itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
-		itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
-		itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
-		//thongke
-		doanhthu = new JMenu("Doanh thu");
-		doanhthu.setIcon(resizeIcon(imgDoanhThu , 20, 20));
-		itemDoanhThuNgay = new JMenuItem("Theo ngày");
-		itemDoanhThuThang = new JMenuItem("Theo tháng");
-		itemDoanhThuNam = new JMenuItem("Theo năm");
-		itemkhachhang = new JMenuItem("Khách hàng");
-		itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
-		doanhthu.add(itemDoanhThuNgay);
-		doanhthu.add(itemDoanhThuThang);
-		doanhthu.add(itemDoanhThuNam);
-		
-		
-		hethong.add(itemtrangchu);
-		hethong.add(itemtaikhoan);
-		hethong.add(itemtrogiup);
-		hethong.add(itemdangxuat);
-		hethong.add(itemthoat);
-		
-		danhmuc.add(itemqlphong);
-		danhmuc.add(itemqlkhachhang);
-		danhmuc.add(itemqlnhanvien);
-		danhmuc.add(itemqldichvu);
-		danhmuc.add(itemkhuyenmai);
-		
-		timkiem.add(itemphieudatphong);
-		timkiem.add(itemtimkiemkhachhang);
-		timkiem.add(itemtimkiemnhanvien);
-		
-		xuly.add(itemdatphong);
-		xuly.add(itemhoadon);
-		xuly.add(itemdatdichvu);
-		
-		
-		thongke.add(doanhthu);
-		thongke.add(itemkhachhang);
-		
-		//menubar
-		menubar = new JMenuBar();
-		menubar.setPreferredSize(new Dimension(0, 35));
-		menubar.add(hethong);
-		menubar.add(danhmuc);
-		menubar.add(timkiem);
-		menubar.add(xuly);
-		menubar.add(thongke);
-		menubar.add(Box.createRigidArea(new Dimension(780, 0)));
+				//menu
+				hethong = new JMenu("Hệ thống");
+				hethong.setIcon(resizeIcon(imghethong, 20, 20));
+				danhmuc = new JMenu("Danh mục");
+				danhmuc.setIcon(resizeIcon(imgdanhmuc,20, 20));
+				timkiem = new JMenu("Tìm kiếm");
+				timkiem.setIcon(resizeIcon(imgtimkiem,20, 20));
+				thongke = new JMenu("Thống kê");
+				thongke.setIcon(resizeIcon(imgthongke,20, 20));
+				xuly = new JMenu("Xử lý");
+				xuly.setIcon(resizeIcon(imgxuly,20, 20));
+				//menuItem
+				//hethong
+				itemtrangchu = new JMenuItem("Trang chủ", resizeIcon(imgTrangChu, 20, 20));
+				itemtaikhoan = new JMenuItem("Tài khoản", resizeIcon(imgTaiKhoan, 20, 20));
+				itemtrogiup = new JMenuItem("Trợ giúp", resizeIcon(imgTroGiup, 20, 20));
+				itemdangxuat = new JMenuItem("Đăng xuất", resizeIcon(imgDangXuat, 20, 20));
+				itemthoat = new JMenuItem("Thoát", resizeIcon(imgThoat, 16, 16));
+				//danhmuc
+				itemqlphong = new JMenuItem("Quản lý phòng", resizeIcon(imgPhong, 20, 20));
+				itemqlkhachhang = new JMenuItem("Quản lý khách hàng", resizeIcon(imgKhachHang, 20, 20));
+				itemqlnhanvien = new JMenuItem("Quản lý nhân viên", resizeIcon(imgNhanVien, 20, 20));
+				itemqldichvu = new JMenuItem("Quản lý dịch vụ", resizeIcon(imgDichVu, 20, 20));
+				itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
+				//timkiem
+				itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
+				itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
+				itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
+				//xuly
+				itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
+				itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
+				itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
+				//thongke
+				itemDoanhThu = new JMenuItem("Doanh thu",resizeIcon(imgDatPhong, 20, 20));
+				
+			
+				itemkhachhang = new JMenuItem("Khách hàng");
+				itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
+			
+				
+				
+				hethong.add(itemtrangchu);
+				hethong.add(itemtaikhoan);
+				hethong.add(itemtrogiup);
+				hethong.add(itemdangxuat);
+				hethong.add(itemthoat);
+				
+				danhmuc.add(itemqlphong);
+				danhmuc.add(itemqlkhachhang);
+				danhmuc.add(itemqlnhanvien);
+				danhmuc.add(itemqldichvu);
+				danhmuc.add(itemkhuyenmai);
+				
+				timkiem.add(itemphieudatphong);
+				timkiem.add(itemtimkiemkhachhang);
+				timkiem.add(itemtimkiemnhanvien);
+				
+				xuly.add(itemdatphong);
+				xuly.add(itemhoadon);
+				xuly.add(itemdatdichvu);
+				
+				
+				thongke.add(itemDoanhThu);
+				thongke.add(itemkhachhang);
+				
+				//menubar
+				menubar = new JMenuBar();
+				menubar.setPreferredSize(new Dimension(0, 35));
+				menubar.add(hethong);
+				menubar.add(danhmuc);
+				menubar.add(timkiem);
+				menubar.add(xuly);
+				menubar.add(thongke);
+				menubar.add(Box.createRigidArea(new Dimension(1100, 0)));
 
-		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
-		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
-		
-		
-		String tenNV = login.tenNhanVien;
-		String chucVu = login.chucVu;
-		if (!chucVu.equalsIgnoreCase("Quản lý")) {
-			itemtimkiemnhanvien.hide();
-			itemqlnhanvien.hide();
-		}
-		JLabel lblNhanVien = new JLabel(chucVu+": "+ tenNV, iconNhanVien, JLabel.LEFT);
-		lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
+				Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+				ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
+				
+				
+				String tenNV = login.tenNhanVien;
+				String chucVu = login.chucVu;
+				if (!chucVu.equalsIgnoreCase("Quản lý")) {
+					itemtimkiemnhanvien.hide();
+					itemqlnhanvien.hide();
+				}
+				JLabel lblNhanVien = new JLabel(chucVu+": "+ tenNV, iconNhanVien, JLabel.LEFT);
+				lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
 
-		menubar.add(lblNhanVien);
-		setJMenuBar(menubar);
+				menubar.add(lblNhanVien);
+				setJMenuBar(menubar);
 
-		
-		
-		
-		// Tạo font chữ to hơn
-		Font menuFont = new Font("Arial", Font.BOLD, 16);
-		Font itemFont = new Font("Arial", Font.PLAIN, 16);
+				
+				
+				
+				// Tạo font chữ to hơn
+				Font menuFont = new Font("Arial", Font.BOLD, 16);
+				Font itemFont = new Font("Arial", Font.PLAIN, 16);
 
-		// Áp dụng cho menu chính
-		hethong.setFont(menuFont);
-		danhmuc.setFont(menuFont);
-		timkiem.setFont(menuFont);
-		thongke.setFont(menuFont);
-		xuly.setFont(menuFont);
+				// Áp dụng cho menu chính
+				hethong.setFont(menuFont);
+				danhmuc.setFont(menuFont);
+				timkiem.setFont(menuFont);
+				thongke.setFont(menuFont);
+				xuly.setFont(menuFont);
 
-		// Áp dụng cho menu item
-		itemtrangchu.setFont(itemFont);
-		itemtaikhoan.setFont(itemFont);
-		itemtrogiup.setFont(itemFont);
-		itemdangxuat.setFont(itemFont);
-		itemthoat.setFont(itemFont);
+				// Áp dụng cho menu item
+				itemtrangchu.setFont(itemFont);
+				itemtaikhoan.setFont(itemFont);
+				itemtrogiup.setFont(itemFont);
+				itemdangxuat.setFont(itemFont);
+				itemthoat.setFont(itemFont);
 
-		itemqlphong.setFont(itemFont);
-		itemqlkhachhang.setFont(itemFont);
-		itemqlnhanvien.setFont(itemFont);
-		itemqldichvu.setFont(itemFont);
-		itemkhuyenmai.setFont(itemFont);
+				itemqlphong.setFont(itemFont);
+				itemqlkhachhang.setFont(itemFont);
+				itemqlnhanvien.setFont(itemFont);
+				itemqldichvu.setFont(itemFont);
+				itemkhuyenmai.setFont(itemFont);
 
-		itemphieudatphong.setFont(itemFont);
-		itemtimkiemkhachhang.setFont(itemFont);
-		itemtimkiemnhanvien.setFont(itemFont);
-		
-		itemdatphong.setFont(itemFont);
-		itemhoadon.setFont(itemFont);
-		itemdatdichvu.setFont(itemFont);
+				itemphieudatphong.setFont(itemFont);
+				itemtimkiemkhachhang.setFont(itemFont);
+				itemtimkiemnhanvien.setFont(itemFont);
+				
+				itemdatphong.setFont(itemFont);
+				itemhoadon.setFont(itemFont);
+				itemdatdichvu.setFont(itemFont);
 
-		doanhthu.setFont(itemFont);
-		itemDoanhThuNgay.setFont(itemFont);
-		itemDoanhThuThang.setFont(itemFont);
-		itemDoanhThuNam.setFont(itemFont);
-		itemkhachhang.setFont(itemFont);
+				itemDoanhThu.setFont(itemFont);
+
+				itemkhachhang.setFont(itemFont);
 		
 		
 		itemdangxuat.addActionListener(e->{
@@ -586,6 +580,36 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		});
 		
 		itemdatphong.addActionListener(this);
+		
+		itemtrangchu.addActionListener(e->{
+			dispose();
+			new trangChu().setVisible(true);
+		});
+		itemqlphong.addActionListener(e->{
+			dispose();
+			new quanLyPhong().setVisible(true);
+		});
+		itemqlkhachhang.addActionListener(e->{
+			dispose();
+			new quanLyKhachHang().setVisible(true);
+		});
+		itemdatphong.addActionListener(e->{
+			dispose();
+	        new quanLyDatPhong().setVisible(true);
+		});
+		itemtrangchu.addActionListener(e->{
+			dispose();
+			new trangChu().setVisible(true);
+		});
+		
+		itemkhachhang.addActionListener(e->{
+			dispose();
+			new quanLyKhachHang().setVisible(true);
+		});
+		thongke.addActionListener(e->{
+			dispose();
+			new thongKe().setVisible(true);
+		});
 		
 		
 	}
@@ -1310,7 +1334,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    		mdlPhongThem.setRowCount(0);
 					    	}else {
 					    		int tangChon = Integer.parseInt(selectedItem.replace("Tầng ", ""));
-					    		ArrayList<Phong> dsPhongTrong = qlDatPhong_dao.getPhongTrongTheoTang(tangChon);
+					    		ArrayList<Phong> dsPhongTrong = qlDatPhong_dao.getPhongTrongTheoTang(tangChon,p.getMaPhong());
 					    		mdlPhongThem.setRowCount(0);
 					    		for (Phong ph : dsPhongTrong) {					    								    		
 					    			Object[] dong = {ph.getMaPhong(),ph.getSoPhong(),ph.getLoaiPhong().getTenLoaiPhong(),giaFormatted};
@@ -1506,14 +1530,17 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					    		return;
 					    	}
 					 
-					    	if (validData(true)) {
+					    	if (validData(true)) {					    		
 					    		try {
+					    		
 					    			if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
 						    			KhachHang kh = revertFromField(true);
 						    			PhieuDatPhong pd = taoPhieuDat(kh);
 						    			NhanVien nv = new NhanVien();
 						    			nv.setMaNV(login.maNhanVien);
 						    			HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh,pd,LocalDateTime.now(),0.10,"Chưa thanh toán");
+						    			
+						    			
 						    			
 						    			
 						    			if (qlKhachHang_dao.taoKhachHang(kh) && qlDatPhong_dao.taoPhieuDatPhong(pd,"Đã nhận phòng") && qlDatPhong_dao.taoHoaDon(hd)) {		
@@ -1530,6 +1557,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    				NhanVien nv = new NhanVien();
 							    			nv.setMaNV(login.maNhanVien);
 						    				HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh,pd,LocalDateTime.now(),0.10,"Chưa thanh toán");
+						    			
 						    				if (qlDatPhong_dao.taoPhieuDatPhong(pd,"Đã nhận phòng") && qlDatPhong_dao.taoHoaDon(hd)) {
 						    					themCacChiTiet(pd, hd);
 						    					loadTatCaPhong(pMainCenter);
@@ -1614,6 +1642,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
 					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(),phongChon);
 					        }
+					        doiGioNhanPhongTrongBang(mdlPhongChon, tblPhongChon);
 					    });
 
 					  
@@ -1647,6 +1676,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
 					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(),phongChon);
 					        }
+					        doiGioNhanPhongTrongBang(mdlPhongChon, tblPhongChon);
 					    });
 
 					 
@@ -1676,6 +1706,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
 					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(),phongChon);
 					        }
+					        doiGioNhanPhongTrongBang(mdlPhongChon, tblPhongChon);
 					    });
 
 				
@@ -1703,6 +1734,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					            capNhatThoiGianPhong(datePickerCheckIn, timePickerCheckIn, datePickerCheckOut, timePickerCheckOut,
 					                    mdlPhongChon, mdlDichVu, mdlPhongChon.getValueAt(phongChon, 1).toString(), phongChon);
 					        }
+					        
+					        doiGioNhanPhongTrongBang(mdlPhongChon, tblPhongChon);
 					    });
 
 					    
@@ -2059,14 +2092,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						   btnTraPhong.setBackground(new Color(42, 98, 120));
 						   btnTraPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
 						   btnTraPhong.setForeground(Color.white);
-						   JButton btnHuyPhong = new JButton("HỦY PHỎNG");
-						   btnHuyPhong.setBackground(new Color(255, 5, 5));
-						   btnHuyPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
-						   btnHuyPhong.setForeground(Color.white);
-						   JButton btnDoiPhong = new JButton("ĐỔI PHÒNG");
-						   btnDoiPhong.setBackground(new Color(50, 143, 62));
-						   btnDoiPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
-						   btnDoiPhong.setForeground(Color.white);
+						  
 						   JButton btnHuy = new JButton("HỦY");
 						   btnHuy.setBackground(new Color(64, 16, 48));
 						   btnHuy.setFont(new Font("Segoe UI", Font.BOLD, 20));
@@ -2074,8 +2100,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						  
 
 						   nutHoanThanh.add(btnTraPhong);
-						   nutHoanThanh.add(btnHuyPhong);
-						   nutHoanThanh.add(btnDoiPhong);
 						   nutHoanThanh.add(btnHuy);
 
 						   pFooter.add(nutHoanThanh, BorderLayout.SOUTH);
@@ -3199,6 +3223,32 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 	    // Từ 14:00 trở đi → giờ chuẩn, không phụ thu
 	    return 0.0;
+	}
+	
+	public void doiGioNhanPhongTrongBang(DefaultTableModel mdlPhongChon, JTable tblPhongChon) {
+	    LocalDate ngayCheckIn = datePickerCheckIn.getDate();
+	    LocalTime gioCheckIn  = timePickerCheckIn.getTime();
+
+	  
+	    if (ngayCheckIn == null) {
+	        ngayCheckIn = LocalDate.now();
+	        datePickerCheckIn.setDate(ngayCheckIn);
+	    }
+	    if (gioCheckIn == null) {
+	        gioCheckIn = LocalTime.now();
+	        timePickerCheckIn.setTime(gioCheckIn);
+	    }
+
+	    LocalDateTime checkIn = LocalDateTime.of(ngayCheckIn, gioCheckIn);
+	    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+	    String thoiGianCheckIn = checkIn.format(formatter);
+
+	  
+	    for (int i = 0; i < mdlPhongChon.getRowCount(); i++) {
+	        mdlPhongChon.setValueAt(thoiGianCheckIn, i, 5); 
+	    }
+
+
 	}
 
 	@Override
