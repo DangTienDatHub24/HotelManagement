@@ -18,6 +18,7 @@ public class login extends JFrame implements ActionListener, KeyListener {
 	private Login_DAO login_dao;
 	public static String tenNhanVien;
 	public static String chucVu;
+	public static String maNhanVien;
 	
 	public login() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
@@ -154,7 +155,8 @@ public class login extends JFrame implements ActionListener, KeyListener {
 		NhanVien nv = login_dao.checkNhanVien(username, password);
 		if (nv!= null) {
 			tenNhanVien = nv.getHoTen();
-			chucVu = nv.getChucVu();
+			chucVu = nv.getChucVu().getTenChucVu();
+			maNhanVien = nv.getMaNV();
 		return true;	
 		}
 		

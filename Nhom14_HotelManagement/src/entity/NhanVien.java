@@ -1,148 +1,156 @@
+
 package entity;
 
 import java.time.LocalDate;
 
 public class NhanVien {
-	private String maNV;
-	private String hoTen;
-	private LocalDate ngaySinh;
-	private String gioiTinh;
-	private String soDienThoai;
-	private String soCCCD;
-	private String chucVu;
-	private String tenDangNhap;
-	private String matKhau;
-	private String diaChi;
-	private String queQuan;
-	private double luong;
-	
-	public NhanVien() {
-		this("","",LocalDate.now(),"","","","","","","","",0.0);
-	}
+    private String maNV;
+    private String hoTen;
+    private LocalDate ngaySinh;
+    private String gioiTinh;
+    private String soDienThoai;
+    private String soCCCD;
+    private ChucVu chucVu;
+    private String tenDangNhap;
+    private String matKhau;
+    private String diaChi;
+    private String queQuan;
+    private double luong;
+    private boolean trangThai;
 
-	public NhanVien(String maNV, String hoTen, LocalDate ngaySinh, String gioiTinh, String soDienThoai, String soCCCD,
-			String chucVu, String tenDangNhap, String matKhau, String diaChi, String queQuan, double luong) {
-		super();
-		this.maNV = maNV;
-		this.hoTen = hoTen;
-		this.ngaySinh = ngaySinh;
-		this.gioiTinh = gioiTinh;
-		this.soDienThoai = soDienThoai;
-		this.soCCCD = soCCCD;
-		this.chucVu = chucVu;
-		this.tenDangNhap = tenDangNhap;
-		this.matKhau = matKhau;
-		this.diaChi = diaChi;
-		this.queQuan = queQuan;
-		this.luong = luong;
-	}
+    public NhanVien() {
+        this("", "", null, "", "", "", null, "", "", "", "", 0.0, false);
+    }
 
-	public String getMaNV() {
-		return maNV;
-	}
+    public NhanVien(String maNV, String hoTen, LocalDate ngaySinh, String gioiTinh,
+    		String soDienThoai, String soCCCD, ChucVu chucVu, String tenDangNhap,String matKhau, String diaChi,String queQuan
+    		,double luong, boolean trangThai) {
+        this.maNV = maNV;
+        this.hoTen = hoTen;
+        this.ngaySinh = ngaySinh;
+        this.gioiTinh = gioiTinh;
+        this.soDienThoai = soDienThoai;
+        this.soCCCD = soCCCD;
+        this.chucVu = chucVu;
+        this.tenDangNhap = tenDangNhap;
+        this.matKhau = matKhau;
+        this.diaChi = diaChi;
+        this.queQuan = queQuan;
+        this.luong = luong;
+        this.trangThai = trangThai;
+    }
 
-	public void setMaNV(String maNV) {
-		this.maNV = maNV;
-	}
+    public String getMaNV() {
+        return maNV;
+    }
 
-	public String getHoTen() {
-		return hoTen;
-	}
+    public void setMaNV(String maNV) {
+        this.maNV = maNV;
+    }
 
-	public void setHoTen(String hoTen) {
-		this.hoTen = hoTen;
-	}
+    public String getHoTen() {
+        return hoTen;
+    }
 
-	public LocalDate getNgaySinh() {
-		return ngaySinh;
-	}
+    public void setHoTen(String hoTen) {
+        this.hoTen = hoTen;
+    }
 
-	public void setNgaySinh(LocalDate ngaySinh) {
-		this.ngaySinh = ngaySinh;
-	}
+    public LocalDate getNgaySinh() {
+        return ngaySinh;
+    }
 
-	public String getGioiTinh() {
-		return gioiTinh;
-	}
+    public void setNgaySinh(LocalDate ngaySinh) {
+        this.ngaySinh = ngaySinh;
+    }
 
-	public void setGioiTinh(String gioiTinh) {
-		this.gioiTinh = gioiTinh;
-	}
+    public String getGioiTinh() {
+        return gioiTinh;
+    }
 
-	public String getSoDienThoai() {
-		return soDienThoai;
-	}
+    public void setGioiTinh(String gioiTinh) {
+        this.gioiTinh = gioiTinh;
+    }
 
-	public void setSoDienThoai(String soDienThoai) {
-		this.soDienThoai = soDienThoai;
-	}
+    public String getSoDienThoai() {
+        return soDienThoai;
+    }
 
-	public String getSoCCCD() {
-		return soCCCD;
-	}
+    public void setSoDienThoai(String soDienThoai) {
+        this.soDienThoai = soDienThoai;
+    }
 
-	public void setSoCCCD(String soCCCD) {
-		this.soCCCD = soCCCD;
-	}
+    public String getSoCCCD() {
+        return soCCCD;
+    }
 
-	public String getChucVu() {
-		return chucVu;
-	}
+    public void setSoCCCD(String soCCCD) {
+        this.soCCCD = soCCCD;
+    }
 
-	public void setChucVu(String chucVu) {
-		this.chucVu = chucVu;
-	}
+    public ChucVu getChucVu() {
+        return chucVu;
+    }
 
-	public String getTenDangNhap() {
-		return tenDangNhap;
-	}
+    public void setChucVu(ChucVu chucVu) {
+        this.chucVu = chucVu;
+    }
 
-	public void setTenDangNhap(String tenDangNhap) {
-		this.tenDangNhap = tenDangNhap;
-	}
+    public String getTenDangNhap() {
+        return tenDangNhap;
+    }
 
-	public String getMatKhau() {
-		return matKhau;
-	}
+    public void setTenDangNhap(String tenDangNhap) {
+        this.tenDangNhap = tenDangNhap;
+    }
 
-	public void setMatKhau(String matKhau) {
-		this.matKhau = matKhau;
-	}
+    public String getMatKhau() {
+        return matKhau;
+    }
 
-	public String getDiaChi() {
-		return diaChi;
-	}
+    public void setMatKhau(String matKhau) {
+        this.matKhau = matKhau;
+    }
 
-	public void setDiaChi(String diaChi) {
-		this.diaChi = diaChi;
-	}
+    public String getDiaChi() {
+        return diaChi;
+    }
 
-	public String getQueQuan() {
-		return queQuan;
-	}
+    public void setDiaChi(String diaChi) {
+        this.diaChi = diaChi;
+    }
 
-	public void setQueQuan(String queQuan) {
-		this.queQuan = queQuan;
-	}
+    public String getQueQuan() {
+        return queQuan;
+    }
 
-	public double getLuong() {
-		return luong;
-	}
+    public void setQueQuan(String queQuan) {
+        this.queQuan = queQuan;
+    }
 
-	public void setLuong(double luong) {
-		this.luong = luong;
-	}
+    public double getLuong() {
+        return luong;
+    }
+
+    public void setLuong(double luong) {
+        this.luong = luong;
+    }
+
+    public boolean isTrangThai() {
+        return trangThai;
+    }
+
+    public void setTrangThai(boolean trangThai) {
+        this.trangThai = trangThai;
+    }
 
 	@Override
 	public String toString() {
 		return "NhanVien [maNV=" + maNV + ", hoTen=" + hoTen + ", ngaySinh=" + ngaySinh + ", gioiTinh=" + gioiTinh
 				+ ", soDienThoai=" + soDienThoai + ", soCCCD=" + soCCCD + ", chucVu=" + chucVu + ", tenDangNhap="
 				+ tenDangNhap + ", matKhau=" + matKhau + ", diaChi=" + diaChi + ", queQuan=" + queQuan + ", luong="
-				+ luong + "]";
+				+ luong + ", trangThai=" + trangThai + "]";
 	}
 
-	
-	
-	
-	
+  
 }

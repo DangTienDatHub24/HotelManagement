@@ -9,6 +9,8 @@ import java.util.ArrayList;
 
 import connectDB.ConnectDB;
 import entity.DichVu;
+import entity.DonViTinh;
+import entity.LoaiDichVu;
 import entity.Phong;
 
 public class QuanLyDatPhong_DAO {
@@ -116,25 +118,37 @@ public class QuanLyDatPhong_DAO {
 		return dsPhongTrong;
 	}
 	
-	public ArrayList<DichVu> getDsDichVu(){
-		try {
-			 ConnectDB.getInstance();
-			 Connection con = ConnectDB.getConnection();
-			 String sql = "SELECT * FROM DICHVU ORDER BY maDV ASC";
-			 Statement statement = con.createStatement();
-			 ResultSet rs = statement.executeQuery(sql);
-			 while (rs.next()) {
-				 String maDV = rs.getString(1);
-				 String tenDV = rs.getString(2);
-				 double giaDV = rs.getDouble(3);
-				 String loaiDV = rs.getString(4);
-				 DichVu dv = new DichVu(maDV,tenDV,giaDV,loaiDV);
-				 dsDichVu.add(dv);
-			 }
-			 }catch (SQLException e) {
-				e.printStackTrace();
-			}
-		return dsDichVu;
+	public ArrayList<DichVu> getDsDichVu() {
+	    ArrayList<DichVu> dsDichVu = new ArrayList<>();
+
+	    try {
+	        ConnectDB.getInstance();
+	        Connection con = ConnectDB.getConnection();
+	        String sql = "SELECT * FROM DICHVU ORDER BY maDV ASC";
+	        Statement statement = con.createStatement();
+	        ResultSet rs = statement.executeQuery(sql);
+
+	        while (rs.next()) {
+	            String maDV = rs.getString("maDV");
+	            String tenDV = rs.getString("tenDV");
+	            double giaDV = rs.getDouble("giaDV");
+	            String maLoaiDV = rs.getString("maLoaiDV");
+	            String maDVT = rs.getString("maDVT");
+
+	            // Tạo đối tượng con
+	            LoaiDichVu loaiDV = new LoaiDichVu(maLoaiDV, null);
+	            DonViTinh donViTinh = new DonViTinh(maDVT, null);
+
+	            // Truyền vào constructor
+	            DichVu dv = new DichVu(maDV, tenDV, giaDV, loaiDV, donViTinh);
+	            dsDichVu.add(dv);
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    }
+
+	    return dsDichVu;
 	}
+
 
 }

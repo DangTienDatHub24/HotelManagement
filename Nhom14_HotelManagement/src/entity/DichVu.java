@@ -1,60 +1,49 @@
 package entity;
 
 public class DichVu {
-	private String maDV;
-	private String tenDV;
-	private double giaDV;
-	private String loaiDV;
-	
-	public DichVu() {
-		this("","",0.0,"");
-	}
+    private String maDV;
+    private String tenDV;
+    private double giaDV;
+    private LoaiDichVu loaiDichVu;
+    private DonViTinh donViTinh;
 
-	public DichVu(String maDV, String tenDV, double giaDV, String loaiDV) {
-		super();
-		this.maDV = maDV;
-		this.tenDV = tenDV;
-		this.giaDV = giaDV;
-		this.loaiDV = loaiDV;
-	}
+    public DichVu() {
+        // Khởi tạo mặc định để tránh lỗi null
+        this.maDV = "";
+        this.tenDV = "";
+        this.giaDV = 0.0;
+        this.loaiDichVu = new LoaiDichVu(); // tránh null
+        this.donViTinh = new DonViTinh();   // tránh null
+    }
 
-	public String getMaDV() {
-		return maDV;
-	}
+    public DichVu(String maDV, String tenDV, double giaDV, LoaiDichVu loaiDichVu, DonViTinh donViTinh) {
+        this.maDV = maDV;
+        this.tenDV = tenDV;
+        this.giaDV = giaDV;
+        this.loaiDichVu = loaiDichVu;
+        this.donViTinh = donViTinh;
+    }
 
-	public void setMaDV(String maDV) {
-		this.maDV = maDV;
-	}
+    // ===== Getter & Setter =====
+    public String getMaDV() { return maDV; }
+    public void setMaDV(String maDV) { this.maDV = maDV; }
 
-	public String getTenDV() {
-		return tenDV;
-	}
+    public String getTenDV() { return tenDV; }
+    public void setTenDV(String tenDV) { this.tenDV = tenDV; }
 
-	public void setTenDV(String tenDV) {
-		this.tenDV = tenDV;
-	}
+    public double getGiaDV() { return giaDV; }
+    public void setGiaDV(double giaDV) { this.giaDV = giaDV; }
 
-	public double getGiaDV() {
-		return giaDV;
-	}
+    public LoaiDichVu getLoaiDichVu() { return loaiDichVu; }
+    public void setLoaiDichVu(LoaiDichVu loaiDichVu) { this.loaiDichVu = loaiDichVu; }
 
-	public void setGiaDV(double giaDV) {
-		this.giaDV = giaDV;
-	}
+    public DonViTinh getDonViTinh() { return donViTinh; }
+    public void setDonViTinh(DonViTinh donViTinh) { this.donViTinh = donViTinh; }
 
-	public String getLoaiDV() {
-		return loaiDV;
-	}
-
-	public void setLoaiDV(String loaiDV) {
-		this.loaiDV = loaiDV;
-	}
-
-	@Override
-	public String toString() {
-		return "DichVu [maDV=" + maDV + ", tenDV=" + tenDV + ", giaDV=" + giaDV + ", loaiDV=" + loaiDV + "]";
-	}
-	
-	
-
+    @Override
+    public String toString() {
+        return "DichVu [maDV=" + maDV + ", tenDV=" + tenDV + ", giaDV=" + giaDV +
+               ", maLoaiDV=" + (loaiDichVu != null ? loaiDichVu.getMaLoaiDV() : "null") +
+               ", maDVT=" + (donViTinh != null ? donViTinh.getMaDVT() : "null") + "]";
+    }
 }
