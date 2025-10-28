@@ -589,10 +589,10 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			dispose();
 			new quanLyPhong().setVisible(true);
 		});
-		itemqlkhachhang.addActionListener(e->{
-			dispose();
-			new quanLyKhachHang().setVisible(true);
-		});
+//		itemqlkhachhang.addActionListener(e->{
+//			dispose();
+//			new quanLyKhachHang().setVisible(true);
+//		});
 		itemdatphong.addActionListener(e->{
 			dispose();
 	        new quanLyDatPhong().setVisible(true);
@@ -602,14 +602,14 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			new trangChu().setVisible(true);
 		});
 		
-		itemkhachhang.addActionListener(e->{
-			dispose();
-			new quanLyKhachHang().setVisible(true);
-		});
-		thongke.addActionListener(e->{
-			dispose();
-			new thongKe().setVisible(true);
-		});
+//		itemkhachhang.addActionListener(e->{
+//			dispose();
+//			new quanLyKhachHang().setVisible(true);
+//		});
+//		thongke.addActionListener(e->{
+//			dispose();
+//			new thongKe().setVisible(true);
+//		});
 		
 		
 	}
@@ -2718,11 +2718,14 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						   btnHuyPhong.setBackground(new Color(255, 5, 5));
 						   btnHuyPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
 						   btnHuyPhong.setForeground(Color.white);
-												
+						   JButton btnDoiPhong = new JButton("ĐỔI PHÒNG");
+						   btnDoiPhong.setBackground(new Color(99, 234, 21));
+						   btnDoiPhong.setFont(new Font("Segoe UI", Font.BOLD, 20));
+						   btnDoiPhong.setForeground(Color.white);			
 
 						   nutHoanThanh.add(btnNhanPhong);
 						   nutHoanThanh.add(btnHuyPhong);
-
+						   nutHoanThanh.add(btnDoiPhong);
 
 						   pFooter.add(nutHoanThanh, BorderLayout.SOUTH);
 						   
@@ -2734,6 +2737,90 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 					
 						   thongTinDatPhongTruoc.add(pFooter,BorderLayout.SOUTH);
 						   
+						   btnDoiPhong.addActionListener(a -> {
+							    // Tạo JDialog
+							    JDialog jdgbangphong = new JDialog();
+							    jdgbangphong.setTitle("Danh sách phòng");
+							    jdgbangphong.setSize(600, 400);
+							    jdgbangphong.setLocationRelativeTo(null);
+							    jdgbangphong.setModal(true);
+							    jdgbangphong.setLayout(new BorderLayout());
+
+							    // Panel trên cùng: chọn tầng
+							    JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+							    JLabel lblTang = new JLabel("Tầng:");
+
+							    JComboBox<String> cmbTang = new JComboBox<>();
+							    cmbTang.addItem(""); // item rỗng
+							    for (Integer tang : dsTang) {
+							        cmbTang.addItem("Tầng " + tang);
+							    }
+
+							    topPanel.add(lblTang);
+							    topPanel.add(cmbTang);
+
+							    // Bảng phòng với DefaultTableModel
+							    String[] columnNames = {"Mã phòng", "Số phòng", "Loại phòng", "Giá"};
+							    DefaultTableModel mdlPhongThem = new DefaultTableModel(columnNames, 0);
+							    JTable table = new JTable(mdlPhongThem);
+							    JScrollPane scrollPane = new JScrollPane(table);
+
+							    // Panel dưới cùng: nút xác nhận
+							    JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+							    JButton btnXacNhan = new JButton("Xác nhận");
+							    bottomPanel.add(btnXacNhan);
+
+							    // Thêm vào dialog
+							    jdgbangphong.add(topPanel, BorderLayout.NORTH);
+							    jdgbangphong.add(scrollPane, BorderLayout.CENTER);
+							    jdgbangphong.add(bottomPanel, BorderLayout.SOUTH);
+
+							    // Xử lý sự kiện chọn tầng
+							    cmbTang.addActionListener(b -> {
+							        String selectedItem = (String) cmbTang.getSelectedItem();
+							        if (selectedItem.equals("")) {
+							            mdlPhongThem.setRowCount(0);
+							        } else {
+							            int tangChon = Integer.parseInt(selectedItem.replace("Tầng ", ""));
+							            ArrayList<Phong> dsPhongTrong = qlDatPhong_dao.getPhongTrongTheoTang(tangChon, p.getMaPhong());
+							            mdlPhongThem.setRowCount(0);
+							            for (Phong ph : dsPhongTrong) {
+							                String giaFormatted = String.format("%,.0f", ph.getLoaiPhong().getGiaPhong());
+							                Object[] dong = {
+							                    ph.getMaPhong(),
+							                    ph.getSoPhong(),
+							                    ph.getLoaiPhong().getTenLoaiPhong(),
+							                    giaFormatted
+							                };
+							                mdlPhongThem.addRow(dong);
+							            }
+							        }
+							    });
+
+							    // Xử lý khi bấm nút Xác nhận
+							    btnXacNhan.addActionListener(ev -> {
+							        int selectedRow = table.getSelectedRow();
+							        if (selectedRow != -1) {
+							            String maPhong = (String) mdlPhongThem.getValueAt(selectedRow, 0);
+							            String soPhong = (String) mdlPhongThem.getValueAt(selectedRow, 1);
+							            // TODO: xử lý logic đổi phòng ở đây
+							            JOptionPane.showMessageDialog(jdgbangphong,
+							                    "Bạn đã chọn phòng: " + soPhong);
+							            qlDatPhong_dao.capNhatChiTietPhieuDatPhong(p.getMaPhong(), mdlPhongThem.getValueAt(selectedRow, 0).toString());
+							            qlDatPhong_dao.capNhatTrangThaiPhong("TT001",p.getMaPhong());
+							            qlDatPhong_dao.capNhatTrangThaiPhong("TT005",mdlPhongThem.getValueAt(selectedRow, 0).toString());
+							            loadTatCaPhong(pMainCenter);
+							            thongTinDatPhongTruoc.dispose();
+							            jdgbangphong.dispose(); // đóng dialog sau khi xác nhận
+							        } else {
+							            JOptionPane.showMessageDialog(jdgbangphong,
+							                    "Vui lòng chọn một phòng trước khi xác nhận!");
+							        }
+							    });
+
+							    // Hiển thị dialog
+							    jdgbangphong.setVisible(true);
+							});
 						  
 						    
 						    //thong tin khach hang da dat phong
@@ -2794,12 +2881,12 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 						    // Đổ dữ liệu vào bảng
 						    for (ChitietPhieuDatDichVu ct : listctpddv) {
 						        mdlDichVuDatTruoc.addRow(new Object[]{
-						            ct.getDichVu().getTenDV(),                                        // Tên dịch vụ
-						            ct.getDichVu().getLoaiDichVu().getTenLoaiDV(), // Loại dịch vụ
-						            ct.getSoLuong(),                                                  // Số lượng
-						            ct.getDichVu().getDonViTinh().getTenDVT(),     // Đơn vị tính
-						            ct.getGia(),                                                      // Giá
-						            ct.getNgayDat()                                                   // Thời gian đặt
+						            ct.getDichVu().getTenDV(),                                        
+						            ct.getDichVu().getLoaiDichVu().getTenLoaiDV(), 
+						            ct.getSoLuong(),                                                  
+						            ct.getDichVu().getDonViTinh().getTenDVT(),    
+						            ct.getGia(),                                                      
+						            ct.getNgayDat()                                                 
 						        });
 						       
 						    }
@@ -2977,7 +3064,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 	        // Lấy ngày đặt từ cột 7
 	        String ngayDatDV = mdlDichVu.getValueAt(i, 7).toString();
 	        LocalDateTime ngayDatDichVu = LocalDateTime.parse(ngayDatDV, hienThiFmt);
-	        ChitietPhieuDatDichVu ctpddv = new ChitietPhieuDatDichVu(pd,dv,soLuong,gia,ngayDatDichVu);
+	        ChitietPhieuDatDichVu ctpddv = new ChitietPhieuDatDichVu(pd,dv,ph,soLuong,gia,ngayDatDichVu);
 	        qlDatPhong_dao.taochitietphieudatdichvu(ctpddv);
 	    }
 	}
