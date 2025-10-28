@@ -488,7 +488,6 @@ public class QuanLyDatPhong_DAO {
 		    try {
 		        String sql = "INSERT INTO ChiTietHoaDonDichVu(maHD, maPhong, maDV, soLuong, gia, ngayDat) "
 		                   + "VALUES(?,?,?,?,?,?)";
-		        stmt = con.prepareStatement(sql);
 		        stmt.setString(1, cthddv.getHoaDon().getMaHoaDon());
 		        stmt.setString(2, cthddv.getPhong().getMaPhong());
 		        stmt.setString(3, cthddv.getDichVu().getMaDV());
@@ -877,14 +876,15 @@ public class QuanLyDatPhong_DAO {
 		    PreparedStatement stmt = null;
 		    int n = 0;
 		    try {
-		        String sql = "INSERT INTO ChiTietPhieuDatDichVu(maDatPhong, maDV, soLuong, gia, ngayDat) "
-		                   + "VALUES(?,?,?,?,?)";
+		        String sql = "INSERT INTO ChiTietPhieuDatDichVu(maDatPhong, maDV, maPhong, soLuong, gia, ngayDat) "
+		                   + "VALUES(?,?,?,?,?,?)";
 		        stmt = con.prepareStatement(sql);
 		        stmt.setString(1, ctpddv.getPhieuDatPhong().getMaDatPhong()); 
-		        stmt.setString(2, ctpddv.getDichVu().getMaDV());              
-		        stmt.setInt(3, ctpddv.getSoLuong());                          
-		        stmt.setDouble(4, ctpddv.getGia());                           
-		        stmt.setTimestamp(5, Timestamp.valueOf(ctpddv.getNgayDat()));
+		        stmt.setString(2, ctpddv.getDichVu().getMaDV());    
+		        stmt.setString(3, ctpddv.getPhong().getMaPhong());
+		        stmt.setInt(4, ctpddv.getSoLuong());                          
+		        stmt.setDouble(5, ctpddv.getGia());                           
+		        stmt.setTimestamp(6, Timestamp.valueOf(ctpddv.getNgayDat()));
 
 		        n = stmt.executeUpdate();
 		    } catch (SQLException e) {
@@ -896,15 +896,16 @@ public class QuanLyDatPhong_DAO {
 	 public ArrayList<ChitietPhieuDatDichVu> getAllThongTinDichVuDatTruoc(String maDatPhong, String maPhong) {
 		    ArrayList<ChitietPhieuDatDichVu> list = new ArrayList<>();
 
-		    String sql = "SELECT pdp.maDatPhong, p.maPhong, dv.tenDV, ldv.tenLoaiDV, ctpddv.soLuong, dvt.tenDVT, ctpddv.gia, ctpddv.ngayDat " +
-		                 "FROM PhieuDatPhong pdp " +
-		                 "JOIN ChiTietPhieuDatDichVu ctpddv ON pdp.maDatPhong = ctpddv.maDatPhong " +
-		                 "JOIN DichVu dv ON dv.maDV = ctpddv.maDV " +
-		                 "JOIN ChiTietPhieuDatPhong ctpdp ON ctpdp.maDatPhong = pdp.maDatPhong " +
-		                 "JOIN Phong p ON p.maPhong = ctpdp.maPhong " +
-		                 "JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
-		                 "JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
-		                 "WHERE pdp.maDatPhong = ? AND p.maPhong = ?";
+		    String sql = 
+		    	    "SELECT pdp.maDatPhong, dv.tenDV, ldv.tenLoaiDV, " +
+		    	    "       ctpddv.soLuong, dvt.tenDVT, ctpddv.gia, ctpddv.ngayDat " +
+		    	    "FROM PhieuDatPhong pdp " +
+		    	    "JOIN ChiTietPhieuDatDichVu ctpddv ON pdp.maDatPhong = ctpddv.maDatPhong " +
+		    	    "JOIN DichVu dv ON dv.maDV = ctpddv.maDV " +
+		    	    "JOIN Phong p ON p.maPhong = ctpddv.maPhong " +
+		    	    "JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
+		    	    "JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
+		    	    "WHERE pdp.maDatPhong = ? AND p.maPhong = ?";
 
 		    try (Connection con = ConnectDB.getConnection();
 		         PreparedStatement ps = con.prepareStatement(sql)) {
@@ -1009,5 +1010,21 @@ public class QuanLyDatPhong_DAO {
 		    }
 		    return n > 0;
 		}
+	 public boolean capNhatChiTietPhieuDatPhong(String maPhongcu,String maPhongMoi) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+		    String madatphong = getmadatphongtheomaphong(maPhongcu);
+		    try {
+		        String sql = "UPDATE ChiTietPhieuDatPhong SET maPhong = ? WHERE maDatPhong = ?";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maPhongMoi);   
+		        stmt.setString(2, madatphong);   
 
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
 }
