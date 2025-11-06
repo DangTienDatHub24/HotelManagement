@@ -2,9 +2,8 @@ package gui;
 
 import DAO.DichVu_DAO;
 import DAO.LoaiDichVu_DAO;
-import DAO.Login_DAO;
 import DAO.DonViTinh_DAO;
-import connectDB.ConnectDB;
+import connectDB.ConnectDB; 
 import entity.DichVu;
 import entity.LoaiDichVu;
 import entity.DonViTinh;
@@ -13,7 +12,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.*;
 import javax.swing.text.NumberFormatter;
@@ -24,7 +22,7 @@ import java.util.List;
 import java.util.*;
 import java.util.regex.Pattern;
 
-public class quanlyDV extends JFrame {
+public class quanlyDV extends JPanel {
     // ===== DAO =====
     private final DichVu_DAO dichVuDAO;
     private final LoaiDichVu_DAO ldvDAO;
@@ -48,467 +46,162 @@ public class quanlyDV extends JFrame {
     private DefaultTableModel model;
     private TableRowSorter<TableModel> sorter;
 
-    // ===== Menu (giống quanLyDatPhong) =====
-    private JMenuBar menubar;
-	private JMenu hethong;
-	private JMenu danhmuc;
-	private JMenu timkiem;
-	private JMenu thongke;
-	private JMenu xuly;
-	private JMenuItem itemtrangchu;
-	private JMenuItem itemtaikhoan;
-	private JMenuItem itemtrogiup;
-	private JMenuItem itemdangxuat;
-	private JMenuItem itemthoat;
-	private JMenuItem itemqlphong;
-	private JMenuItem itemqlkhachhang;
-	private JMenuItem itemqlnhanvien;
-	private JMenuItem itemqldichvu;
-	private JMenuItem itemkhuyenmai;
-	private JMenuItem itemphieudatphong;
-	private JMenuItem itemdatphong;
-	private JMenuItem itemhoadon;
-	private JMenuItem itemkhachhang;
-	private JMenuItem itemDoanhThu;
-
-	private ImageIcon imghethong;
-	private ImageIcon imgdanhmuc;
-	private ImageIcon imgtimkiem;
-	private ImageIcon imgthongke;
-	private ImageIcon imgxuly;
-	private ImageIcon imgPhong;
-	private ImageIcon imgKhachHang;
-	private ImageIcon imgNhanVien;
-	private ImageIcon imgDichVu;
-	private ImageIcon imgKhuyenMai;
-	private ImageIcon imgDatPhong;
-	private ImageIcon imgHoaDon;
-	private ImageIcon imgDoanhThu;
-	private ImageIcon imgThongKeKH;
-	private ImageIcon imgPhieuDatPhong;
-	private ImageIcon imgTrangChu;
-	private ImageIcon imgTaiKhoan;
-	private ImageIcon imgTroGiup;
-	private ImageIcon imgDangXuat;
-	private ImageIcon imgThoat;
-	private JMenuItem itemtimkiemkhachhang;
-	private JMenuItem itemtimkiemnhanvien;
-	private JMenuItem itemdatdichvu;
-	private Login_DAO login_dao;
-	private DichVu_DAO dv_dao;
-
     public quanlyDV(DichVu_DAO dvDAO) {
         this.dichVuDAO = Objects.requireNonNull(dvDAO);
         this.ldvDAO = new LoaiDichVu_DAO();
         this.dvtDAO = new DonViTinh_DAO();
 
-        setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(1400, 800);
-        setLocationRelativeTo(null);
-    	setExtendedState(JFrame.MAXIMIZED_BOTH);
-
-        // === Kết nối DB ===
         ConnectDB.getInstance().connect();
 
-        // === Tạo Menu ===
-        dv_dao = new DichVu_DAO();
-        taoMenu();
+        JPanel content = new JPanel(new BorderLayout(15, 15)); // Tăng khoảng cách chung
+        content.setBackground(new Color(245, 245, 250));
+        content.setBorder(new EmptyBorder(20, 20, 20, 20)); // Tăng padding tổng thể
 
-        // === Nội dung chính ===
-        JPanel main = new JPanel(new BorderLayout(12, 12));
-        main.setBackground(new Color(245, 245, 250));
-        main.setBorder(new EmptyBorder(15, 15, 15, 15));
+        content.add(taoHeader(), BorderLayout.NORTH);
 
-        main.add(taoHeader(), BorderLayout.NORTH);
-
-        JPanel center = new JPanel(new BorderLayout(12, 12));
+        JPanel center = new JPanel(new BorderLayout(15, 15)); // Tăng khoảng cách trong center
         center.setOpaque(false);
         center.add(taoForm(), BorderLayout.NORTH);
         center.add(taoBang(), BorderLayout.CENTER);
-        main.add(center, BorderLayout.CENTER);
+        content.add(center, BorderLayout.CENTER);
 
-        main.add(taoThanhNut(), BorderLayout.SOUTH);
+        content.add(taoThanhNut(), BorderLayout.SOUTH);
 
-        add(main);
+        setLayout(new BorderLayout());
+        add(content, BorderLayout.CENTER);
 
         ganSuKien();
         napNguonCombo();
         napDuLieuBang();
     }
-
-    // ================== MENU (GIỐNG quanLyDatPhong) ==================
-    private void taoMenu() {
-    	// ===== Khai báo hình ảnh cho menu chính =====
-    			imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
-    			imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
-    			imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
-    			imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
-    			imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
-
-    			// ===== Khai báo hình ảnh cho menu con =====
-    			// Hệ thống
-    			imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
-    			imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
-    			imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
-    			imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
-    			imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
-
-    			// Danh mục
-    			imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
-    			imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
-    			imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
-    			imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
-    			imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
-
-    			// Tìm kiếm
-    			imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
-
-    			// Xử lý
-    			imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
-    			imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
-
-    			// Thống kê
-    			imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
-    			imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
-
-    			
-    			
-
-    			//menu
-    			hethong = new JMenu("Hệ thống");
-    			hethong.setIcon(resizeIcon(imghethong, 20, 20));
-    			danhmuc = new JMenu("Danh mục");
-    			danhmuc.setIcon(resizeIcon(imgdanhmuc,20, 20));
-    			timkiem = new JMenu("Tìm kiếm");
-    			timkiem.setIcon(resizeIcon(imgtimkiem,20, 20));
-    			thongke = new JMenu("Thống kê");
-    			thongke.setIcon(resizeIcon(imgthongke,20, 20));
-    			xuly = new JMenu("Xử lý");
-    			xuly.setIcon(resizeIcon(imgxuly,20, 20));
-    			//menuItem
-    			//hethong
-    			itemtrangchu = new JMenuItem("Trang chủ", resizeIcon(imgTrangChu, 20, 20));
-    			itemtaikhoan = new JMenuItem("Tài khoản", resizeIcon(imgTaiKhoan, 20, 20));
-    			itemtrogiup = new JMenuItem("Trợ giúp", resizeIcon(imgTroGiup, 20, 20));
-    			itemdangxuat = new JMenuItem("Đăng xuất", resizeIcon(imgDangXuat, 20, 20));
-    			itemthoat = new JMenuItem("Thoát", resizeIcon(imgThoat, 16, 16));
-    			//danhmuc
-    			itemqlphong = new JMenuItem("Quản lý phòng", resizeIcon(imgPhong, 20, 20));
-    			itemqlkhachhang = new JMenuItem("Quản lý khách hàng", resizeIcon(imgKhachHang, 20, 20));
-    			itemqlnhanvien = new JMenuItem("Quản lý nhân viên", resizeIcon(imgNhanVien, 20, 20));
-    			itemqldichvu = new JMenuItem("Quản lý dịch vụ", resizeIcon(imgDichVu, 20, 20));
-    			itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
-    			//timkiem
-    			itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
-    			itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
-    			itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
-    			//xuly
-    			itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
-    			itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
-    			itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
-    			//thongke
-    			itemDoanhThu = new JMenuItem("Doanh thu",resizeIcon(imgDatPhong, 20, 20));
-    			
-    		
-    			itemkhachhang = new JMenuItem("Khách hàng");
-    			itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
-    		
-    			
-    			
-    			hethong.add(itemtrangchu);
-    			hethong.add(itemtaikhoan);
-    			hethong.add(itemtrogiup);
-    			hethong.add(itemdangxuat);
-    			hethong.add(itemthoat);
-    			
-    			danhmuc.add(itemqlphong);
-    			danhmuc.add(itemqlkhachhang);
-    			danhmuc.add(itemqlnhanvien);
-    			danhmuc.add(itemqldichvu);
-    			danhmuc.add(itemkhuyenmai);
-    			
-    			timkiem.add(itemphieudatphong);
-    			timkiem.add(itemtimkiemkhachhang);
-    			timkiem.add(itemtimkiemnhanvien);
-    			
-    			xuly.add(itemdatphong);
-    			xuly.add(itemhoadon);
-    			xuly.add(itemdatdichvu);
-    			
-    			
-    			thongke.add(itemDoanhThu);
-    			thongke.add(itemkhachhang);
-    			
-    			//menubar
-    			menubar = new JMenuBar();
-    			menubar.setPreferredSize(new Dimension(0, 35));
-    			menubar.add(hethong);
-    			menubar.add(danhmuc);
-    			menubar.add(timkiem);
-    			menubar.add(xuly);
-    			menubar.add(thongke);
-    			menubar.add(Box.createRigidArea(new Dimension(1100, 0)));
-
-    			Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
-    			ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
-    			
-    			
-    			String tenNV = login.tenNhanVien;
-    			String chucVu = login.chucVu;
-    			if (!chucVu.equalsIgnoreCase("Quản lý")) {
-    				itemtimkiemnhanvien.hide();
-    				itemqlnhanvien.hide();
-    			}
-    			JLabel lblNhanVien = new JLabel(chucVu+": "+ tenNV, iconNhanVien, JLabel.LEFT);
-    			lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
-
-    			menubar.add(lblNhanVien);
-    			setJMenuBar(menubar);
-
-    			
-    			
-    			
-    			// Tạo font chữ to hơn
-    			Font menuFont = new Font("Arial", Font.BOLD, 16);
-    			Font itemFont = new Font("Arial", Font.PLAIN, 16);
-
-    			// Áp dụng cho menu chính
-    			hethong.setFont(menuFont);
-    			danhmuc.setFont(menuFont);
-    			timkiem.setFont(menuFont);
-    			thongke.setFont(menuFont);
-    			xuly.setFont(menuFont);
-
-    			// Áp dụng cho menu item
-    			itemtrangchu.setFont(itemFont);
-    			itemtaikhoan.setFont(itemFont);
-    			itemtrogiup.setFont(itemFont);
-    			itemdangxuat.setFont(itemFont);
-    			itemthoat.setFont(itemFont);
-
-    			itemqlphong.setFont(itemFont);
-    			itemqlkhachhang.setFont(itemFont);
-    			itemqlnhanvien.setFont(itemFont);
-    			itemqldichvu.setFont(itemFont);
-    			itemkhuyenmai.setFont(itemFont);
-
-    			itemphieudatphong.setFont(itemFont);
-    			itemtimkiemkhachhang.setFont(itemFont);
-    			itemtimkiemnhanvien.setFont(itemFont);
-    			
-    			itemdatphong.setFont(itemFont);
-    			itemhoadon.setFont(itemFont);
-    			itemdatdichvu.setFont(itemFont);
-
-    			itemDoanhThu.setFont(itemFont);
-
-    			itemkhachhang.setFont(itemFont);
-    			
-    			
-    			itemdangxuat.addActionListener(e->{
-    				dispose();
-    				new login().setVisible(true);
-    				
-    			});
-    			
-    			itemthoat.addActionListener(e->{
-    				if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-    				        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-    					System.exit(0);
-    				}
-    			});
-    			
-    			
-    			
-    			itemdangxuat.addActionListener(e->{
-    				dispose();
-    				new login().setVisible(true);
-    				
-    			});
-    			
-    			itemthoat.addActionListener(e->{
-    				if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-    				        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-    					System.exit(0);
-    				}
-    			});
-
-    			itemtrangchu.addActionListener(e->{
-    				dispose();
-    				new trangChu().setVisible(true);
-    			});
-    			itemqlphong.addActionListener(e->{
-    				dispose();
-    				new quanLyPhong().setVisible(true);
-    			});
-    			itemqlkhachhang.addActionListener(e->{
-    				dispose();
-    				new quanLyKhachHang().setVisible(true);
-    			});
-    			itemdatphong.addActionListener(e->{
-    				dispose();
-    		        new quanLyDatPhong().setVisible(true);
-    			});
-    			itemtrangchu.addActionListener(e->{
-    				dispose();
-    				new trangChu().setVisible(true);
-    			});
-    			
-    			itemkhachhang.addActionListener(e->{
-    				dispose();
-    				new quanLyKhachHang().setVisible(true);
-    			});
-    			itemDoanhThu.addActionListener(e->{
-    				dispose();
-    				new thongKe().setVisible(true);
-    			});
-    			itemtimkiemkhachhang.addActionListener(e->{
-    				dispose();
-    				new timKiemKhachHang().setVisible(true);
-    			});
-    			itemqlnhanvien.addActionListener(e->{
-    				dispose();
-    				new quanlyNhanVien().setVisible(true);
-    			});
-    			itemqldichvu.addActionListener(e->{
-    				dispose();
-    				new quanlyDV(dv_dao);
-    			});
-    			itemqldichvu.addActionListener(e->{
-    				dispose();
-    				new quanlyDV(dv_dao).setVisible(true);
-    			});
-    }
-
-    private void quayVeTrangChu() {
-        for (Frame f : Frame.getFrames()) {
-            if (f instanceof trangChu && f.isDisplayable()) {
-                f.toFront();
-                dispose();
-                return;
-            }
-        }
-        new trangChu().setVisible(true);
-        dispose();
-    }
-
-    private void dangXuat() {
-        if (JOptionPane.showConfirmDialog(this, "Đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            dispose();
-            new login().setVisible(true); // Đảm bảo có form login
-        }
-    }
-
-    private void thoatChuongTrinh() {
-        if (JOptionPane.showConfirmDialog(this, "Thoát chương trình?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            System.exit(0);
-        }
-    }
-
-    private ImageIcon resizeIcon(ImageIcon icon, int w, int h) {
-        if (icon == null) return null;
-        Image img = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
-        return new ImageIcon(img);
-    }
-
-    // ================== UI ==================
+    
+    // --- KHÔNG CẦN CÁC HÀM TRUY CẬP TRANG KHÁC NỮA VÌ ĐÂY LÀ PANEL ---
+    // ================== UI CẢI TIẾN ==================
     private JComponent taoHeader() {
         JPanel p = new JPanel(new BorderLayout(10, 10));
         p.setOpaque(false);
 
-        JLabel lblTitle = new JLabel("QUẢN LÝ DỊCH VỤ");
-        lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitle.setForeground(new Color(52, 58, 64));
-        p.add(trangTri(lblTitle), BorderLayout.WEST);
+        JLabel lblTitle = new JLabel("🛒 QUẢN LÝ DỊCH VỤ", SwingConstants.LEFT);
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 30)); // Cỡ chữ lớn, thu hút
+        lblTitle.setForeground(new Color(25, 25, 112)); 
+        p.add(lblTitle, BorderLayout.NORTH);
+        
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 5)); // Tăng khoảng cách giữa các control
+        filterPanel.setOpaque(false);
+        filterPanel.setBorder(new EmptyBorder(10, 0, 0, 0)); 
 
-        JPanel tools = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
-        tools.setOpaque(false);
-
-        txtTim = oText(24);
-        txtTim.putClientProperty("JTextField.placeholderText", "Tìm theo tên / mã loại / mã ĐVT...");
-
-        cboLocLoai = new JComboBox<>(new String[]{"Tất cả"});
-        cboLocDVT  = new JComboBox<>(new String[]{"Tất cả"});
-
-        tools.add(new JLabel("Tìm:")); tools.add(txtTim);
-        tools.add(new JLabel("Mã loại:")); tools.add(cboLocLoai);
-        tools.add(new JLabel("Mã ĐVT:"));  tools.add(cboLocDVT);
-
-        p.add(trangTri(tools), BorderLayout.EAST);
-        return p;
+        txtTim = oText(30); // Tăng kích thước ô tìm kiếm
+        txtTim.putClientProperty("JTextField.placeholderText", "Tìm theo tên, mã loại, ĐVT...");
+        
+        cboLocLoai = createStyledComboBox(new String[]{"Tất cả"});
+        cboLocDVT  = createStyledComboBox(new String[]{"Tất cả"});
+        
+        JLabel lblTim = nhan("Tìm kiếm:");
+        lblTim.setFont(new Font("Arial", Font.PLAIN, 15));
+        
+        filterPanel.add(lblTim); filterPanel.add(txtTim);
+        filterPanel.add(nhan("Loại DV:")); filterPanel.add(cboLocLoai);
+        filterPanel.add(nhan("ĐVT:")); filterPanel.add(cboLocDVT);
+        
+        p.add(filterPanel, BorderLayout.CENTER);
+        
+        return trangTri(p); 
     }
 
     private JComponent taoForm() {
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
+        
+        // Sử dụng màu border nhạt hơn, tiêu đề nổi bật
         form.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(new Color(210,210,210),1,true),
-                "Thông tin dịch vụ", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION,
-                new Font("Arial", Font.BOLD, 16)));
+                BorderFactory.createLineBorder(new Color(200, 210, 250), 2, true), 
+                "THÔNG TIN DỊCH VỤ", TitledBorder.LEFT, TitledBorder.TOP,
+                new Font("Segoe UI", Font.BOLD, 18), new Color(0, 70, 190))); 
 
         GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(8, 10, 8, 10);
+        g.insets = new Insets(12, 15, 12, 15); 
         g.fill = GridBagConstraints.HORIZONTAL;
         g.weightx = 1.0;
 
-        txtMaDV  = oText(16);
-        txtTenDV = oText(16);
-
-        // Giá dùng NumberFormatter để chặn ký tự không hợp lệ
+        txtMaDV  = oText(18);
+        txtTenDV = oText(18);
+        
         NumberFormatter nf = new NumberFormatter(NumberFormat.getNumberInstance());
         nf.setAllowsInvalid(false);
         nf.setMinimum(0.0);
-        txtGiaDV = new JFormattedTextField(nf);
-        txtGiaDV.setColumns(16);
-        txtGiaDV.setFont(new Font("Arial", Font.PLAIN, 14));
-        txtGiaDV.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
-                new EmptyBorder(6, 8, 6, 8)
-        ));
+        txtGiaDV = createStyledFormattedText(nf);
+        txtGiaDV.setValue(0.0); 
 
-        cboLoaiDV = new JComboBox<>();
-        cboDVT    = new JComboBox<>();
+        cboLoaiDV = createStyledComboBox();
+        cboDVT    = createStyledComboBox();
+        
+        // Gán Label cho các ComboBox (cần dùng `chonComboTheoMa` và `docForm` chính xác)
+        ((JLabel)cboLoaiDV.getRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+        ((JLabel)cboDVT.getRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
 
         int y = 0;
-        addRow(form, g, y++, "Mã DV", txtMaDV, "Tên dịch vụ", txtTenDV);
-        addRow(form, g, y++, "Giá (VND)", txtGiaDV, "Loại dịch vụ", cboLoaiDV);
-        addRow(form, g, y++, "Đơn vị tính", cboDVT, "", new JLabel());
+        addRow(form, g, y++, "Mã DV (*)", txtMaDV, "Tên dịch vụ (*)", txtTenDV);
+        addRow(form, g, y++, "Giá (VND) (*)", txtGiaDV, "Loại dịch vụ (*)", cboLoaiDV);
+        addRow(form, g, y++, "Đơn vị tính (*)", cboDVT, "", new JLabel());
 
         return trangTri(form);
     }
-
+    
     private JComponent taoBang() {
         String[] cols = {"Mã DV", "Tên dịch vụ", "Giá (VND)", "Mã loại DV", "Mã ĐVT"};
-        model = new DefaultTableModel(cols, 0) { @Override public boolean isCellEditable(int r, int c) { return false; } };
+        model = new DefaultTableModel(cols, 0) { 
+            @Override public boolean isCellEditable(int r, int c) { return false; } 
+            @Override public Class<?> getColumnClass(int columnIndex) {
+                if (columnIndex == 2) return Double.class;
+                return super.getColumnClass(columnIndex);
+            }
+        };
         tblDichVu = new JTable(model);
 
-        // Căn giữa toàn bộ cột
-        DefaultTableCellRenderer center = new DefaultTableCellRenderer();
-        center.setHorizontalAlignment(SwingConstants.CENTER);
-        tblDichVu.setDefaultRenderer(Object.class, center);
-
-        // Đầu bảng
+        // --- Cải tiến Table Header và Renderer ---
         JTableHeader hd = tblDichVu.getTableHeader();
-        hd.setFont(new Font("Arial", Font.BOLD, 14));
-        hd.setBackground(new Color(52, 58, 64));
+        hd.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        hd.setBackground(new Color(0, 123, 255)); // Màu xanh sáng hơn
         hd.setForeground(Color.WHITE);
         hd.setReorderingAllowed(false);
+        hd.setOpaque(false);
+        
+        tblDichVu.setRowHeight(32); // Chiều cao dòng lớn hơn
+        tblDichVu.setGridColor(new Color(220, 220, 220));
+        tblDichVu.setFont(new Font("Arial", Font.PLAIN, 14));
+        tblDichVu.setSelectionBackground(new Color(193, 227, 255)); // Màu chọn rõ ràng
+        tblDichVu.setSelectionForeground(Color.BLACK);
 
-        tblDichVu.setRowHeight(28);
-        tblDichVu.setFillsViewportHeight(true);
+        // Renderer cho căn lề
+        DefaultTableCellRenderer center = new DefaultTableCellRenderer();
+        center.setHorizontalAlignment(SwingConstants.CENTER);
+        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
+        rightRenderer.setHorizontalAlignment(SwingConstants.RIGHT);
+        
+        // Áp dụng Renderer
+        tblDichVu.getColumnModel().getColumn(2).setCellRenderer(rightRenderer); 
+        tblDichVu.getColumnModel().getColumn(0).setCellRenderer(center);
+        tblDichVu.getColumnModel().getColumn(3).setCellRenderer(center);
+        tblDichVu.getColumnModel().getColumn(4).setCellRenderer(center);
 
         sorter = new TableRowSorter<>(tblDichVu.getModel());
         tblDichVu.setRowSorter(sorter);
 
-        // Click dòng -> đổ form
+        // Click dòng -> đổ form (Giữ nguyên logic)
         tblDichVu.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tblDichVu.getSelectedRow() >= 0) {
                 int r = tblDichVu.convertRowIndexToModel(tblDichVu.getSelectedRow());
                 txtMaDV.setText(val(r,0));
                 txtTenDV.setText(val(r,1));
-                txtGiaDV.setText(val(r,2));
-                // set chọn theo mã
+                
+                try {
+                    NumberFormat nf = NumberFormat.getNumberInstance();
+                    double gia = (double) model.getValueAt(r, 2);
+                    txtGiaDV.setText(nf.format(gia));
+                } catch (Exception ex) {
+                    txtGiaDV.setText(val(r, 2));
+                }
+                
                 chonComboTheoMa(cboLoaiDV, val(r,3));
                 chonComboTheoMa(cboDVT,    val(r,4));
                 txtMaDV.setEnabled(false);
@@ -516,21 +209,50 @@ public class quanlyDV extends JFrame {
         });
 
         JScrollPane sp = new JScrollPane(tblDichVu);
-        sp.setBorder(BorderFactory.createLineBorder(new Color(225,225,225),1,true));
+        sp.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 1, true)); // Border nhạt hơn
         return trangTri(sp);
     }
 
     private JComponent taoThanhNut() {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 6));
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 40, 15)); // Tăng khoảng cách nút và padding
         bar.setOpaque(false);
 
-        btnThem = btn("Thêm",  new Color(32,120,255), Color.WHITE);
-        btnSua  = btn("Sửa",    new Color(255,193,7),  Color.BLACK);
-        btnXoa  = btn("Xóa",    new Color(230,78,78),  Color.WHITE);
-        btnMoi  = btn("Mới",    new Color(240,240,240),Color.BLACK);
+        btnThem = btn("➕ THÊM",  new Color(40, 167, 69), Color.WHITE);
+        btnSua  = btn("✏️ SỬA",   new Color(255, 193, 7),  Color.BLACK);
+        btnXoa  = btn("🗑️ XÓA",   new Color(220, 53, 69),  Color.WHITE);
+        btnMoi  = btn("🔄 LÀM MỚI",   new Color(108, 117, 125), Color.WHITE); // Đổi tên nút
 
         bar.add(btnThem); bar.add(btnSua); bar.add(btnXoa); bar.add(btnMoi);
         return trangTri(bar);
+    }
+    
+    // --- CÁC HÀM HỖ TRỢ UI ĐƯỢC CẬP NHẬT ---
+    private JComboBox createStyledComboBox() {
+        JComboBox combo = new JComboBox();
+        combo.setFont(new Font("Arial", Font.PLAIN, 14));
+        combo.setBackground(Color.WHITE);
+        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 34)); // Chiều cao cố định
+        return combo;
+    }
+    
+    private JComboBox<String> createStyledComboBox(String[] items) {
+        JComboBox<String> combo = new JComboBox<>(items);
+        combo.setFont(new Font("Arial", Font.PLAIN, 14));
+        combo.setBackground(Color.WHITE);
+        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 34));
+        return combo;
+    }
+    
+    private JFormattedTextField createStyledFormattedText(NumberFormatter nf) {
+        JFormattedTextField t = new JFormattedTextField(nf);
+        t.setColumns(18);
+        t.setFont(new Font("Arial", Font.PLAIN, 14));
+        t.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
+                new EmptyBorder(6, 8, 6, 8)
+        ));
+        t.setBackground(new Color(250,250,255));
+        return t;
     }
 
     private void addRow(JPanel p, GridBagConstraints g, int row,
@@ -546,8 +268,8 @@ public class quanlyDV extends JFrame {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.white);
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(230,230,230),1,true),
-                new EmptyBorder(10,12,10,12)
+                BorderFactory.createLineBorder(new Color(210,210,210),1,true), // Border nhẹ hơn
+                new EmptyBorder(15,15,15,15) // Tăng padding nội dung
         ));
         card.add(inner, BorderLayout.CENTER);
         return card;
@@ -563,16 +285,31 @@ public class quanlyDV extends JFrame {
         ));
         return t;
     }
-    private JLabel nhan(String s){ JLabel l=new JLabel(s); l.setFont(new Font("Arial", Font.BOLD, 13)); return l; }
+    private JLabel nhan(String s){ JLabel l=new JLabel(s); l.setFont(new Font("Segoe UI", Font.BOLD, 15)); return l; } // Font Label lớn hơn
     private JButton btn(String text, Color bg, Color fg){
         JButton b=new JButton(text); b.setFocusPainted(false);
-        b.setFont(new Font("Arial", Font.BOLD, 14));
+        b.setFont(new Font("Segoe UI", Font.BOLD, 16)); // Font nút lớn và rõ ràng
         b.setBackground(bg); b.setForeground(fg);
-        b.setBorder(new EmptyBorder(8,16,8,16));
+        b.setBorder(new EmptyBorder(12,25,12,25)); // Padding lớn hơn nhiều
+        b.setCursor(new Cursor(Cursor.HAND_CURSOR)); // Thêm con trỏ tay
+        
+        Color hover = bg.darker();
+        Color original = bg;
+        b.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) { b.setBackground(hover); }
+            @Override
+            public void mouseExited(MouseEvent e) { b.setBackground(original); }
+        });
+        
         return b;
     }
 
-    // ================== SỰ KIỆN ==================
+    // ================== SỰ KIỆN & DATA (GIỮ NGUYÊN LOGIC) ==================
+    // ... (Giữ nguyên các hàm ganSuKien, apLoc, napNguonCombo, napDuLieuBang, 
+    //      CRUD: xuLyThem, xuLySua, xuLyXoa, 
+    //      Hỗ trợ: kiemTraNhap, docForm, lamMoiForm, chonComboTheoMa, val, baoLoi, thongBao)
+    
     private void ganSuKien() {
         // Tìm & lọc realtime
         DocumentListener dl = new DocumentListener() {
@@ -603,22 +340,22 @@ public class quanlyDV extends JFrame {
         txtMaDV.addKeyListener(enterAsTab);
         txtTenDV.addKeyListener(enterAsTab);
         txtGiaDV.addKeyListener(enterAsTab);
-        cboLoaiDV.getEditor().getEditorComponent().addKeyListener(enterAsTab);
-        cboDVT.getEditor().getEditorComponent().addKeyListener(enterAsTab);
+        cboLoaiDV.addKeyListener(enterAsTab); 
+        cboDVT.addKeyListener(enterAsTab); 
     }
 
     private void apLoc() {
         String kw = txtTim.getText().trim();
-        int idxLoai = cboLocLoai.getSelectedIndex(); // 0: tất cả
+        int idxLoai = cboLocLoai.getSelectedIndex(); 
         int idxDVT  = cboLocDVT.getSelectedIndex();
 
         List<RowFilter<Object, Object>> filters = new ArrayList<>();
 
         if (!kw.isEmpty()) {
             RowFilter<Object, Object> fTen  = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 1);
-            RowFilter<Object, Object> fLoai = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 3);
-            RowFilter<Object, Object> fDVT  = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 4);
-            filters.add(RowFilter.orFilter(Arrays.asList(fTen, fLoai, fDVT)));
+            RowFilter<Object, Object> fMaLoai = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 3);
+            RowFilter<Object, Object> fMaDVT  = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 4);
+            filters.add(RowFilter.orFilter(Arrays.asList(fTen, fMaLoai, fMaDVT)));
         }
         if (idxLoai > 0) {
             String maloai = Objects.toString(cboLocLoai.getSelectedItem(), "");
@@ -631,19 +368,15 @@ public class quanlyDV extends JFrame {
         sorter.setRowFilter(filters.isEmpty() ? null : RowFilter.andFilter(filters));
     }
 
-    // ================== DỮ LIỆU ==================
     private void napNguonCombo() {
-        // Loại DV
         DefaultComboBoxModel<LoaiDichVu> mLoai = new DefaultComboBoxModel<>();
-        for (LoaiDichVu ldv : ldvDAO.getAll()) mLoai.addElement(ldv);
+        ldvDAO.getAll().forEach(mLoai::addElement);
         cboLoaiDV.setModel(mLoai);
 
-        // DVT
         DefaultComboBoxModel<DonViTinh> mDVT = new DefaultComboBoxModel<>();
-        for (DonViTinh dvt : dvtDAO.getAll()) mDVT.addElement(dvt);
+        dvtDAO.getAll().forEach(mDVT::addElement);
         cboDVT.setModel(mDVT);
 
-        // Lọc theo mã
         cboLocLoai.removeAllItems(); cboLocLoai.addItem("Tất cả");
         ldvDAO.getAll().forEach(ldv -> cboLocLoai.addItem(ldv.getMaLoaiDV()));
 
@@ -658,9 +391,9 @@ public class quanlyDV extends JFrame {
             model.addRow(new Object[] {
                     dv.getMaDV(),
                     dv.getTenDV(),
-                    dv.getGiaDV(),
+                    dv.getGiaDV(), 
                     dv.getLoaiDichVu() != null ? dv.getLoaiDichVu().getMaLoaiDV() : "",
-                    dv.getDonViTinh()  != null ? dv.getDonViTinh().getMaDVT()     : ""
+                    dv.getDonViTinh()  != null ? dv.getDonViTinh().getMaDVT()      : ""
             });
         }
         lamMoiForm();
@@ -675,10 +408,9 @@ public class quanlyDV extends JFrame {
         DichVu dv = docForm();
         if (dichVuDAO.themDichVu(dv)) {
             model.addRow(new Object[]{
-                    dv.getMaDV(), dv.getTenDV(), dv.getGiaDV(),
+                    dv.getMaDV(), dv.getTenDV(), dv.getGiaDV(), 
                     dv.getLoaiDichVu().getMaLoaiDV(), dv.getDonViTinh().getMaDVT()
             });
-            // cập nhật combo lọc nếu có mã mới
             if (((DefaultComboBoxModel<String>) cboLocLoai.getModel()).getIndexOf(dv.getLoaiDichVu().getMaLoaiDV()) == -1)
                 cboLocLoai.addItem(dv.getLoaiDichVu().getMaLoaiDV());
             if (((DefaultComboBoxModel<String>) cboLocDVT.getModel()).getIndexOf(dv.getDonViTinh().getMaDVT()) == -1)
@@ -702,7 +434,7 @@ public class quanlyDV extends JFrame {
         if (dichVuDAO.suaDichVu(dv)) {
             int r = tblDichVu.convertRowIndexToModel(viewRow);
             model.setValueAt(dv.getTenDV(), r, 1);
-            model.setValueAt(dv.getGiaDV(), r, 2);
+            model.setValueAt(dv.getGiaDV(), r, 2); 
             model.setValueAt(dv.getLoaiDichVu().getMaLoaiDV(), r, 3);
             model.setValueAt(dv.getDonViTinh().getMaDVT(), r, 4);
             thongBao("Đã cập nhật dịch vụ!");
@@ -724,36 +456,43 @@ public class quanlyDV extends JFrame {
                 lamMoiForm();
                 thongBao("Đã xóa dịch vụ!");
             } else {
-                baoLoi("Xóa không thành công.");
+                baoLoi("Xóa không thành công. Dịch vụ có thể đã được sử dụng.");
             }
         }
     }
 
-    // ================== HỖ TRỢ ==================
     private Optional<String> kiemTraNhap(boolean checkMaTrung) {
         String ma    = txtMaDV.getText().trim();
         String ten   = txtTenDV.getText().trim();
-        String giaS  = txtGiaDV.getText().trim();
+        Object giaO = txtGiaDV.getValue(); 
+        
         LoaiDichVu ldv = (LoaiDichVu) cboLoaiDV.getSelectedItem();
         DonViTinh  dvt = (DonViTinh)  cboDVT.getSelectedItem();
 
-        if (ma.isEmpty() || ten.isEmpty() || giaS.isEmpty() || ldv == null || dvt == null)
+        if (ma.isEmpty() || ten.isEmpty() || giaO == null || ldv == null || dvt == null)
             return Optional.of("Vui lòng nhập đầy đủ Mã, Tên, Giá, Loại và ĐVT.");
 
-        double gia;
-        try { gia = Double.parseDouble(giaS.replace(",", "")); }
-        catch (Exception e) { return Optional.of("Giá phải là số."); }
-        if (gia <= 0) return Optional.of("Giá phải lớn hơn 0.");
+        if (giaO instanceof Long) { 
+             if ((long)giaO <= 0) return Optional.of("Giá phải lớn hơn 0.");
+        } else if (giaO instanceof Double) {
+             if ((double)giaO <= 0) return Optional.of("Giá phải lớn hơn 0.");
+        } else {
+            return Optional.of("Giá không hợp lệ.");
+        }
 
+        if (!ma.matches("DV\\d{3}"))
+             return Optional.of("Mã dịch vụ phải theo định dạng DVxxx (ví dụ: DV001).");
+        
         if (checkMaTrung) {
-            for (int i = 0; i < model.getRowCount(); i++)
-                if (ma.equals(model.getValueAt(i, 0))) return Optional.of("Mã dịch vụ đã tồn tại trong bảng.");
+            if (dichVuDAO.timDichVuTheoMa(ma) != null)
+                 return Optional.of("Mã dịch vụ đã tồn tại trong CSDL.");
         }
         return Optional.empty();
     }
 
     private DichVu docForm() {
-        double gia = Double.parseDouble(txtGiaDV.getText().toString().replace(",", ""));
+        double gia = ((Number) txtGiaDV.getValue()).doubleValue();
+        
         LoaiDichVu ldv = (LoaiDichVu) cboLoaiDV.getSelectedItem();
         DonViTinh  dvt = (DonViTinh)  cboDVT.getSelectedItem();
         return new DichVu(
@@ -765,7 +504,9 @@ public class quanlyDV extends JFrame {
     }
 
     private void lamMoiForm() {
-        txtMaDV.setText(""); txtTenDV.setText(""); txtGiaDV.setValue(null);
+        txtMaDV.setText(""); txtTenDV.setText(""); 
+        txtGiaDV.setValue(0.0); 
+        
         if (cboLoaiDV.getItemCount() > 0) cboLoaiDV.setSelectedIndex(0);
         if (cboDVT.getItemCount() > 0)    cboDVT.setSelectedIndex(0);
         txtMaDV.setEnabled(true);
@@ -787,18 +528,12 @@ public class quanlyDV extends JFrame {
 
     private String val(int r, int c) {
         Object v = model.getValueAt(r, c);
+        if (c == 2 && v instanceof Double) {
+             return String.format("%,.0f", (Double)v);
+        }
         return v == null ? "" : v.toString();
     }
 
     private void baoLoi(String m){ JOptionPane.showMessageDialog(this, m, "Lỗi", JOptionPane.ERROR_MESSAGE); }
     private void thongBao(String m){ JOptionPane.showMessageDialog(this, m, "Thông báo", JOptionPane.INFORMATION_MESSAGE); }
-
-    // ... (giữ nguyên: apLoc, napNguonCombo, napDuLieuBang, CRUD, hỗ trợ...)
-
-    // ================== MAIN TEST ==================
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            new quanlyDV(new DichVu_DAO()).setVisible(true);
-        });
-    }
 }

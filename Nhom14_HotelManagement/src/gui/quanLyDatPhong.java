@@ -57,6 +57,7 @@ import javax.swing.SpinnerModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.WindowConstants;
 import javax.swing.border.Border;
 import javax.swing.table.DefaultTableModel;
 
@@ -71,7 +72,6 @@ import entity.ChiTietHoaDonDichVu;
 import entity.ChiTietHoaDonPhong;
 import entity.ChiTietPhieuDatPhong;
 import entity.ChitietPhieuDatDichVu;
-import entity.ChitietPhieuDatDichVu;
 import entity.DichVu;
 import entity.HoaDon;
 import entity.KhachHang;
@@ -83,7 +83,7 @@ import com.github.lgooddatepicker.components.DatePicker;
 import com.github.lgooddatepicker.components.TimePicker;
 
 
-public class quanLyDatPhong extends JFrame implements ActionListener, MouseListener{
+public class quanLyDatPhong extends JPanel implements ActionListener, MouseListener{
 	private JMenuBar menubar;
 	private JMenu hethong;
 	private JMenu danhmuc;
@@ -161,11 +161,6 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 
 	
 	public quanLyDatPhong() {
-		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
-		setDefaultCloseOperation(EXIT_ON_CLOSE);
-		setSize(1600,900);
-		setLocationRelativeTo(null);
-		setExtendedState(JFrame.MAXIMIZED_BOTH);
 		
 		dsPhong = new ArrayList<Phong>();
 		dsTang = new ArrayList<Integer>();
@@ -367,253 +362,53 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		// PMain
 		
 		
-		 dsPhong = qlDatPhong_dao.getAllPhongFromDb();
-		JPanel pMainCenter = new JPanel(new GridLayout(0,5,30,30));
+		dsPhong = qlDatPhong_dao.getAllPhongFromDb();
+		JPanel pMainCenter = new JPanel(new GridLayout(0, 5, 30, 30));
 		pMainCenter.setBorder(BorderFactory.createEmptyBorder(10, 30, 10, 30));
-		
+
+		// Set preferred size để kích hoạt scroll: Chiều rộng = 5 cột * (200px phòng + 30px gap), chiều cao = số hàng * (220px + gap)
+		int roomWidth = 200 + 30;  // Ước lượng width mỗi phòng + gap
+		int roomHeight = 220 + 30; // Ước lượng height mỗi phòng + gap
+		int numRows = (int) Math.ceil((double) dsPhong.size() / 5);  // Số hàng (làm tròn lên)
+		pMainCenter.setPreferredSize(new Dimension(5 * roomWidth, numRows * roomHeight));
+
 		// Hiển thị tất cả các phòng lên
+		loadTatCaPhong(pMainCenter);  // Giả sử hàm này có removeAll() + add roomPanels + revalidate/repaint
 
-		loadTatCaPhong(pMainCenter);
-			JScrollPane scp = new JScrollPane(pMainCenter);	
-			cmbTang.addActionListener(e->{
-				String selectedItem = (String) cmbTang.getSelectedItem();
-				if (selectedItem.equalsIgnoreCase("Tất cả")) {
-					loadTatCaPhong(pMainCenter);
-				}else {
-					int soTang = Integer.parseInt(selectedItem.replace("Tầng ",""));
-					loadPhongTheoTang(soTang, pMainCenter);
-				}
-			});
+		JScrollPane scp = new JScrollPane(pMainCenter);
+		scp.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+		scp.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		// Set viewport size cố định để test (tùy chỉnh theo màn hình)
+		scp.setPreferredSize(new Dimension(1220, 700));  // Ví dụ: rộng 900px, cao 500px
 
-		pMainMid.add(scp,BorderLayout.CENTER);
-		pMainMid.add(pMainLeft,BorderLayout.WEST);
-		
+		cmbTang.addActionListener(e -> {
+		    String selectedItem = (String) cmbTang.getSelectedItem();
+		    if (selectedItem.equalsIgnoreCase("Tất cả")) {
+		        loadTatCaPhong(pMainCenter);
+		    } else {
+		        int soTang = Integer.parseInt(selectedItem.replace("Tầng ", ""));
+		        loadPhongTheoTang(soTang, pMainCenter);
+		    }
+		    // Update UI sau khi load
+		    pMainCenter.revalidate();
+		    pMainCenter.repaint();
+		    scp.revalidate();  // Buộc scroll update
+		});
+
+		pMainMid.add(scp, BorderLayout.CENTER);
+		pMainMid.add(pMainLeft, BorderLayout.WEST);
+
 		pMain.add(pMainMid);
 
 		pMain.setBackground(new Color(240, 240, 194));
-		
+
 		add(pNor, BorderLayout.NORTH);
-		add(pMain,BorderLayout.CENTER);
+		add(pMain, BorderLayout.CENTER);
 
-		// ===== Khai báo hình ảnh cho menu chính =====
-				imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
-				imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
-				imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
-				imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
-				imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
+		// Buộc update toàn bộ UI sau khi add
+		revalidate();
+		repaint();
 
-				// ===== Khai báo hình ảnh cho menu con =====
-				// Hệ thống
-				imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
-				imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
-				imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
-				imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
-				imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
-
-				// Danh mục
-				imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
-				imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
-				imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
-				imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
-				imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
-
-				// Tìm kiếm
-				imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
-
-				// Xử lý
-				imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
-				imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
-
-				// Thống kê
-				imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
-				imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
-
-				
-				
-
-				//menu
-				hethong = new JMenu("Hệ thống");
-				hethong.setIcon(resizeIcon(imghethong, 20, 20));
-				danhmuc = new JMenu("Danh mục");
-				danhmuc.setIcon(resizeIcon(imgdanhmuc,20, 20));
-				timkiem = new JMenu("Tìm kiếm");
-				timkiem.setIcon(resizeIcon(imgtimkiem,20, 20));
-				thongke = new JMenu("Thống kê");
-				thongke.setIcon(resizeIcon(imgthongke,20, 20));
-				xuly = new JMenu("Xử lý");
-				xuly.setIcon(resizeIcon(imgxuly,20, 20));
-				//menuItem
-				//hethong
-				itemtrangchu = new JMenuItem("Trang chủ", resizeIcon(imgTrangChu, 20, 20));
-				itemtaikhoan = new JMenuItem("Tài khoản", resizeIcon(imgTaiKhoan, 20, 20));
-				itemtrogiup = new JMenuItem("Trợ giúp", resizeIcon(imgTroGiup, 20, 20));
-				itemdangxuat = new JMenuItem("Đăng xuất", resizeIcon(imgDangXuat, 20, 20));
-				itemthoat = new JMenuItem("Thoát", resizeIcon(imgThoat, 16, 16));
-				//danhmuc
-				itemqlphong = new JMenuItem("Quản lý phòng", resizeIcon(imgPhong, 20, 20));
-				itemqlkhachhang = new JMenuItem("Quản lý khách hàng", resizeIcon(imgKhachHang, 20, 20));
-				itemqlnhanvien = new JMenuItem("Quản lý nhân viên", resizeIcon(imgNhanVien, 20, 20));
-				itemqldichvu = new JMenuItem("Quản lý dịch vụ", resizeIcon(imgDichVu, 20, 20));
-				itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
-				//timkiem
-				itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
-				itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
-				itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
-				//xuly
-				itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
-				itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
-				itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
-				//thongke
-				itemDoanhThu = new JMenuItem("Doanh thu",resizeIcon(imgDatPhong, 20, 20));
-				
-			
-				itemkhachhang = new JMenuItem("Khách hàng");
-				itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
-			
-				
-				
-				hethong.add(itemtrangchu);
-				hethong.add(itemtaikhoan);
-				hethong.add(itemtrogiup);
-				hethong.add(itemdangxuat);
-				hethong.add(itemthoat);
-				
-				danhmuc.add(itemqlphong);
-				danhmuc.add(itemqlkhachhang);
-				danhmuc.add(itemqlnhanvien);
-				danhmuc.add(itemqldichvu);
-				danhmuc.add(itemkhuyenmai);
-				
-				timkiem.add(itemphieudatphong);
-				timkiem.add(itemtimkiemkhachhang);
-				timkiem.add(itemtimkiemnhanvien);
-				
-				xuly.add(itemdatphong);
-				xuly.add(itemhoadon);
-				xuly.add(itemdatdichvu);
-				
-				
-				thongke.add(itemDoanhThu);
-				thongke.add(itemkhachhang);
-				
-				//menubar
-				menubar = new JMenuBar();
-				menubar.setPreferredSize(new Dimension(0, 35));
-				menubar.add(hethong);
-				menubar.add(danhmuc);
-				menubar.add(timkiem);
-				menubar.add(xuly);
-				menubar.add(thongke);
-				menubar.add(Box.createRigidArea(new Dimension(1100, 0)));
-
-				Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
-				ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
-				
-				
-				String tenNV = login.tenNhanVien;
-				String chucVu = login.chucVu;
-				if (!chucVu.equalsIgnoreCase("Quản lý")) {
-					itemtimkiemnhanvien.hide();
-					itemqlnhanvien.hide();
-				}
-				JLabel lblNhanVien = new JLabel(chucVu+": "+ tenNV, iconNhanVien, JLabel.LEFT);
-				lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
-
-				menubar.add(lblNhanVien);
-				setJMenuBar(menubar);
-
-				
-				
-				
-				// Tạo font chữ to hơn
-				Font menuFont = new Font("Arial", Font.BOLD, 16);
-				Font itemFont = new Font("Arial", Font.PLAIN, 16);
-
-				// Áp dụng cho menu chính
-				hethong.setFont(menuFont);
-				danhmuc.setFont(menuFont);
-				timkiem.setFont(menuFont);
-				thongke.setFont(menuFont);
-				xuly.setFont(menuFont);
-
-				// Áp dụng cho menu item
-				itemtrangchu.setFont(itemFont);
-				itemtaikhoan.setFont(itemFont);
-				itemtrogiup.setFont(itemFont);
-				itemdangxuat.setFont(itemFont);
-				itemthoat.setFont(itemFont);
-
-				itemqlphong.setFont(itemFont);
-				itemqlkhachhang.setFont(itemFont);
-				itemqlnhanvien.setFont(itemFont);
-				itemqldichvu.setFont(itemFont);
-				itemkhuyenmai.setFont(itemFont);
-
-				itemphieudatphong.setFont(itemFont);
-				itemtimkiemkhachhang.setFont(itemFont);
-				itemtimkiemnhanvien.setFont(itemFont);
-				
-				itemdatphong.setFont(itemFont);
-				itemhoadon.setFont(itemFont);
-				itemdatdichvu.setFont(itemFont);
-
-				itemDoanhThu.setFont(itemFont);
-
-				itemkhachhang.setFont(itemFont);
-		
-		
-				itemdangxuat.addActionListener(e->{
-					dispose();
-					new login().setVisible(true);
-					
-				});
-				
-				itemthoat.addActionListener(e->{
-					if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-					        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-						System.exit(0);
-					}
-				});
-
-				itemtrangchu.addActionListener(e->{
-					dispose();
-					new trangChu().setVisible(true);
-				});
-				itemqlphong.addActionListener(e->{
-					dispose();
-					new quanLyPhong().setVisible(true);
-				});
-				itemqlkhachhang.addActionListener(e->{
-					dispose();
-					new quanLyKhachHang().setVisible(true);
-				});
-				itemdatphong.addActionListener(e->{
-					dispose();
-			        new quanLyDatPhong().setVisible(true);
-				});
-				itemtrangchu.addActionListener(e->{
-					dispose();
-					new trangChu().setVisible(true);
-				});
-				
-				itemkhachhang.addActionListener(e->{
-					dispose();
-					new quanLyKhachHang().setVisible(true);
-				});
-				itemDoanhThu.addActionListener(e->{
-					dispose();
-					new thongKe().setVisible(true);
-				});
-				itemtimkiemkhachhang.addActionListener(e->{
-					dispose();
-					new timKiemKhachHang().setVisible(true);
-				});
-				itemqldichvu.addActionListener(e->{
-					dispose();
-					new quanlyDV(dv_dao).setVisible(true);
-				});
-		
-		
 	}
 				
 
@@ -654,9 +449,17 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 		clock.start();
 	}
 
-
 	public static void main(String[] args) {
-		new quanLyDatPhong().setVisible(true);
+	    SwingUtilities.invokeLater(() -> {
+	        JFrame frame = new JFrame("Quản Lý Đặt Phòng");
+	        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+	        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);  // Maximize full screen (hoặc setSize(1400, 900))
+	        frame.setLocationRelativeTo(null);
+	        quanLyDatPhong panel = new quanLyDatPhong();
+	        frame.add(panel);
+	        frame.pack();  // Tự fit theo preferred size
+	        frame.setVisible(true);
+	    });
 	}
 	
 	@Override
@@ -700,7 +503,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			if (trangThai.equalsIgnoreCase("Sẵn sàng")) {
 				btnRoom.setIcon(ICON_SAN_SANG);
 				btnRoom.addActionListener(e -> {
-				    JDialog datPhong = new JDialog(this, "Đặt phòng", true); 
+					JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(quanLyDatPhong.this);
+				    JDialog datPhong = new JDialog(parentFrame, "Đặt phòng", true);
 				    datPhong.getContentPane().setBackground(new Color(224, 224, 224)); 
 				    datPhong.setSize(1400, 950);
 				    datPhong.setLocationRelativeTo(this); 
@@ -1699,15 +1503,7 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 				    
 				datPhong.setVisible(true);
 				    
-				});
-				
-				
-
-				
-				
-				
-				 
-				
+				}); 		
 				btnRoom.addMouseListener(new MouseAdapter() {
 					@Override
 					public void mouseEntered(MouseEvent e) {
@@ -1732,7 +1528,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			}else if (trangThai.equalsIgnoreCase("Đang sử dụng")) {
 				btnRoom.setIcon(ICON_DANG_SU_DUNG);
 				btnRoom.addActionListener(a->{
-					 thongTinDatPhong = new JDialog(this,"Thông tin đặt phòng",true);
+					JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(quanLyDatPhong.this);
+					 thongTinDatPhong = new JDialog(parentFrame,"Thông tin đặt phòng",true);
 					thongTinDatPhong.getContentPane().setBackground(new Color(224, 224, 224)); 
 					thongTinDatPhong.setSize(1100, 800);
 					thongTinDatPhong.setLocationRelativeTo(this);
@@ -2477,7 +2274,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 			}else if (trangThai.equalsIgnoreCase("Đặt trước")) {
 				btnRoom.setIcon(ICON_DAT_TRUOC);
 				btnRoom.addActionListener(e->{
-					JDialog thongTinDatPhongTruoc = new JDialog(this,"Thông tin đặt phòng",true);
+					JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(quanLyDatPhong.this);
+					JDialog thongTinDatPhongTruoc = new JDialog(parentFrame,"Thông tin đặt phòng",true);
 					thongTinDatPhongTruoc.getContentPane().setBackground(new Color(224, 224, 224)); 
 					thongTinDatPhongTruoc.setSize(1100, 800);
 					thongTinDatPhongTruoc.setLocationRelativeTo(this);
@@ -3007,7 +2805,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 				if (trangThai.equalsIgnoreCase("Sẵn sàng")) {
 					btnRoom.setIcon(ICON_SAN_SANG);
 					btnRoom.addActionListener(e -> {
-					    JDialog datPhong = new JDialog(this, "Đặt phòng", true); 
+						JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(quanLyDatPhong.this);
+					    JDialog datPhong = new JDialog(parentFrame, "Đặt phòng", true); 
 					    datPhong.getContentPane().setBackground(new Color(224, 224, 224)); 
 					    datPhong.setSize(1400, 950);
 					    datPhong.setLocationRelativeTo(this); 
@@ -4039,7 +3838,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 				}else if (trangThai.equalsIgnoreCase("Đang sử dụng")) {
 					btnRoom.setIcon(ICON_DANG_SU_DUNG);
 					btnRoom.addActionListener(a->{
-						 thongTinDatPhong = new JDialog(this,"Thông tin đặt phòng",true);
+						JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(quanLyDatPhong.this);
+						 thongTinDatPhong = new JDialog(parentFrame,"Thông tin đặt phòng",true);
 						thongTinDatPhong.getContentPane().setBackground(new Color(224, 224, 224)); 
 						thongTinDatPhong.setSize(1100, 800);
 						thongTinDatPhong.setLocationRelativeTo(this);
@@ -4780,7 +4580,8 @@ public class quanLyDatPhong extends JFrame implements ActionListener, MouseListe
 				}else if (trangThai.equalsIgnoreCase("Đặt trước")) {
 					btnRoom.setIcon(ICON_DAT_TRUOC);
 					btnRoom.addActionListener(e->{
-						JDialog thongTinDatPhongTruoc = new JDialog(this,"Thông tin đặt phòng",true);
+						JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(quanLyDatPhong.this);
+						JDialog thongTinDatPhongTruoc = new JDialog(parentFrame,"Thông tin đặt phòng",true);
 						thongTinDatPhongTruoc.getContentPane().setBackground(new Color(224, 224, 224)); 
 						thongTinDatPhongTruoc.setSize(1100, 800);
 						thongTinDatPhongTruoc.setLocationRelativeTo(this);

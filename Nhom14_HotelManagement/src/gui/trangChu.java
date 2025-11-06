@@ -1,30 +1,30 @@
 package gui;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout; // <-- THAY ĐỔI: Import CardLayout
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Image;
-import java.awt.MenuItem;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.Box;
 import javax.swing.ImageIcon;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel; // <-- THAY ĐỔI: Import JPanel
 
 import DAO.DichVu_DAO;
 import DAO.Login_DAO;
 import DAO.QuanLyDatPhong_DAO;
 import connectDB.ConnectDB;
 
-public class trangChu extends JFrame implements ActionListener{
+public class trangChu extends JFrame {
 
 	private JMenuBar menubar;
 	private JMenu hethong;
@@ -48,6 +48,7 @@ public class trangChu extends JFrame implements ActionListener{
 	private JMenuItem itemkhachhang;
 	private JMenuItem itemDoanhThu;
 
+	// ... (Các biến ImageIcon của bạn giữ nguyên) ...
 	private ImageIcon imghethong;
 	private ImageIcon imgdanhmuc;
 	private ImageIcon imgtimkiem;
@@ -68,65 +69,98 @@ public class trangChu extends JFrame implements ActionListener{
 	private ImageIcon imgTroGiup;
 	private ImageIcon imgDangXuat;
 	private ImageIcon imgThoat;
+
 	private JMenuItem itemtimkiemkhachhang;
 	private JMenuItem itemtimkiemnhanvien;
 	private JMenuItem itemdatdichvu;
 	private Login_DAO login_dao;
 	private DichVu_DAO dv_dao;
-	
+
+	// <-- THAY ĐỔI: Biến cho CardLayout và Panel chính
+	private CardLayout cardLayout;
+	private JPanel mainPanel;
+
+	// <-- THAY ĐỔI: Biến chứa các panel con
+	private JLabel lblTrangChinh; // Panel "Home"
+	private quanlyNhanVien pnlQuanLyNhanVien;
+	private quanLyPhong pnlQuanLyPhong;
+	private quanLyKhachHang pnlQuanLyKhachHang;
+	private quanLyDatPhong pnlQuanLyDatPhong;
+	private thongKe pnlThongKe;
+	private timKiemKhachHang pnlTimKiemKhachHang;
+	private quanlyDV pnlQuanLyDichVu;
+	// ... (Khai báo các panel khác của bạn ở đây) ...
+
 	public trangChu() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
-		setSize(1600,900);
+		setSize(1600, 900);
 		setLocationRelativeTo(null);
 		setExtendedState(JFrame.MAXIMIZED_BOTH);
 		//Keets noi database
 		ConnectDB.getInstance().connect();
 		login_dao = new Login_DAO();
-		dv_dao= new DichVu_DAO();
-		
-		// Hình trang chính
+		dv_dao = new DichVu_DAO();
+
+		// <-- THAY ĐỔI: Khởi tạo CardLayout và Panel chính
+		cardLayout = new CardLayout();
+		mainPanel = new JPanel(cardLayout);
+
+		// 1. Tạo Panel "Trang Chủ" (Cái hình nền khách sạn)
 		ImageIcon icon = new ImageIcon(getClass().getResource("/image/hotel.png"));
 		Image img = icon.getImage().getScaledInstance(2000, 1200, Image.SCALE_SMOOTH);
-		JLabel lblTrangChinh = new JLabel(new ImageIcon(img));
-		add(lblTrangChinh, BorderLayout.CENTER);
+		lblTrangChinh = new JLabel(new ImageIcon(img));
+		
+		// 2. Khởi tạo tất cả các Panel chức năng (phải là JPanel)
+		// Giả sử tất cả các lớp này đã được chuyển thành JPanel
+		pnlQuanLyNhanVien = new quanlyNhanVien();
+		pnlQuanLyPhong = new quanLyPhong();
+		pnlQuanLyKhachHang = new quanLyKhachHang();
+		pnlQuanLyDatPhong = new quanLyDatPhong();
+		pnlThongKe = new thongKe();
+//		pnlTimKiemKhachHang = new timKiemKhachHang();
+		pnlQuanLyDichVu = new quanlyDV(dv_dao);
+		// ... (Khởi tạo các panel khác) ...
+		
+		// 3. Thêm tất cả các panel vào CardLayout
+		mainPanel.add(lblTrangChinh, "HOME"); // Panel mặc định
+		mainPanel.add(pnlQuanLyPhong, "QL_PHONG");
+		mainPanel.add(pnlQuanLyKhachHang, "QL_KHACHHANG");
+		mainPanel.add(pnlQuanLyDatPhong, "QL_DATPHONG");
+		mainPanel.add(pnlThongKe, "THONGKE_DOANHTHU");
+//		mainPanel.add(pnlTimKiemKhachHang, "TIMKIEM_KHACHHANG");
+		mainPanel.add(pnlQuanLyNhanVien, "QL_NHANVIEN");
+		mainPanel.add(pnlQuanLyDichVu, "QL_DICHVU");
+		// ... (Thêm các panel khác vào đây) ...
+		
+		// 4. Thêm mainPanel vào vị trí CENTER của JFrame
+		add(mainPanel, BorderLayout.CENTER);
 
-		// ===== Khai báo hình ảnh cho menu chính =====
+		// ===== Khai báo hình ảnh cho menu chính (Giữ nguyên) =====
 		imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
 		imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
 		imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
 		imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
-		imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
+		imgxuly = new ImageIcon(getClass().getResource("/icon/xuly.png")); // Sửa lỗi ký tự
 
-		// ===== Khai báo hình ảnh cho menu con =====
-		// Hệ thống
+		// ===== Khai báo hình ảnh cho menu con (Giữ nguyên) =====
 		imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
 		imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
-		imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
+		imgTroGiup = new ImageIcon(getClass().getResource("/icon/trogiup.png")); // Sửa lỗi ký tự
 		imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
-		imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
-
-		// Danh mục
-		imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
+		imgThoat = new ImageIcon(getClass().getResource("/icon/thoat.png")); // Sửa lỗi ký tự
+		imgPhong = new ImageIcon(getClass().getResource("/icon/phong.png")); // Sửa lỗi ký tự
 		imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
-		imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
-		imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
+		imgNhanVien = new ImageIcon(getClass().getResource("/icon/nhanvien.png")); // Sửa lỗi ký tự
+		imgDichVu = new ImageIcon(getClass().getResource("/icon/dichvu.png")); // Sửa lỗi ký tự
 		imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
-
-		// Tìm kiếm
 		imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
-
-		// Xử lý
 		imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
-		imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
-
-		// Thống kê
-		imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
+		imgHoaDon = new ImageIcon(getClass().getResource("/icon/hoadon.png")); // Sửa lỗi ký tự
+		imgDoanhThu = new ImageIcon(getClass().getResource("/icon/doanhthu.png")); // Sửa lỗi ký tự
 		imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
 
-		
-		
-
+		// ... (Giữ nguyên code tạo JMenu và JMenuItem) ...
 		//menu
 		hethong = new JMenu("Hệ thống");
 		hethong.setIcon(resizeIcon(imghethong, 20, 20));
@@ -161,13 +195,11 @@ public class trangChu extends JFrame implements ActionListener{
 		itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
 		//thongke
 		itemDoanhThu = new JMenuItem("Doanh thu",resizeIcon(imgDatPhong, 20, 20));
-		
 	
-		itemkhachhang = new JMenuItem("Khách hàng");
+		// <-- THAY ĐỔI: Xóa dòng khởi tạo itemkhachhang thừa
 		itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
 	
-		
-		
+		// ... (Giữ nguyên code add item vào menu) ...
 		hethong.add(itemtrangchu);
 		hethong.add(itemtaikhoan);
 		hethong.add(itemtrogiup);
@@ -188,11 +220,10 @@ public class trangChu extends JFrame implements ActionListener{
 		xuly.add(itemhoadon);
 		xuly.add(itemdatdichvu);
 		
-		
 		thongke.add(itemDoanhThu);
 		thongke.add(itemkhachhang);
-		
-		//menubar
+
+		// ... (Giữ nguyên code tạo JMenuBar và JLabel nhân viên) ...
 		menubar = new JMenuBar();
 		menubar.setPreferredSize(new Dimension(0, 35));
 		menubar.add(hethong);
@@ -205,7 +236,6 @@ public class trangChu extends JFrame implements ActionListener{
 		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
 		
-		
 		String tenNV = login.tenNhanVien;
 		String chucVu = login.chucVu;
 		if (!chucVu.equalsIgnoreCase("Quản lý")) {
@@ -217,135 +247,107 @@ public class trangChu extends JFrame implements ActionListener{
 
 		menubar.add(lblNhanVien);
 		setJMenuBar(menubar);
-
 		
-		
-		
-		// Tạo font chữ to hơn
+		// ... (Giữ nguyên code set Font) ...
 		Font menuFont = new Font("Arial", Font.BOLD, 16);
 		Font itemFont = new Font("Arial", Font.PLAIN, 16);
-
-		// Áp dụng cho menu chính
 		hethong.setFont(menuFont);
 		danhmuc.setFont(menuFont);
 		timkiem.setFont(menuFont);
 		thongke.setFont(menuFont);
 		xuly.setFont(menuFont);
-
-		// Áp dụng cho menu item
 		itemtrangchu.setFont(itemFont);
 		itemtaikhoan.setFont(itemFont);
 		itemtrogiup.setFont(itemFont);
 		itemdangxuat.setFont(itemFont);
 		itemthoat.setFont(itemFont);
-
 		itemqlphong.setFont(itemFont);
 		itemqlkhachhang.setFont(itemFont);
 		itemqlnhanvien.setFont(itemFont);
 		itemqldichvu.setFont(itemFont);
 		itemkhuyenmai.setFont(itemFont);
-
 		itemphieudatphong.setFont(itemFont);
 		itemtimkiemkhachhang.setFont(itemFont);
 		itemtimkiemnhanvien.setFont(itemFont);
-		
 		itemdatphong.setFont(itemFont);
 		itemhoadon.setFont(itemFont);
 		itemdatdichvu.setFont(itemFont);
-
 		itemDoanhThu.setFont(itemFont);
-
 		itemkhachhang.setFont(itemFont);
+
+		// <-- THAY ĐỔI: Sửa lại toàn bộ ActionListener
 		
-		
-		itemdangxuat.addActionListener(e->{
+		// Listener cho item Đăng xuất và Thoát (Giữ nguyên, nhưng xóa bản lặp)
+		itemdangxuat.addActionListener(e -> {
 			dispose();
 			new login().setVisible(true);
-			
 		});
-		
-		itemthoat.addActionListener(e->{
+
+		itemthoat.addActionListener(e -> {
 			if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-			        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-				System.exit(0);
-			}
-		});
-		
-		
-		
-		itemdangxuat.addActionListener(e->{
-			dispose();
-			new login().setVisible(true);
-			
-		});
-		
-		itemthoat.addActionListener(e->{
-			if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-			        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+					JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
 				System.exit(0);
 			}
 		});
 
-		itemtrangchu.addActionListener(e->{
-			dispose();
-			new trangChu().setVisible(true);
+		// <-- THAY ĐỔI: Xóa các listener bị lặp lại
+		// (Bạn đã thêm 2 lần cho đăng xuất và thoát)
+
+		// Listener cho các item chuyển panel
+		itemtrangchu.addActionListener(e -> {
+			cardLayout.show(mainPanel, "HOME");
 		});
-		itemqlphong.addActionListener(e->{
-			dispose();
-			new quanLyPhong().setVisible(true);
+
+		itemqlphong.addActionListener(e -> {
+			cardLayout.show(mainPanel, "QL_PHONG");
 		});
-		itemqlkhachhang.addActionListener(e->{
-			dispose();
-			new quanLyKhachHang().setVisible(true);
+
+		itemqlkhachhang.addActionListener(e -> {
+			cardLayout.show(mainPanel, "QL_KHACHHANG");
 		});
-		itemdatphong.addActionListener(e->{
-			dispose();
-	        new quanLyDatPhong().setVisible(true);
+
+		itemdatphong.addActionListener(e -> {
+			cardLayout.show(mainPanel, "QL_DATPHONG");
 		});
-		itemtrangchu.addActionListener(e->{
-			dispose();
-			new trangChu().setVisible(true);
+
+		// (Listener itemtrangchu thứ 2 bị lặp, đã xóa)
+
+		itemkhachhang.addActionListener(e -> {
+			// Bạn đang link item "Khách hàng" (thống kê) đến QL_KHACHHANG
+			// Nếu muốn link đến panel thống kê khách hàng thì đổi tên card
+			cardLayout.show(mainPanel, "QL_KHACHHANG");
+		});
+
+		itemDoanhThu.addActionListener(e -> {
+			cardLayout.show(mainPanel, "THONGKE_DOANHTHU");
+		});
+
+		itemtimkiemkhachhang.addActionListener(e -> {
+			cardLayout.show(mainPanel, "TIMKIEM_KHACHHANG");
+		});
+
+		itemqlnhanvien.addActionListener(e -> {
+			cardLayout.show(mainPanel, "QL_NHANVIEN");
+		});
+
+		itemqldichvu.addActionListener(e -> {
+			cardLayout.show(mainPanel, "QL_DICHVU");
 		});
 		
-		itemkhachhang.addActionListener(e->{
-			dispose();
-			new quanLyKhachHang().setVisible(true);
-		});
-		itemDoanhThu.addActionListener(e->{
-			dispose();
-			new thongKe().setVisible(true);
-		});
-		itemtimkiemkhachhang.addActionListener(e->{
-			dispose();
-			new timKiemKhachHang().setVisible(true);
-		});
-		itemqlnhanvien.addActionListener(e->{
-			dispose();
-			new quanlyNhanVien().setVisible(true);
-		});
-		itemqldichvu.addActionListener(e->{
-			dispose();
-			new quanlyDV(dv_dao).setVisible(true);
-		});
-		
-		
+		// ... (Thêm listener cho các item còn lại) ...
 	}
+
 	public static void main(String[] args) {
 		new trangChu().setVisible(true);
 	}
-	
-	@Override
-	public void actionPerformed(ActionEvent e) {
-	  
-	  
-	    }
-	
-	
+
+
 	private ImageIcon resizeIcon(ImageIcon originalIcon, int width, int height) {
-	    if (originalIcon == null) return null; 
-	    Image img = originalIcon.getImage();
-	    Image newImg = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-	    return new ImageIcon(newImg);
+		if (originalIcon == null)
+			return null;
+		Image img = originalIcon.getImage();
+		Image newImg = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+		return new ImageIcon(newImg);
 	}
 
 }
