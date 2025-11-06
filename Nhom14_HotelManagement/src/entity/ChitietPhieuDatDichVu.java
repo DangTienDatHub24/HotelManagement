@@ -2,21 +2,25 @@ package entity;
 
 import java.time.LocalDateTime;
 
-public class ChitietPhieuDatDichVu{
+public class ChitietPhieuDatDichVu {
     private PhieuDatPhong phieuDatPhong;   // Quan hệ tới phiếu đặt phòng
     private DichVu dichVu;                 // Quan hệ tới dịch vụ
+    private Phong phong;                   // Quan hệ tới phòng (đổi tên biến thành phong)
     private int soLuong;                   // Số lượng dịch vụ đặt
     private double gia;                    // Giá tại thời điểm đặt
     private LocalDateTime ngayDat;         // Ngày đặt dịch vụ
 
     // Constructor không tham số
     public ChitietPhieuDatDichVu() {
+        this(null, null, null, 0, 0.0, LocalDateTime.now());
     }
 
     // Constructor đầy đủ
-    public ChitietPhieuDatDichVu(PhieuDatPhong phieuDatPhong, DichVu dichVu, int soLuong, double gia, LocalDateTime ngayDat) {
+    public ChitietPhieuDatDichVu(PhieuDatPhong phieuDatPhong, DichVu dichVu, Phong phong,
+                                 int soLuong, double gia, LocalDateTime ngayDat) {
         this.phieuDatPhong = phieuDatPhong;
         this.dichVu = dichVu;
+        this.phong = phong;
         this.soLuong = soLuong;
         this.gia = gia;
         this.ngayDat = ngayDat;
@@ -37,6 +41,14 @@ public class ChitietPhieuDatDichVu{
 
     public void setDichVu(DichVu dichVu) {
         this.dichVu = dichVu;
+    }
+
+    public Phong getPhong() {
+        return phong;
+    }
+
+    public void setPhong(Phong phong) {
+        this.phong = phong;
     }
 
     public int getSoLuong() {
@@ -65,9 +77,10 @@ public class ChitietPhieuDatDichVu{
 
     @Override
     public String toString() {
-        return "Chitietphieudatdichvu{" +
+        return "ChitietPhieuDatDichVu{" +
                 "phieuDatPhong=" + (phieuDatPhong != null ? phieuDatPhong.getMaDatPhong() : "null") +
                 ", dichVu=" + (dichVu != null ? dichVu.getMaDV() : "null") +
+                ", phong=" + (phong != null ? phong.getMaPhong() : "null") +
                 ", soLuong=" + soLuong +
                 ", gia=" + gia +
                 ", ngayDat=" + ngayDat +

@@ -142,23 +142,28 @@ public class QuanLyDatPhong_DAO {
 	    return dsPhongTang;
 	}
 	
-	public ArrayList<Phong> getPhongTrongTheoTang(int tang) {
+	public ArrayList<Phong> getPhongTrongTheoTang(int tang, String maPhong) {
 	    ArrayList<Phong> dsPhongTrong = new ArrayList<>();
 	    try {
 	        ConnectDB.getInstance().connect();
 	        Connection con = ConnectDB.getConnection();
 
-	        String sql = "select p.maPhong, p.soPhong, lp.tenLoaiPhong,lp.giaPhong, tt.tenTrangThai, p.tang from Phong p join TrangThaiPhong tt on p.maTrangThai = tt.maTrangThai "
-	        		+ "join LoaiPhong lp on p.maLoaiPhong = lp.maLoaiPhong where p.tang = ? and tt.tenTrangThai = ? and p.hoatDong = ?";
+	        String sql = "SELECT p.maPhong, p.soPhong, lp.tenLoaiPhong, lp.giaPhong, tt.tenTrangThai, p.tang "
+	                + "FROM Phong p "
+	                + "JOIN TrangThaiPhong tt ON p.maTrangThai = tt.maTrangThai "
+	                + "JOIN LoaiPhong lp ON p.maLoaiPhong = lp.maLoaiPhong "
+	                + "WHERE p.tang = ? AND tt.tenTrangThai = ? AND p.hoatDong = ? "
+	                + "AND p.maPhong <> ?";
 
 	        PreparedStatement stmt = con.prepareStatement(sql);
 	        stmt.setInt(1, tang);
 	        stmt.setString(2, "Sẵn sàng");
 	        stmt.setBoolean(3, true);
+	        stmt.setString(4, maPhong);
 	        ResultSet rs = stmt.executeQuery();
 
 	        while (rs.next()) {
-	            String maPhong = rs.getString(1);
+	            String maphong = rs.getString(1);
 	            String soPhong = rs.getString(2);
 	            String tenLoaiPhong = rs.getString(3);
 	            double giaPhong = rs.getDouble(4);
@@ -170,7 +175,7 @@ public class QuanLyDatPhong_DAO {
 	           TrangThaiPhong tt = new TrangThaiPhong();
 	           tt.setTenTrangThai(tenTrangThai);
 	            
-	            Phong p = new Phong(maPhong, soPhong, lp, tt, tangphong, true);
+	            Phong p = new Phong(maphong, soPhong, lp, tt, tangphong, true);
 	            dsPhongTrong.add(p);
 	        }
 	    } catch (SQLException e) {
@@ -477,13 +482,13 @@ public class QuanLyDatPhong_DAO {
 		}
 	 
 	 public boolean taoChiTietHoaDonDichVu(ChiTietHoaDonDichVu cthddv) {
-		    Connection con = ConnectDB.getConnection();
+		    Connection con = ConnectDB.getInstance().getConnection();
 		    PreparedStatement stmt = null;
 		    int n = 0;
 		    try {
 		        String sql = "INSERT INTO ChiTietHoaDonDichVu(maHD, maPhong, maDV, soLuong, gia, ngayDat) "
 		                   + "VALUES(?,?,?,?,?,?)";
-		        stmt = con.prepareStatement(sql);
+		    	stmt = con.prepareStatement(sql);
 		        stmt.setString(1, cthddv.getHoaDon().getMaHoaDon());
 		        stmt.setString(2, cthddv.getPhong().getMaPhong());
 		        stmt.setString(3, cthddv.getDichVu().getMaDV());
@@ -515,61 +520,119 @@ public class QuanLyDatPhong_DAO {
 		}
 		return maDV;
 	 }
+//	 public KhachHang getallthongtindatphong(String maphong) {
+//		    Connection con = ConnectDB.getConnection();
+//		    PreparedStatement stmt = null;
+//		    ResultSet rs = null;
+//		    KhachHang khachHang = null;
+//		    
+//		    try {
+//		    	String sql = "SELECT TOP 1 "
+//		    	        + "    pd.maDatPhong, "
+//		    	        + "    pd.ngayXuatPhieu, "
+//		    	        + "    pd.trangThai AS trangThaiPhieuDat, "
+//		    	        + "    kh.maKH, "
+//		    	        + "    kh.hoTen, "
+//		    	        + "    kh.soCCCD, "
+//		    	        + "    kh.gioiTinh, "
+//		    	        + "    kh.ngaySinh, "
+//		    	        + "    kh.quocTich, "
+//		    	        + "    kh.diaChi, "
+//		    	        + "    kh.soDienThoai, "
+//		    	        + "    kh.email, "
+//		    	        + "    kh.queQuan, " // thêm cột quê quán
+//		    	        + "    ct.maPhong, "
+//		    	        + "    ct.ngayNhanPhong, "
+//		    	        + "    ct.ngayTraPhong, "
+//		    	        + "    lp.tenLoaiPhong, "
+//		    	        + "    lp.giaPhong, "
+//		    	        + "    hd.maHoaDon, "
+//		    	        + "    hd.trangThai AS trangThaiHoaDon, "
+//		    	        + "    cthdp.soLuong AS soPhong, "
+//		    	        + "    cthdp.donGia, "
+//		    	        + "    cthdp.thoiGianNhan, "
+//		    	        + "    cthdp.thoiGianTra, "
+//		    	        + "    dv.tenDV, "
+//		    	        + "    cthddv.soLuong AS soLuongDV, "
+//		    	        + "    cthddv.gia AS giaDV, "
+//		    	        + "    cthddv.ngayDat AS ngayDatDV "
+//		    	        + "FROM PhieuDatPhong pd "
+//		    	        + "JOIN KhachHang kh ON pd.maKH = kh.maKH "
+//		    	        + "JOIN ChiTietPhieuDatPhong ct ON pd.maDatPhong = ct.maDatPhong "
+//		    	        + "JOIN Phong p ON ct.maPhong = p.maPhong "
+//		    	        + "JOIN LoaiPhong lp ON p.maLoaiPhong = lp.maLoaiPhong "
+//		    	        + "LEFT JOIN HoaDon hd ON hd.maDatPhong = pd.maDatPhong "
+//		    	        + "LEFT JOIN ChiTietHoaDonPhong cthdp ON hd.maHoaDon = cthdp.maHoaDon AND cthdp.maPhong = p.maPhong "
+//		    	        + "LEFT JOIN ChiTietHoaDonDichVu cthddv ON hd.maHoaDon = cthddv.maHD AND cthddv.maPhong = p.maPhong "
+//		    	        + "LEFT JOIN DichVu dv ON cthddv.maDV = dv.maDV "
+//		    	        + "WHERE ct.maPhong = ? "
+//		    	        + "ORDER BY pd.ngayXuatPhieu DESC";
+//		        
+//		        stmt = con.prepareStatement(sql);
+//		        stmt.setString(1, maphong);  // Tham số maPhong
+//		        
+//		        rs = stmt.executeQuery();  // THAY executeUpdate() → executeQuery()
+//		        
+//		        if (rs.next()) {
+//		            // CHỈ LẤY THÔNG TIN KHÁCH HÀNG
+//		            khachHang = new KhachHang();
+//		            khachHang.setMaKH(rs.getString("maKH"));
+//		            khachHang.setHoTen(rs.getString("hoTen"));
+//		            khachHang.setNgaySinh(rs.getDate("ngaySinh").toLocalDate());
+//		            khachHang.setGioiTinh(rs.getString("gioiTinh"));
+//		            khachHang.setSoCCCD(rs.getString("soCCCD"));
+//		            khachHang.setSoDienThoai(rs.getString("soDienThoai"));
+//		            khachHang.setQuocTich(rs.getString("quocTich"));
+//		            khachHang.setEmail(rs.getString("email"));
+//		            khachHang.setDiaChi(rs.getString("diaChi"));
+//		            // queQuan không có trong SELECT → set null hoặc "" nếu cần
+//		            khachHang.setQueQuan(rs.getString("queQuan"));  // Nếu thêm vào SQL
+//		        }
+//		        
+//		    } catch (SQLException e) {
+//		        e.printStackTrace();
+//		    }
+//		    
+//		    return khachHang;
+//		}
+//	 
+//	 
+//	 
+	 
 	 public KhachHang getallthongtindatphong(String maphong) {
 		    Connection con = ConnectDB.getConnection();
 		    PreparedStatement stmt = null;
 		    ResultSet rs = null;
 		    KhachHang khachHang = null;
-		    
+
 		    try {
-		    	String sql = "SELECT TOP 1 "
-		    	        + "    pd.maDatPhong, "
-		    	        + "    pd.ngayXuatPhieu, "
-		    	        + "    pd.trangThai AS trangThaiPhieuDat, "
-		    	        + "    kh.maKH, "
-		    	        + "    kh.hoTen, "
-		    	        + "    kh.soCCCD, "
-		    	        + "    kh.gioiTinh, "
-		    	        + "    kh.ngaySinh, "
-		    	        + "    kh.quocTich, "
-		    	        + "    kh.diaChi, "
-		    	        + "    kh.soDienThoai, "
-		    	        + "    kh.email, "
-		    	        + "    kh.queQuan, " // thêm cột quê quán
-		    	        + "    ct.maPhong, "
-		    	        + "    ct.ngayNhanPhong, "
-		    	        + "    ct.ngayTraPhong, "
-		    	        + "    lp.tenLoaiPhong, "
-		    	        + "    lp.giaPhong, "
-		    	        + "    hd.maHoaDon, "
-		    	        + "    hd.trangThai AS trangThaiHoaDon, "
-		    	        + "    cthdp.soLuong AS soPhong, "
-		    	        + "    cthdp.donGia, "
-		    	        + "    cthdp.thoiGianNhan, "
-		    	        + "    cthdp.thoiGianTra, "
-		    	        + "    dv.tenDV, "
-		    	        + "    cthddv.soLuong AS soLuongDV, "
-		    	        + "    cthddv.gia AS giaDV, "
-		    	        + "    cthddv.ngayDat AS ngayDatDV "
-		    	        + "FROM PhieuDatPhong pd "
-		    	        + "JOIN KhachHang kh ON pd.maKH = kh.maKH "
-		    	        + "JOIN ChiTietPhieuDatPhong ct ON pd.maDatPhong = ct.maDatPhong "
-		    	        + "JOIN Phong p ON ct.maPhong = p.maPhong "
-		    	        + "JOIN LoaiPhong lp ON p.maLoaiPhong = lp.maLoaiPhong "
-		    	        + "LEFT JOIN HoaDon hd ON hd.maDatPhong = pd.maDatPhong "
-		    	        + "LEFT JOIN ChiTietHoaDonPhong cthdp ON hd.maHoaDon = cthdp.maHoaDon AND cthdp.maPhong = p.maPhong "
-		    	        + "LEFT JOIN ChiTietHoaDonDichVu cthddv ON hd.maHoaDon = cthddv.maHD AND cthddv.maPhong = p.maPhong "
-		    	        + "LEFT JOIN DichVu dv ON cthddv.maDV = dv.maDV "
-		    	        + "WHERE ct.maPhong = ? "
-		    	        + "ORDER BY pd.ngayXuatPhieu DESC";
-		        
+		        String sql = "SELECT TOP 1 "
+		                   + "pd.maDatPhong, "
+		                   + "pd.ngayXuatPhieu, "
+		                   + "pd.trangThai AS trangThaiPhieuDat, "
+		                   + "kh.maKH, "
+		                   + "kh.hoTen, "
+		                   + "kh.soCCCD, "
+		                   + "kh.gioiTinh, "
+		                   + "kh.ngaySinh, "
+		                   + "kh.quocTich, "
+		                   + "kh.diaChi, "
+		                   + "kh.soDienThoai, "
+		                   + "kh.email, "
+		                   + "kh.queQuan "
+		                   + "FROM PhieuDatPhong pd "
+		                   + "JOIN KhachHang kh ON pd.maKH = kh.maKH "
+		                   + "JOIN ChiTietPhieuDatPhong ctpdp ON ctpdp.maDatPhong = pd.maDatPhong "
+		                   + "JOIN Phong p ON p.maPhong = ctpdp.maPhong "
+		                   + "WHERE ctpdp.maPhong = ? "
+		                   + "ORDER BY pd.maDatPhong DESC";
+
 		        stmt = con.prepareStatement(sql);
-		        stmt.setString(1, maphong);  // Tham số maPhong
-		        
-		        rs = stmt.executeQuery();  // THAY executeUpdate() → executeQuery()
-		        
+		        stmt.setString(1, maphong);
+
+		        rs = stmt.executeQuery();
+
 		        if (rs.next()) {
-		            // CHỈ LẤY THÔNG TIN KHÁCH HÀNG
 		            khachHang = new KhachHang();
 		            khachHang.setMaKH(rs.getString("maKH"));
 		            khachHang.setHoTen(rs.getString("hoTen"));
@@ -580,42 +643,36 @@ public class QuanLyDatPhong_DAO {
 		            khachHang.setQuocTich(rs.getString("quocTich"));
 		            khachHang.setEmail(rs.getString("email"));
 		            khachHang.setDiaChi(rs.getString("diaChi"));
-		            // queQuan không có trong SELECT → set null hoặc "" nếu cần
-		            khachHang.setQueQuan(rs.getString("queQuan"));  // Nếu thêm vào SQL
+		            khachHang.setQueQuan(rs.getString("queQuan"));
 		        }
-		        
+
 		    } catch (SQLException e) {
 		        e.printStackTrace();
-		    }
-		    
+		    } 
+
 		    return khachHang;
 		}
-	 public ArrayList<LocalDateTime> getcheckincheckot(String maphong){
-		    Connection con = ConnectDB.getConnection();
-		    PreparedStatement stmt = null;
-		    ResultSet rs = null;
+	 
+	 
+	 
+	 
+	 public ArrayList<LocalDateTime> getCheckInCheckOut(String maPhong) {
 		    ArrayList<LocalDateTime> times = new ArrayList<>();
-		    
 		    try {
-		        String sql = "SELECT TOP 1 " +
-		                "ct.ngayNhanPhong, ct.ngayTraPhong " +
-		                "FROM PhieuDatPhong pd " +
-		                "JOIN ChiTietPhieuDatPhong ct ON pd.maDatPhong = ct.maDatPhong " +
-		                "WHERE ct.maPhong = ? " +
-		                "ORDER BY pd.ngayXuatPhieu DESC";
-
-		        
-		        stmt = con.prepareStatement(sql);
-		        stmt.setString(1, maphong);
-		        
-		        rs = stmt.executeQuery();
-		        
-		        if (rs.next()) {
-		            // CHỈ LẤY CHECK-IN VÀ CHECK-OUT
+		        ConnectDB.getInstance().connect();
+		        Connection con = ConnectDB.getConnection();
+		        String sql = "SELECT TOP 1 ct.ngayNhanPhong, ct.ngayTraPhong " +
+		                     "FROM PhieuDatPhong pd " +
+		                     "JOIN ChiTietPhieuDatPhong ct ON pd.maDatPhong = ct.maDatPhong " +
+		                     "WHERE ct.maPhong = ? " +
+		                     "ORDER BY pd.ngayXuatPhieu DESC";
+		        PreparedStatement stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maPhong);
+		        ResultSet rs = stmt.executeQuery();
+		        while (rs.next()) {
 		            Timestamp checkIn = rs.getTimestamp("ngayNhanPhong");
 		            Timestamp checkOut = rs.getTimestamp("ngayTraPhong");
-		            
-		            // Convert sang LocalDateTime
+
 		            if (checkIn != null) {
 		                times.add(checkIn.toLocalDateTime());
 		            }
@@ -623,16 +680,16 @@ public class QuanLyDatPhong_DAO {
 		                times.add(checkOut.toLocalDateTime());
 		            }
 		        }
-		        
 		    } catch (SQLException e) {
 		        e.printStackTrace();
-		    } 
-		    return times;  // Trả về ArrayList[checkIn, checkOut]
+		    }
+		    return times;
 		}
-	 public ArrayList<ChiTietHoaDonDichVu> getAllThongTinDichVu(String maPhong) {
+	 
+	 public ArrayList<ChiTietHoaDonDichVu> getAllThongTinDichVu(String maPhong, String maHoaDon) {
 		    ArrayList<ChiTietHoaDonDichVu> list = new ArrayList<>();
 
-		    String sql = "SELECT dv.tenDV, ldv.tenLoaiDV, cthddv.soLuong, dvt.tenDVT, cthddv.gia, cthddv.ngayDat " +
+		    String sql = "SELECT hd.maHoaDon, dv.tenDV, ldv.tenLoaiDV, cthddv.soLuong, dvt.tenDVT, cthddv.gia, cthddv.ngayDat " +
 		                 "FROM HoaDon hd " +
 		                 "JOIN ChiTietHoaDonDichVu cthddv ON hd.maHoaDon = cthddv.maHD " +
 		                 "JOIN PhieuDatPhong dp ON hd.maDatPhong = dp.maDatPhong " +
@@ -640,13 +697,13 @@ public class QuanLyDatPhong_DAO {
 		                 "JOIN Phong p ON p.maPhong = cthddv.maPhong " +
 		                 "JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
 		                 "JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
-		                 "WHERE p.maPhong = ? " +
-		                 "ORDER BY dp.maDatPhong DESC";
+		                 "WHERE p.maPhong = ? AND hd.maHoaDon = ?";
 
 		    try (Connection con = ConnectDB.getConnection();
 		         PreparedStatement ps = con.prepareStatement(sql)) {
 
 		        ps.setString(1, maPhong);
+		        ps.setString(2, maHoaDon);
 
 		        try (ResultSet rs = ps.executeQuery()) {
 		            while (rs.next()) {
@@ -658,21 +715,17 @@ public class QuanLyDatPhong_DAO {
 		                Timestamp ts = rs.getTimestamp("ngayDat");
 		                LocalDateTime ngayDat = ts != null ? ts.toLocalDateTime() : LocalDateTime.now();
 
-		                // Tạo đối tượng DichVu
 		                DichVu dv = new DichVu();
 		                dv.setTenDV(tenDV);
 
-		                // Gắn loại dịch vụ
 		                LoaiDichVu ldv = new LoaiDichVu();
 		                ldv.setTenLoaiDV(tenLoaiDV);
 		                dv.setLoaiDichVu(ldv);
 
-		                // Gắn đơn vị tính
 		                DonViTinh dvt = new DonViTinh();
 		                dvt.setTenDVT(tenDVT);
 		                dv.setDonViTinh(dvt);
 
-		                // Tạo đối tượng ChiTietHoaDonDichVu
 		                ChiTietHoaDonDichVu cthddv = new ChiTietHoaDonDichVu();
 		                cthddv.setDichVu(dv);
 		                cthddv.setSoLuong(soLuong);
@@ -688,6 +741,41 @@ public class QuanLyDatPhong_DAO {
 
 		    return list;
 		}
+	 
+	 
+
+	 
+	 public String getHoaDonMoiNhatTheoMaPhong(String maPhong) {
+		    String maHoaDonMoiNhat = "";
+
+		    try {
+		        ConnectDB.getInstance().connect();
+		        Connection con = ConnectDB.getConnection();
+
+		        String sql = "SELECT TOP 1 hd.maHoaDon " +
+		                     "FROM HoaDon hd " +
+		                     "JOIN ChiTietPhieuDatPhong ctpd ON hd.maDatPhong = ctpd.maDatPhong " +
+		                     "JOIN Phong p ON p.maPhong = ctpd.maPhong " +
+		                     "WHERE p.maPhong = ? " +
+		                     "ORDER BY hd.maHoaDon DESC";
+
+		        PreparedStatement stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maPhong);
+
+		        ResultSet rs = stmt.executeQuery();
+		        if (rs.next()) {
+		            maHoaDonMoiNhat = rs.getString("maHoaDon");
+		        }
+
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+
+		    return maHoaDonMoiNhat;
+		}
+
+	 
+	 
 	 public String getMaPhongTheoSoPhong(String soPhong) {
 		    String maPhong = null;
 		    String sql = "SELECT maPhong FROM Phong WHERE soPhong = ?";
@@ -845,14 +933,15 @@ public class QuanLyDatPhong_DAO {
 		    PreparedStatement stmt = null;
 		    int n = 0;
 		    try {
-		        String sql = "INSERT INTO ChiTietPhieuDatDichVu(maDatPhong, maDV, soLuong, gia, ngayDat) "
-		                   + "VALUES(?,?,?,?,?)";
+		        String sql = "INSERT INTO ChiTietPhieuDatDichVu(maDatPhong, maDV, maPhong, soLuong, gia, ngayDat) "
+		                   + "VALUES(?,?,?,?,?,?)";
 		        stmt = con.prepareStatement(sql);
 		        stmt.setString(1, ctpddv.getPhieuDatPhong().getMaDatPhong()); 
-		        stmt.setString(2, ctpddv.getDichVu().getMaDV());              
-		        stmt.setInt(3, ctpddv.getSoLuong());                          
-		        stmt.setDouble(4, ctpddv.getGia());                           
-		        stmt.setTimestamp(5, Timestamp.valueOf(ctpddv.getNgayDat()));
+		        stmt.setString(2, ctpddv.getDichVu().getMaDV());    
+		        stmt.setString(3, ctpddv.getPhong().getMaPhong());
+		        stmt.setInt(4, ctpddv.getSoLuong());                          
+		        stmt.setDouble(5, ctpddv.getGia());                           
+		        stmt.setTimestamp(6, Timestamp.valueOf(ctpddv.getNgayDat()));
 
 		        n = stmt.executeUpdate();
 		    } catch (SQLException e) {
@@ -860,4 +949,201 @@ public class QuanLyDatPhong_DAO {
 		    }
 		    return n > 0;
 		}
+	 
+	 public ArrayList<ChitietPhieuDatDichVu> getAllThongTinDichVuDatTruoc(String maDatPhong, String maPhong) {
+		    ArrayList<ChitietPhieuDatDichVu> list = new ArrayList<>();
+
+		    String sql = 
+		    	    "SELECT pdp.maDatPhong, dv.tenDV, ldv.tenLoaiDV, " +
+		    	    "       ctpddv.soLuong, dvt.tenDVT, ctpddv.gia, ctpddv.ngayDat " +
+		    	    "FROM PhieuDatPhong pdp " +
+		    	    "JOIN ChiTietPhieuDatDichVu ctpddv ON pdp.maDatPhong = ctpddv.maDatPhong " +
+		    	    "JOIN DichVu dv ON dv.maDV = ctpddv.maDV " +
+		    	    "JOIN Phong p ON p.maPhong = ctpddv.maPhong " +
+		    	    "JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
+		    	    "JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
+		    	    "WHERE pdp.maDatPhong = ? AND p.maPhong = ?";
+
+		    try (Connection con = ConnectDB.getConnection();
+		         PreparedStatement ps = con.prepareStatement(sql)) {
+
+		        ps.setString(1, maDatPhong);
+		        ps.setString(2, maPhong);
+
+		        try (ResultSet rs = ps.executeQuery()) {
+		            while (rs.next()) {
+		                String tenDV = rs.getString("tenDV");
+		                String tenLoaiDV = rs.getString("tenLoaiDV");
+		                int soLuong = rs.getInt("soLuong");
+		                String tenDVT = rs.getString("tenDVT");
+		                double gia = rs.getDouble("gia");
+		                Timestamp ts = rs.getTimestamp("ngayDat");
+		                LocalDateTime ngayDat = ts != null ? ts.toLocalDateTime() : LocalDateTime.now();
+
+		                DichVu dv = new DichVu();
+		                dv.setTenDV(tenDV);
+
+		                LoaiDichVu ldv = new LoaiDichVu();
+		                ldv.setTenLoaiDV(tenLoaiDV);
+		                dv.setLoaiDichVu(ldv);
+
+		                DonViTinh dvt = new DonViTinh();
+		                dvt.setTenDVT(tenDVT);
+		                dv.setDonViTinh(dvt);
+
+		                ChitietPhieuDatDichVu ctpddv = new ChitietPhieuDatDichVu();
+		                ctpddv.setDichVu(dv);
+		                ctpddv.setSoLuong(soLuong);
+		                ctpddv.setGia(gia);
+		                ctpddv.setNgayDat(ngayDat);
+
+		                list.add(ctpddv);
+		            }
+		        }
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+
+		    return list;
+		}
+	 
+	 public boolean capNhatTrangThaiHoaDon(String maHoaDon, String trangThai) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+
+		    try {
+		        String sql = "UPDATE HoaDon SET trangThai = ? WHERE maHoaDon = ?";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, trangThai);
+		        stmt.setString(2, maHoaDon);
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
+
+	 
+	 public String getMaHoaDonTheoMaPhong(String maPhong) {
+		    String maHoaDon = "";
+		    try {
+		        ConnectDB.getInstance().connect();
+		        Connection con = ConnectDB.getConnection();
+		        String sql = "SELECT TOP 1 hd.maHoaDon " +
+		                     "FROM PhieuDatPhong pdp " +
+		                     "JOIN ChiTietPhieuDatPhong ctpdp ON pdp.maDatPhong = ctpdp.maDatPhong " +
+		                     "JOIN Phong p ON p.maPhong = ctpdp.maPhong " +
+		                     "JOIN HoaDon hd ON hd.maDatPhong = pdp.maDatPhong " +
+		                     "WHERE p.maPhong = ? " +
+		                     "ORDER BY pdp.maDatPhong DESC";
+		        PreparedStatement stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maPhong);
+		        ResultSet rs = stmt.executeQuery();
+		        if (rs.next()) {
+		            maHoaDon = rs.getString("maHoaDon");
+		        }
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return maHoaDon;
+		}
+	 
+	 public boolean capNhatPhuThuTheoMaHoaDon(double phuThu, String maHoaDon) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+
+		    try {
+		        String sql = "UPDATE ChiTietHoaDonPhong SET phuThu = ? WHERE maHoaDon = ?";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setDouble(1, phuThu);
+		        stmt.setString(2, maHoaDon);
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
+	 public boolean capNhatChiTietPhieuDatPhong(String maPhongcu,String maPhongMoi) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+		    String madatphong = getmadatphongtheomaphong(maPhongcu);
+		    try {
+		        String sql = "UPDATE ChiTietPhieuDatPhong SET maPhong = ? WHERE maDatPhong = ?";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maPhongMoi);   
+		        stmt.setString(2, madatphong);   
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    }
+		    return n > 0;
+		}
+
+	 public boolean themDichVuVaoChiTietHoaDon(ChiTietHoaDonDichVu cthddv) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+
+		    try {
+		        String sql = "INSERT INTO ChiTietHoaDonDichVu(maHD, maPhong, maDV, soLuong, gia, ngayDat) VALUES (?, ?, ?, ?, ?, ?)";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, cthddv.getHoaDon().getMaHoaDon());
+		        stmt.setString(2, cthddv.getPhong().getMaPhong());
+		        stmt.setString(3, cthddv.getDichVu().getMaDV());
+		        stmt.setInt(4, cthddv.getSoLuong());
+		        stmt.setDouble(5, cthddv.getGia());
+		        stmt.setTimestamp(6, Timestamp.valueOf(cthddv.getNgayDat()));
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    } 
+		    
+
+		    return n > 0;
+		}
+	 
+	 public boolean xoaDichVuTrongChiTietHoaDonDichVu(String maDV, String maHD) {
+		    Connection con = ConnectDB.getConnection();
+		    PreparedStatement stmt = null;
+		    int n = 0;
+
+		    try {
+		        String sql = "DELETE FROM ChiTietHoaDonDichVu WHERE maDV = ? AND maHD = ?";
+		        stmt = con.prepareStatement(sql);
+		        stmt.setString(1, maDV);
+		        stmt.setString(2, maHD);
+
+		        n = stmt.executeUpdate();
+		    } catch (SQLException e) {
+		        e.printStackTrace();
+		    } 
+
+		    return n > 0;
+		}
+	 
+	 public boolean capNhatTrangThaiPhieuDaHuy(String trangThai, String ghiChu,String maPhong) {
+		 Connection con = ConnectDB.getConnection();
+		 PreparedStatement stmt = null;
+		 int n = 0;
+		 String maDatPhong = getmadatphongtheomaphong(maPhong);
+		 try {
+			 String sql = "UPDATE PhieuDatPhong SET trangThai = ?, ghiChu = ? WHERE maDatPhong = ?";
+			 stmt = con.prepareStatement(sql);
+			 stmt.setString(1, trangThai);
+			 stmt.setString(2, ghiChu);
+			 stmt.setString(3, maDatPhong);
+			 
+			 n = stmt.executeUpdate();
+		 }catch (SQLException e) {
+		        e.printStackTrace();
+		    } 
+		 return n>0;
+	 }
 }

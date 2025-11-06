@@ -19,6 +19,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 
+import DAO.DichVu_DAO;
 import DAO.Login_DAO;
 import DAO.QuanLyDatPhong_DAO;
 import connectDB.ConnectDB;
@@ -45,10 +46,8 @@ public class trangChu extends JFrame implements ActionListener{
 	private JMenuItem itemdatphong;
 	private JMenuItem itemhoadon;
 	private JMenuItem itemkhachhang;
-	private JMenu doanhthu;
-	private JMenuItem itemDoanhThuNgay;
-	private JMenuItem itemDoanhThuThang;
-	private JMenuItem itemDoanhThuNam;
+	private JMenuItem itemDoanhThu;
+
 	private ImageIcon imghethong;
 	private ImageIcon imgdanhmuc;
 	private ImageIcon imgtimkiem;
@@ -73,6 +72,7 @@ public class trangChu extends JFrame implements ActionListener{
 	private JMenuItem itemtimkiemnhanvien;
 	private JMenuItem itemdatdichvu;
 	private Login_DAO login_dao;
+	private DichVu_DAO dv_dao;
 	
 	public trangChu() {
 		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
@@ -83,11 +83,11 @@ public class trangChu extends JFrame implements ActionListener{
 		//Keets noi database
 		ConnectDB.getInstance().connect();
 		login_dao = new Login_DAO();
-		
+		dv_dao= new DichVu_DAO();
 		
 		// Hình trang chính
 		ImageIcon icon = new ImageIcon(getClass().getResource("/image/hotel.png"));
-		Image img = icon.getImage().getScaledInstance(1700, 1000, Image.SCALE_SMOOTH);
+		Image img = icon.getImage().getScaledInstance(2000, 1200, Image.SCALE_SMOOTH);
 		JLabel lblTrangChinh = new JLabel(new ImageIcon(img));
 		add(lblTrangChinh, BorderLayout.CENTER);
 
@@ -160,16 +160,12 @@ public class trangChu extends JFrame implements ActionListener{
 		itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
 		itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
 		//thongke
-		doanhthu = new JMenu("Doanh thu");
-		doanhthu.setIcon(resizeIcon(imgDoanhThu , 20, 20));
-		itemDoanhThuNgay = new JMenuItem("Theo ngày");
-		itemDoanhThuThang = new JMenuItem("Theo tháng");
-		itemDoanhThuNam = new JMenuItem("Theo năm");
+		itemDoanhThu = new JMenuItem("Doanh thu",resizeIcon(imgDatPhong, 20, 20));
+		
+	
 		itemkhachhang = new JMenuItem("Khách hàng");
 		itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
-		doanhthu.add(itemDoanhThuNgay);
-		doanhthu.add(itemDoanhThuThang);
-		doanhthu.add(itemDoanhThuNam);
+	
 		
 		
 		hethong.add(itemtrangchu);
@@ -193,7 +189,7 @@ public class trangChu extends JFrame implements ActionListener{
 		xuly.add(itemdatdichvu);
 		
 		
-		thongke.add(doanhthu);
+		thongke.add(itemDoanhThu);
 		thongke.add(itemkhachhang);
 		
 		//menubar
@@ -204,7 +200,7 @@ public class trangChu extends JFrame implements ActionListener{
 		menubar.add(timkiem);
 		menubar.add(xuly);
 		menubar.add(thongke);
-		menubar.add(Box.createRigidArea(new Dimension(780, 0)));
+		menubar.add(Box.createRigidArea(new Dimension(1100, 0)));
 
 		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
@@ -257,10 +253,8 @@ public class trangChu extends JFrame implements ActionListener{
 		itemhoadon.setFont(itemFont);
 		itemdatdichvu.setFont(itemFont);
 
-		doanhthu.setFont(itemFont);
-		itemDoanhThuNgay.setFont(itemFont);
-		itemDoanhThuThang.setFont(itemFont);
-		itemDoanhThuNam.setFont(itemFont);
+		itemDoanhThu.setFont(itemFont);
+
 		itemkhachhang.setFont(itemFont);
 		
 		
@@ -277,7 +271,62 @@ public class trangChu extends JFrame implements ActionListener{
 			}
 		});
 		
-		itemdatphong.addActionListener(this);
+		
+		
+		itemdangxuat.addActionListener(e->{
+			dispose();
+			new login().setVisible(true);
+			
+		});
+		
+		itemthoat.addActionListener(e->{
+			if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
+			        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+				System.exit(0);
+			}
+		});
+
+		itemtrangchu.addActionListener(e->{
+			dispose();
+			new trangChu().setVisible(true);
+		});
+		itemqlphong.addActionListener(e->{
+			dispose();
+			new quanLyPhong().setVisible(true);
+		});
+		itemqlkhachhang.addActionListener(e->{
+			dispose();
+			new quanLyKhachHang().setVisible(true);
+		});
+		itemdatphong.addActionListener(e->{
+			dispose();
+	        new quanLyDatPhong().setVisible(true);
+		});
+		itemtrangchu.addActionListener(e->{
+			dispose();
+			new trangChu().setVisible(true);
+		});
+		
+		itemkhachhang.addActionListener(e->{
+			dispose();
+			new quanLyKhachHang().setVisible(true);
+		});
+		itemDoanhThu.addActionListener(e->{
+			dispose();
+			new thongKe().setVisible(true);
+		});
+		itemtimkiemkhachhang.addActionListener(e->{
+			dispose();
+			new timKiemKhachHang().setVisible(true);
+		});
+		itemqlnhanvien.addActionListener(e->{
+			dispose();
+			new quanlyNhanVien().setVisible(true);
+		});
+		itemqldichvu.addActionListener(e->{
+			dispose();
+			new quanlyDV(dv_dao).setVisible(true);
+		});
 		
 		
 	}
@@ -287,13 +336,11 @@ public class trangChu extends JFrame implements ActionListener{
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-	    Object o = e.getSource();
-	    if (o == itemdatphong) {
-	    	dispose();
-	        new quanLyDatPhong().setVisible(true);
-	        
+	  
+	  
 	    }
-	}
+	
+	
 	private ImageIcon resizeIcon(ImageIcon originalIcon, int width, int height) {
 	    if (originalIcon == null) return null; 
 	    Image img = originalIcon.getImage();
