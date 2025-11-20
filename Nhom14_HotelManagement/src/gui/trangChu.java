@@ -231,7 +231,7 @@ public class trangChu extends JFrame {
 		menubar.add(timkiem);
 		menubar.add(xuly);
 		menubar.add(thongke);
-		menubar.add(Box.createRigidArea(new Dimension(1100, 0)));
+		menubar.add(Box.createRigidArea(new Dimension(750, 0)));
 
 		Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
