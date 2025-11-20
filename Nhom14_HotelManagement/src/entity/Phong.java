@@ -13,7 +13,7 @@ public class Phong {
     }
 
     public Phong(String maPhong, String soPhong, LoaiPhong loaiPhong,
-                 TrangThaiPhong trangThai, int tang, boolean hoatDong) {
+            TrangThaiPhong trangThai, int tang, boolean hoatDong) {
         this.maPhong = maPhong;
         this.soPhong = soPhong;
         this.loaiPhong = loaiPhong;

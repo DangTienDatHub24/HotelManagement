@@ -1,17 +1,21 @@
 package gui;
 
 import DAO.PhieuDatPhong_DAO;
+import entity.ChitietPhieuDatDichVu;
 import entity.PhieuDatPhong;
 
 import javax.swing.*;
 import javax.swing.border.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.List;
 
 public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
@@ -250,8 +254,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         btnHuy.setPreferredSize(new Dimension(100, 45));
 
         btnXemChiTiet.addActionListener(e -> xemChiTiet(phieu));
-        
-        
+
         btnNhanPhong.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this,
                     "Xác nhận khách hàng đã nhận phòng cho phiếu " + phieu.getMaDatPhong() + "?",
@@ -260,17 +263,17 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                     JOptionPane.QUESTION_MESSAGE);
 
             if (result == JOptionPane.YES_OPTION) {
-            	if(dao.nhanPhong(phieu.getMaDatPhong())) {
+                if (dao.nhanPhong(phieu.getMaDatPhong())) {
                     JOptionPane.showMessageDialog(this,
                             "Nhận phòng thành công!",
                             "Thành công",
                             JOptionPane.INFORMATION_MESSAGE);
                     loadData();
-            	}
+                }
             }
         });
-//      btnThemDichVu.addActionListener(e -> thanhToanPhieu(phieu));
-        btnHuy.addActionListener(e ->{
+        // btnThemDichVu.addActionListener(e -> thanhToanPhieu(phieu));
+        btnHuy.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this,
                     "Xác nhận khách hàng đã hủy phòng cho phiếu " + phieu.getMaDatPhong() + "?",
                     "Xác nhận nhận phòng",
@@ -278,13 +281,13 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                     JOptionPane.QUESTION_MESSAGE);
 
             if (result == JOptionPane.YES_OPTION) {
-            	if(dao.huyPhieuDatPhong(phieu.getMaDatPhong())) {
+                if (dao.huyPhieuDatPhong(phieu.getMaDatPhong())) {
                     JOptionPane.showMessageDialog(this,
                             "Hủy phòng thành công!",
                             "Thành công",
                             JOptionPane.INFORMATION_MESSAGE);
                     loadData();
-            	}
+                }
             }
         });
 
@@ -352,6 +355,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         return button;
     }
+
     private void xemChiTiet(PhieuDatPhong phieu) {
         // Tạo dialog chi tiết
         JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Chi tiết phiếu đặt phòng", true);
@@ -374,7 +378,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
         mainPanel.setBackground(Color.WHITE);
 
-        // Thông tin phiếu đặt (gộp cả danh sách phòng)
+        // --- KHỐI 1: THÔNG TIN PHIẾU ---
         JPanel infoPanel = new JPanel();
         infoPanel.setLayout(new GridLayout(0, 2, 15, 10));
         infoPanel.setBackground(Color.WHITE);
@@ -385,6 +389,8 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                 TitledBorder.TOP,
                 new Font("Segoe UI", Font.BOLD, 16),
                 new Color(41, 128, 185)));
+        // Giữ nguyên kích thước tối đa để không bị giãn quá mức trong BoxLayout
+        infoPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 300));
 
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -396,8 +402,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         addDetailRow(infoPanel, "Nhân viên:", phieu.getNhanVien().getHoTen());
         addDetailRow(infoPanel, "Trạng thái:",
                 phieu.getTrangThai() != null ? phieu.getTrangThai().getTenTrangThai() : "Chưa xác định");
-        
-        // Danh sách phòng (gộp vào thông tin phiếu)
+
         List<String> dsPhong = dao.getDanhSachPhongDat(phieu.getMaDatPhong());
         String phongStr = String.join(", ", dsPhong);
         addDetailRow(infoPanel, "Danh sách phòng:", phongStr);
@@ -407,9 +412,9 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         }
 
         mainPanel.add(infoPanel);
-        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 20))); // Khoảng cách giữa các panel
 
-        // Thông tin dịch vụ
+        // --- KHỐI 2: THÔNG TIN DỊCH VỤ ---
         JPanel servicePanel = new JPanel(new BorderLayout(10, 10));
         servicePanel.setBackground(Color.WHITE);
         servicePanel.setBorder(BorderFactory.createTitledBorder(
@@ -420,31 +425,43 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                 new Font("Segoe UI", Font.BOLD, 16),
                 new Color(41, 128, 185)));
 
-        // Tạo bảng dịch vụ với các cột mới
+        // Quan trọng: Đặt MaximumSize cho servicePanel để nó hiển thị đúng trong
+        // BoxLayout
+        servicePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 300));
+
         String[] columnNames = { "Tên dịch vụ", "Loại dịch vụ", "Số lượng", "Đơn vị tính", "Giá", "Thời gian đặt" };
         String[][] data = getDichVuData(phieu.getMaDatPhong());
 
-        JTable serviceTable = new JTable(data, columnNames);
-        serviceTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        serviceTable.setRowHeight(30);
-        serviceTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
-        serviceTable.getTableHeader().setBackground(new Color(41, 128, 185));
-        serviceTable.getTableHeader().setForeground(Color.WHITE);
-        serviceTable.setEnabled(false);
-
-        JScrollPane serviceScroll = new JScrollPane(serviceTable);
-        serviceScroll.setPreferredSize(new Dimension(0, 150));
-        servicePanel.add(serviceScroll, BorderLayout.CENTER);
-
         if (data.length == 0) {
+            // Nếu không có dữ liệu, hiển thị thông báo
             JLabel lblNoService = new JLabel("Chưa có dịch vụ nào", JLabel.CENTER);
             lblNoService.setFont(new Font("Segoe UI", Font.ITALIC, 14));
             lblNoService.setForeground(new Color(150, 150, 150));
+            lblNoService.setPreferredSize(new Dimension(800, 50)); // Đặt kích thước để panel không bị bẹp
             servicePanel.add(lblNoService, BorderLayout.CENTER);
+        } else {
+            // Nếu có dữ liệu, hiển thị bảng
+            JTable serviceTable = new JTable(data, columnNames);
+            serviceTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            serviceTable.setRowHeight(30);
+            serviceTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+            serviceTable.getTableHeader().setBackground(new Color(41, 128, 185));
+            serviceTable.getTableHeader().setForeground(Color.WHITE);
+            serviceTable.setEnabled(false);
+
+            // Column resizing (Tuỳ chọn: chỉnh độ rộng cột)
+            serviceTable.getColumnModel().getColumn(0).setPreferredWidth(150); // Tên DV
+            serviceTable.getColumnModel().getColumn(5).setPreferredWidth(120); // Thời gian
+
+            JScrollPane serviceScroll = new JScrollPane(serviceTable);
+            // SỬA LỖI: Thay đổi 0 thành 800 (hoặc bất kỳ số nào lớn hơn 0)
+            serviceScroll.setPreferredSize(new Dimension(800, 200));
+            servicePanel.add(serviceScroll, BorderLayout.CENTER);
         }
 
         mainPanel.add(servicePanel);
 
+        // Scroll Pane chính bao bọc toàn bộ mainPanel
         JScrollPane scrollPane = new JScrollPane(mainPanel);
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
@@ -484,48 +501,23 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
     }
 
     private String[][] getDichVuData(String maDatPhong) {
-        java.util.List<String[]> dataList = new java.util.ArrayList<>();
+        List<ChitietPhieuDatDichVu> dsDichVu = dao.getDanhSachDichVuTheoDatPhong(maDatPhong);
+        String[][] data = new String[dsDichVu.size()][6];
 
-        try {
-            java.sql.Connection con = connectDB.ConnectDB.getConnection();
-            String sql = "SELECT dv.tenDV, ldv.tenLoaiDV, ctpddv.soLuong, dvt.tenDonVi, ctpddv.gia, ctpddv.thoiGianDat " +
-                    "FROM ChiTietPhieuDatDichVu ctpddv " +
-                    "JOIN DichVu dv ON ctpddv.maDV = dv.maDV " +
-                    "JOIN LoaiDichVu ldv ON dv.maLoaiDV = ldv.maLoaiDV " +
-                    "JOIN DonViTinh dvt ON dv.maDonVi = dvt.maDonVi " +
-                    "WHERE ctpddv.maDatPhong = ?";
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-            java.sql.PreparedStatement stmt = con.prepareStatement(sql);
-            stmt.setString(1, maDatPhong);
-            java.sql.ResultSet rs = stmt.executeQuery();
-
-            java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-            while (rs.next()) {
-                String tenDV = rs.getString("tenDV");
-                String tenLoaiDV = rs.getString("tenLoaiDV");
-                int soLuong = rs.getInt("soLuong");
-                String tenDonVi = rs.getString("tenDonVi");
-                double gia = rs.getDouble("gia");
-                java.sql.Timestamp thoiGianDat = rs.getTimestamp("thoiGianDat");
-                String thoiGianStr = thoiGianDat != null ? thoiGianDat.toLocalDateTime().format(dtf) : "";
-
-                dataList.add(new String[] {
-                        tenDV,
-                        tenLoaiDV,
-                        String.valueOf(soLuong),
-                        tenDonVi,
-                        String.format("%,.0f VNĐ", gia),
-                        thoiGianStr
-                });
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        for (int i = 0; i < dsDichVu.size(); i++) {
+            ChitietPhieuDatDichVu ct = dsDichVu.get(i);
+            data[i][0] = ct.getDichVu().getTenDV();
+            data[i][1] = ct.getDichVu().getLoaiDichVu().getTenLoaiDV();
+            data[i][2] = String.valueOf(ct.getSoLuong());
+            data[i][3] = ct.getDichVu().getDonViTinh().getTenDVT();
+            data[i][4] = String.format("%,.0f VNĐ", ct.getGia());
+            data[i][5] = ct.getNgayDat() != null ? ct.getNgayDat().format(dtf) : "N/A";
         }
 
-        return dataList.toArray(new String[0][]);
+        return data;
     }
-
 
     @Override
     public void actionPerformed(ActionEvent e) {

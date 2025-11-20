@@ -34,6 +34,14 @@ public class ConnectDB {
 	}
 	
 	public static Connection getConnection() {
+		try {
+			if (con == null || con.isClosed()) {
+				instace.connect();
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			instace.connect();
+		}
 		return con;
 	}
 }

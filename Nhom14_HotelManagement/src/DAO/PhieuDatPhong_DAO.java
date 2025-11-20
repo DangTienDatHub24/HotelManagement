@@ -5,11 +5,18 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import connectDB.ConnectDB;
+import entity.ChiTietHoaDonDichVu;
+import entity.ChitietPhieuDatDichVu;
+import entity.DichVu;
+import entity.DonViTinh;
 import entity.KhachHang;
+import entity.LoaiDichVu;
 import entity.NhanVien;
 import entity.PhieuDatPhong;
 import entity.TrangThaiPhieuDat;
@@ -182,6 +189,7 @@ public class PhieuDatPhong_DAO {
 		}
 		return false;
 	}
+
 	public boolean nhanPhong(String maDatPhong) {
 		ConnectDB.getInstance();
 		Connection con = ConnectDB.getConnection();
@@ -194,5 +202,60 @@ public class PhieuDatPhong_DAO {
 			e.printStackTrace();
 		}
 		return false;
+	}
+
+	// Lấy danh sách dịch vụ từ HoaDon theo maDatPhong (tất cả phòng)
+	public ArrayList<ChitietPhieuDatDichVu> getDanhSachDichVuTheoDatPhong(String maDatPhong) {
+		ArrayList<ChitietPhieuDatDichVu> list = new ArrayList<>();
+		ConnectDB.getInstance();
+		Connection con = ConnectDB.getConnection();
+
+		String sql = "SELECT dv.tenDV, ldv.tenLoaiDV, cthddv.soLuong, dvt.tenDVT, cthddv.gia, cthddv.ngayDat " +
+				"FROM HoaDon hd " +
+				"JOIN ChiTietHoaDonDichVu cthddv ON hd.maHoaDon = cthddv.maHD " +
+				"JOIN DichVu dv ON dv.maDV = cthddv.maDV " +
+				"JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
+				"JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
+				"WHERE hd.maDatPhong = ? " +
+				"ORDER BY cthddv.ngayDat DESC";
+
+		try {
+			PreparedStatement stmt = con.prepareStatement(sql);
+			stmt.setString(1, maDatPhong);
+			ResultSet rs = stmt.executeQuery();
+
+			while (rs.next()) {
+				ChitietPhieuDatDichVu ct = new ChitietPhieuDatDichVu();
+				ct.setSoLuong(rs.getInt("soLuong"));
+				ct.setGia(rs.getDouble("gia"));
+
+				// Xử lý ngày đặt (có thể null)
+				Timestamp ts = rs.getTimestamp("ngayDat");
+				if (ts != null) {
+					ct.setNgayDat(ts.toLocalDateTime());
+				}
+
+				// Tạo đối tượng DichVu với thông tin đầy đủ
+				DichVu dv = new DichVu();
+				dv.setTenDV(rs.getString("tenDV"));
+
+				// Tạo đối tượng LoaiDichVu
+				LoaiDichVu ldv = new LoaiDichVu();
+				ldv.setTenLoaiDV(rs.getString("tenLoaiDV"));
+				dv.setLoaiDichVu(ldv);
+
+				// Tạo đối tượng DonViTinh
+				DonViTinh dvt = new DonViTinh();
+				dvt.setTenDVT(rs.getString("tenDVT"));
+				dv.setDonViTinh(dvt);
+
+				ct.setDichVu(dv);
+				list.add(ct);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+
+		return list;
 	}
 }
