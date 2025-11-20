@@ -2,10 +2,8 @@ package gui;
 
 import java.awt.*;
 import java.awt.event.*;
-import java.util.ArrayList;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 
 import DAO.Login_DAO;
 import connectDB.ConnectDB;
@@ -19,17 +17,18 @@ public class login extends JFrame implements ActionListener, KeyListener {
 	public static String tenNhanVien;
 	public static String chucVu;
 	public static String maNhanVien;
-	
+
 	public login() {
-		setTitle("HỆ THỐNG QUẢN LÝ KHÁCH SẠN MINH TÂM MASSAGE");
+		setTitle("Khách Sạn Minh Tâm - Đăng Nhập");
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setSize(1000, 700);
 		setLocationRelativeTo(null);
-		setLayout(new GridLayout(1, 2)); // chia đôi màn hình
-		
+		setLayout(new GridLayout(1, 2));
+		setResizable(false);
+
 		ConnectDB.getInstance().connect();
 		login_dao = new Login_DAO();
-		
+
 		// ===== PANEL TRÁI: HÌNH ẢNH =====
 		JPanel pnlLeft = new JPanel(new BorderLayout());
 		pnlLeft.setBackground(Color.WHITE);
@@ -42,109 +41,163 @@ public class login extends JFrame implements ActionListener, KeyListener {
 			pnlLeft.add(new JLabel("Không tìm thấy ảnh", SwingConstants.CENTER), BorderLayout.CENTER);
 		}
 
-		// ===== PANEL PHẢI: FORM ĐĂNG NHẬP =====
+		// ===== PANEL PHẢI: FORM ĐĂNG NHẬP HIỆN ĐẠI =====
 		JPanel pnlRight = new JPanel();
-		pnlRight.setBackground(Color.decode("#3f3052")); // Nền đen
-		pnlRight.setBorder(new EmptyBorder(80, 100, 80, 100));
-		pnlRight.setLayout(new BoxLayout(pnlRight, BoxLayout.Y_AXIS));
+		pnlRight.setBackground(Color.WHITE);
+		pnlRight.setLayout(null);
 
-		
-		// Tiêu đề
-		JLabel lblTitle = new JLabel("ĐĂNG NHẬP");
-		lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 26));
-		lblTitle.setForeground(Color.WHITE); // Đổi sang trắng
-		lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+		// Container form
+		JPanel formPanel = new JPanel();
+		formPanel.setBackground(Color.WHITE);
+		formPanel.setBounds(50, 120, 400, 460);
+		formPanel.setLayout(null);
 
-		pnlRight.add(Box.createVerticalStrut(40));
-		pnlRight.add(lblTitle);
-		pnlRight.add(Box.createVerticalStrut(60));
+		// Tiêu đề chính
+		JLabel lblWelcome = new JLabel("Chào mừng!");
+		lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 36));
+		lblWelcome.setForeground(new Color(45, 45, 45));
+		lblWelcome.setBounds(0, 0, 400, 50);
 
-		// ===== HÀNG NHẬP TÊN & MẬT KHẨU =====
-		Font fontLbl = new Font("Segoe UI", Font.PLAIN, 17);
-		Font fontTxt = new Font("Segoe UI", Font.PLAIN, 16);
+		JLabel lblSubtitle = new JLabel("Đăng nhập để tiếp tục sử dụng hệ thống");
+		lblSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+		lblSubtitle.setForeground(new Color(120, 120, 120));
+		lblSubtitle.setBounds(0, 50, 400, 25);
 
-		// Username row
-		JPanel pnlUser = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-		pnlUser.setOpaque(false);
-		JLabel lblUser = new JLabel("Tên đăng nhập:");
-		lblUser.setFont(fontLbl);
-		lblUser.setForeground(Color.WHITE); // chữ trắng
-		txtUsername = new JTextField(18);
-		txtUsername.setFont(fontTxt);
-		txtUsername.setPreferredSize(new Dimension(250, 35));
-		pnlUser.add(lblUser);
-		pnlUser.add(txtUsername);
+		// Label Tên đăng nhập
+		JLabel lblUser = new JLabel("Tên đăng nhập");
+		lblUser.setFont(new Font("Segoe UI", Font.BOLD, 13));
+		lblUser.setForeground(new Color(60, 60, 60));
+		lblUser.setBounds(0, 105, 400, 20);
 
-		// Password row
-		JPanel pnlPass = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-		pnlPass.setOpaque(false);
-		JLabel lblPass = new JLabel("Mật khẩu:");
-		lblPass.setFont(fontLbl);
-		lblPass.setForeground(Color.WHITE); // chữ trắng
-		txtPassword = new JPasswordField(18);
-		txtPassword.setFont(fontTxt);
-		txtPassword.setPreferredSize(new Dimension(250, 35));
-		pnlPass.add(lblPass);
-		pnlPass.add(txtPassword);
-		
+		// TextField Username với style hiện đại
+		txtUsername = new JTextField();
+		txtUsername.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		txtUsername.setBounds(0, 130, 400, 48);
+		txtUsername.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
+				BorderFactory.createEmptyBorder(10, 15, 10, 15)));
+
+		// Label Mật khẩu
+		JLabel lblPass = new JLabel("Mật khẩu");
+		lblPass.setFont(new Font("Segoe UI", Font.BOLD, 13));
+		lblPass.setForeground(new Color(60, 60, 60));
+		lblPass.setBounds(0, 195, 400, 20);
+
+		// PasswordField với style hiện đại
+		txtPassword = new JPasswordField();
+		txtPassword.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		txtPassword.setBounds(0, 220, 400, 48);
+		txtPassword.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
+				BorderFactory.createEmptyBorder(10, 15, 10, 15)));
+
+		// Focus effects cho username
+		txtUsername.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent e) {
+				txtUsername.setBorder(BorderFactory.createCompoundBorder(
+						BorderFactory.createLineBorder(new Color(66, 134, 244), 2, true),
+						BorderFactory.createEmptyBorder(10, 15, 10, 15)));
+			}
+
+			@Override
+			public void focusLost(FocusEvent e) {
+				txtUsername.setBorder(BorderFactory.createCompoundBorder(
+						BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
+						BorderFactory.createEmptyBorder(10, 15, 10, 15)));
+			}
+		});
+
+		// Focus effects cho password
+		txtPassword.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent e) {
+				txtPassword.setBorder(BorderFactory.createCompoundBorder(
+						BorderFactory.createLineBorder(new Color(66, 134, 244), 2, true),
+						BorderFactory.createEmptyBorder(10, 15, 10, 15)));
+			}
+
+			@Override
+			public void focusLost(FocusEvent e) {
+				txtPassword.setBorder(BorderFactory.createCompoundBorder(
+						BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
+						BorderFactory.createEmptyBorder(10, 15, 10, 15)));
+			}
+		});
+
 		txtUsername.addKeyListener(this);
 		txtPassword.addKeyListener(this);
-		
+
 		txtUsername.setText("quanly1");
 		txtPassword.setText("pass001");
 
-
-		// ===== NÚT CHỨC NĂNG =====
-		JPanel pnlButtons = new JPanel();
-		pnlButtons.setOpaque(false);
-		pnlButtons.setLayout(new FlowLayout(FlowLayout.CENTER, 30, 20));
-
-		btnLogin = new JButton("Đăng nhập");
-		btnExit = new JButton("Thoát");
-
-		btnLogin.setFont(new Font("Segoe UI", Font.BOLD, 16));
-		btnExit.setFont(new Font("Segoe UI", Font.BOLD, 16));
-
-		btnLogin.setBackground(new Color(82, 171, 152));
-		btnExit.setBackground(new Color(200, 60, 60));
-
+		// Nút ĐĂNG NHẬP - Modern Style
+		btnLogin = new JButton("ĐĂNG NHẬP");
+		btnLogin.setFont(new Font("Segoe UI", Font.BOLD, 15));
 		btnLogin.setForeground(Color.WHITE);
-		btnExit.setForeground(Color.WHITE);
-
+		btnLogin.setBackground(new Color(66, 134, 244));
+		btnLogin.setBounds(0, 295, 400, 50);
 		btnLogin.setFocusPainted(false);
-		btnExit.setFocusPainted(false);
+		btnLogin.setBorderPainted(false);
+		btnLogin.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-		btnLogin.setPreferredSize(new Dimension(140, 40));
-		btnExit.setPreferredSize(new Dimension(140, 40));
-
-		// Hover effect
 		btnLogin.addMouseListener(new MouseAdapter() {
+			@Override
 			public void mouseEntered(MouseEvent e) {
-				btnLogin.setBackground(new Color(70, 150, 135));
+				btnLogin.setBackground(new Color(50, 120, 230));
 			}
+
+			@Override
 			public void mouseExited(MouseEvent e) {
-				btnLogin.setBackground(new Color(82, 171, 152));
+				btnLogin.setBackground(new Color(66, 134, 244));
 			}
 		});
+
+		// Nút THOÁT - Subtle Style
+		btnExit = new JButton("Thoát");
+		btnExit.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+		btnExit.setForeground(new Color(120, 120, 120));
+		btnExit.setBackground(Color.WHITE);
+		btnExit.setBounds(0, 360, 400, 45);
+		btnExit.setFocusPainted(false);
+		btnExit.setBorderPainted(true);
+		btnExit.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true));
+		btnExit.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
 		btnExit.addMouseListener(new MouseAdapter() {
+			@Override
 			public void mouseEntered(MouseEvent e) {
-				btnExit.setBackground(new Color(170, 40, 40));
+				btnExit.setBackground(new Color(250, 250, 250));
+				btnExit.setForeground(new Color(231, 76, 60));
+				btnExit.setBorder(BorderFactory.createLineBorder(new Color(231, 76, 60), 1, true));
 			}
+
+			@Override
 			public void mouseExited(MouseEvent e) {
-				btnExit.setBackground(new Color(200, 60, 60));
+				btnExit.setBackground(Color.WHITE);
+				btnExit.setForeground(new Color(120, 120, 120));
+				btnExit.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true));
 			}
 		});
 
-		pnlButtons.add(btnLogin);
-		pnlButtons.add(btnExit);
+		// Add components to form
+		formPanel.add(lblWelcome);
+		formPanel.add(lblSubtitle);
+		formPanel.add(lblUser);
+		formPanel.add(txtUsername);
+		formPanel.add(lblPass);
+		formPanel.add(txtPassword);
+		formPanel.add(btnLogin);
+		formPanel.add(btnExit);
 
-		// ===== ADD COMPONENTS =====
-		pnlRight.add(pnlUser);
-		pnlRight.add(pnlPass);
-		pnlRight.add(Box.createVerticalStrut(40));
-		pnlRight.add(pnlButtons);
-		pnlRight.add(Box.createVerticalGlue());
+		pnlRight.add(formPanel);
+
+		// Footer
+		JLabel lblFooter = new JLabel("© 2024 Khách Sạn Minh Tâm");
+		lblFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+		lblFooter.setForeground(new Color(150, 150, 150));
+		lblFooter.setBounds(180, 650, 200, 20);
+		pnlRight.add(lblFooter);
 
 		// ===== GẮN SỰ KIỆN =====
 		btnLogin.addActionListener(this);
@@ -154,17 +207,18 @@ public class login extends JFrame implements ActionListener, KeyListener {
 		add(pnlRight);
 	}
 
-	private boolean checkAccount(String username,String password) {
+	private boolean checkAccount(String username, String password) {
 		NhanVien nv = login_dao.checkNhanVien(username, password);
-		if (nv!= null) {
+		if (nv != null) {
 			tenNhanVien = nv.getHoTen();
 			chucVu = nv.getChucVu().getTenChucVu();
 			maNhanVien = nv.getMaNV();
-		return true;	
+			return true;
 		}
-		
+
 		return false;
-			}
+	}
+
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		Object src = e.getSource();
@@ -187,27 +241,27 @@ public class login extends JFrame implements ActionListener, KeyListener {
 	}
 
 	public static void main(String[] args) {
-		
+
 		new login().setVisible(true);
 	}
 
 	@Override
 	public void keyTyped(KeyEvent e) {
 		// TODO Auto-generated method stub
-		
+
 	}
 
 	@Override
 	public void keyPressed(KeyEvent e) {
-		if (e.getKeyCode()==KeyEvent.VK_ENTER) {
+		if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 			btnLogin.doClick();
 		}
-		
+
 	}
 
 	@Override
 	public void keyReleased(KeyEvent e) {
 		// TODO Auto-generated method stub
-		
+
 	}
 }
