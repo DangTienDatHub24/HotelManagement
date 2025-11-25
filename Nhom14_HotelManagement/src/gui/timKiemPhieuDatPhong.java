@@ -299,7 +299,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         combinedPanel.add(statusPanel);
         combinedPanel.add(actionPanel);
 
-        rightPanel.add(combinedPanel, BorderLayout.CENTER); // Add panels to card
+        rightPanel.add(combinedPanel, BorderLayout.CENTER); 
         card.add(leftPanel, BorderLayout.WEST);
         card.add(centerPanel, BorderLayout.CENTER);
         card.add(rightPanel, BorderLayout.EAST);
@@ -488,11 +488,11 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         try {
             java.sql.Connection con = connectDB.ConnectDB.getConnection();
-            String sql = "SELECT dv.tenDV, ldv.tenLoaiDV, ctpddv.soLuong, dvt.tenDonVi, ctpddv.gia, ctpddv.thoiGianDat " +
+            String sql = "SELECT dv.tenDVT, ldv.tenLoaiDV, ctpddv.soLuong, dvt.tenDonVi, ctpddv.gia, ctpddv.thoiGianDat " +
                     "FROM ChiTietPhieuDatDichVu ctpddv " +
                     "JOIN DichVu dv ON ctpddv.maDV = dv.maDV " +
                     "JOIN LoaiDichVu ldv ON dv.maLoaiDV = ldv.maLoaiDV " +
-                    "JOIN DonViTinh dvt ON dv.maDonVi = dvt.maDonVi " +
+                    "JOIN DonViTinh dvt ON dv.maDVT = dvt.maDVT " +
                     "WHERE ctpddv.maDatPhong = ?";
 
             java.sql.PreparedStatement stmt = con.prepareStatement(sql);

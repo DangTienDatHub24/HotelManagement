@@ -4,25 +4,26 @@ public class Phong {
     private String maPhong;
     private String soPhong;
     private LoaiPhong loaiPhong;
-    private TrangThaiPhong trangThai;
     private int tang;
     private boolean hoatDong;
 
     public Phong() {
-        this("", "", null, null, 1, true);
+        this("", "", null, 1, true);
     }
 
-    public Phong(String maPhong, String soPhong, LoaiPhong loaiPhong,
-                 TrangThaiPhong trangThai, int tang, boolean hoatDong) {
-        this.maPhong = maPhong;
-        this.soPhong = soPhong;
-        this.loaiPhong = loaiPhong;
-        this.trangThai = trangThai;
-        this.tang = tang;
-        this.hoatDong = hoatDong;
-    }
+    
 
-    public String getMaPhong() {
+    public Phong(String maPhong, String soPhong, LoaiPhong loaiPhong, int tang, boolean hoatDong) {
+		this.maPhong = maPhong;
+		this.soPhong = soPhong;
+		this.loaiPhong = loaiPhong;
+		this.tang = tang;
+		this.hoatDong = hoatDong;
+	}
+
+
+
+	public String getMaPhong() {
         return maPhong;
     }
 
@@ -52,14 +53,7 @@ public class Phong {
         this.loaiPhong = loaiPhong;
     }
 
-    public TrangThaiPhong getTrangThai() {
-        return trangThai;
-    }
-
-    public void setTrangThai(TrangThaiPhong trangThai) {
-        this.trangThai = trangThai;
-    }
-
+   
     public int getTang() {
         return tang;
     }
@@ -76,10 +70,13 @@ public class Phong {
         this.hoatDong = hoatDong;
     }
 
-    @Override
-    public String toString() {
-        return "Phong [maPhong=" + maPhong + ", soPhong=" + soPhong
-                + ", loaiPhong=" + loaiPhong + ", trangThai=" + trangThai
-                + ", tang=" + tang + ", hoatDong=" + hoatDong + "]";
-    }
+
+
+	@Override
+	public String toString() {
+		return "Phong [maPhong=" + maPhong + ", soPhong=" + soPhong + ", loaiPhong=" + loaiPhong + ", tang=" + tang
+				+ ", hoatDong=" + hoatDong + "]";
+	}
+
+   
 }

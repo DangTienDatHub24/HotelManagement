@@ -31,11 +31,9 @@ import javax.swing.table.DefaultTableModel;
 import DAO.DichVu_DAO;
 import DAO.LoaiPhong_DAO;
 import DAO.QuanLyPhong_DAO;
-import DAO.TrangThaiPhong_DAO;
 import connectDB.ConnectDB;
 import entity.LoaiPhong;
 import entity.Phong;
-import entity.TrangThaiPhong;
 
 public class quanLyPhong extends JPanel implements ActionListener {
     private JTextField txtMaPhong, txtSoPhong, txtTang, txtSearch;
@@ -47,7 +45,6 @@ public class quanLyPhong extends JPanel implements ActionListener {
 
     private QuanLyPhong_DAO phongDAO;
     private LoaiPhong_DAO loaiPhongDAO;
-    private TrangThaiPhong_DAO trangThaiDAO;
     
     // Xóa tất cả các biến liên quan đến Menu bar/Icon/LoginDAO/DichVu_DAO
 
@@ -61,7 +58,6 @@ public class quanLyPhong extends JPanel implements ActionListener {
         ConnectDB.getInstance().connect();
         phongDAO = new QuanLyPhong_DAO();
         loaiPhongDAO = new LoaiPhong_DAO();
-        trangThaiDAO = new TrangThaiPhong_DAO();
 
         // ====== Tiêu đề ======
         JLabel lblTitle = new JLabel("QUẢN LÝ PHÒNG KHÁCH SẠN", SwingConstants.LEFT);
@@ -90,7 +86,7 @@ public class quanLyPhong extends JPanel implements ActionListener {
         // ====== Sự kiện ======
         initActions();
         
-        loadData();
+//        loadData();
     }
     
     // ================= UI Component Builders =================
@@ -122,7 +118,7 @@ public class quanLyPhong extends JPanel implements ActionListener {
         loadLoaiPhongData();
         
         cbTrangThai = createComboBox();
-        loadTrangThaiData();
+//        loadTrangThaiData();
         cbTrangThai.setEnabled(false); // Trạng thái thường do hệ thống thay đổi
 
         pnlForm.add(createLabel("Mã phòng:", fLabel));
@@ -260,30 +256,30 @@ public class quanLyPhong extends JPanel implements ActionListener {
         }
     }
     
-    private void loadTrangThaiData() {
-    	cbTrangThai.removeAllItems();
-        List<TrangThaiPhong> list = trangThaiDAO.getAllTrangThaiPhong();
-        for (TrangThaiPhong t : list) {
-            cbTrangThai.addItem(t.getTenTrangThai());
-        }
-    }
-
-    private void loadData() {
-        model.setRowCount(0);
-        List<Phong> ds = phongDAO.getAllPhong();
-        for (Phong p : ds) {
-            if (p.isHoatDong()) { // Chỉ hiển thị phòng đang hoạt động
-                model.addRow(new Object[]{
-                        p.getMaPhong(),
-                        p.getSoPhong(),
-                        p.getLoaiPhong().getTenLoaiPhong(),
-                        p.getTrangThai().getTenTrangThai(),
-                        p.getTang(),
-                        p.isHoatDong() ? "Đang hoạt động" : "Ẩn"
-                });
-            }
-        }
-    }
+//    private void loadTrangThaiData() {
+//    	cbTrangThai.removeAllItems();
+//        List<TrangThaiPhong> list = trangThaiDAO.getAllTrangThaiPhong();
+//        for (TrangThaiPhong t : list) {
+//            cbTrangThai.addItem(t.getTenTrangThai());
+//        }
+//    }
+//
+//    private void loadData() {
+//        model.setRowCount(0);
+//        List<Phong> ds = phongDAO.getAllPhong();
+//        for (Phong p : ds) {
+//            if (p.isHoatDong()) { // Chỉ hiển thị phòng đang hoạt động
+//                model.addRow(new Object[]{
+//                        p.getMaPhong(),
+//                        p.getSoPhong(),
+//                        p.getLoaiPhong().getTenLoaiPhong(),
+//                        p.getTrangThai().getTenTrangThai(),
+//                        p.getTang(),
+//                        p.isHoatDong() ? "Đang hoạt động" : "Ẩn"
+//                });
+//            }
+//        }
+//    }
 
     private void clearForm() {
         txtMaPhong.setText(phongDAO.taoMaPhong()); // Tạo mã mới
@@ -347,89 +343,89 @@ public class quanLyPhong extends JPanel implements ActionListener {
         });
     }
 
-    // ================= Xử lý nút =================
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        Object src = e.getSource();
-
-        if (src == btnThem) {
-        	if (!validateInput()) return;
-            String maPhong = phongDAO.taoMaPhong();
-            String soPhong = txtSoPhong.getText().trim();
-            int tang = Integer.parseInt(txtTang.getText().trim());
-            String  loai =  cbLoaiPhong.getSelectedItem().toString();
-            String tthai = cbTrangThai.getSelectedItem().toString();
-            TrangThaiPhong tt = new TrangThaiPhong();
-            String maLoaiPhong =  phongDAO.getMaLoaiPhongTheoTenLoai(loai);
-            LoaiPhong lp = new LoaiPhong();
-            lp.setTenLoaiPhong(loai);
-            lp.setMaLoaiPhong(maLoaiPhong);
-            tt.setTenTrangThai(tthai);
-            String maTrangThai = phongDAO.getMaTrangThaiTheoTenTrangThai(tthai);
-            tt.setMaTrangThai(maTrangThai);
-            Phong p = new Phong(maPhong, soPhong, lp, tt, tang, true);
-            if (phongDAO.themPhong(p)) {
-                JOptionPane.showMessageDialog(this, "✅ Thêm phòng thành công!");
-                loadData();
-                clearForm();
-            } else {
-                JOptionPane.showMessageDialog(this, "❌ Lỗi thêm phòng!");
-            }
-        }
-
-        else if (src == btnSua) {
-            if (txtMaPhong.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "⚠️ Chọn phòng cần sửa!");
-                return;
-            }
-            String maPhong = txtMaPhong.getText();
-            String soPhong = txtSoPhong.getText().trim();
-            int tang = Integer.parseInt(txtTang.getText().trim());
-            LoaiPhong loai = (LoaiPhong) cbLoaiPhong.getSelectedItem();
-            TrangThaiPhong tt = (TrangThaiPhong) cbTrangThai.getSelectedItem();
-
-            Phong p = new Phong(maPhong, soPhong, loai, tt, tang, true);
-            if (phongDAO.suaPhong(p)) {
-                JOptionPane.showMessageDialog(this, "✅ Cập nhật thành công!");
-                loadData();
-            } else JOptionPane.showMessageDialog(this, "❌ Lỗi cập nhật!");
-        }
-
-        else if (src == btnXoa) {
-            int row = table.getSelectedRow();
-            if (row == -1) {
-                JOptionPane.showMessageDialog(this, "⚠️ Chọn phòng cần ẩn!");
-                return;
-            }
-            String maPhong = model.getValueAt(row, 0).toString();
-            if (phongDAO.anPhong(maPhong)) {
-                JOptionPane.showMessageDialog(this, "🗑️ Phòng đã được ẩn!");
-                loadData();
-            } else JOptionPane.showMessageDialog(this, "❌ Lỗi khi ẩn phòng!");
-        }
-
-        else if (src == btnLamMoi) {
-            clearForm();
-            loadData();
-        }
-
-        else if (src == btnTimKiem) {
-            String kw = txtSearch.getText().trim();
-            if (kw.isEmpty()) {
-                loadData();
-                return;
-            }
-            List<Phong> ds = phongDAO.getAllPhong();
-            model.setRowCount(0);
-            for (Phong p : ds) {
-                if (p.getSoPhong().contains(kw))
-                    model.addRow(new Object[]{
-                            p.getMaPhong(), p.getSoPhong(),
-                            p.getLoaiPhong().getTenLoaiPhong(), p.getTrangThai().getTenTrangThai(),
-                            p.getTang(), p.isHoatDong() ? "Đang hoạt động" : "Ẩn"});
-            }
-        }
-    }
+//    // ================= Xử lý nút =================
+//    @Override
+//    public void actionPerformed(ActionEvent e) {
+//        Object src = e.getSource();
+//
+//        if (src == btnThem) {
+//        	if (!validateInput()) return;
+//            String maPhong = phongDAO.taoMaPhong();
+//            String soPhong = txtSoPhong.getText().trim();
+//            int tang = Integer.parseInt(txtTang.getText().trim());
+//            String  loai =  cbLoaiPhong.getSelectedItem().toString();
+//            String tthai = cbTrangThai.getSelectedItem().toString();
+////            TrangThaiPhong tt = new TrangThaiPhong();
+//            String maLoaiPhong =  phongDAO.getMaLoaiPhongTheoTenLoai(loai);
+//            LoaiPhong lp = new LoaiPhong();
+//            lp.setTenLoaiPhong(loai);
+//            lp.setMaLoaiPhong(maLoaiPhong);
+//            tt.setTenTrangThai(tthai);
+//            String maTrangThai = phongDAO.getMaTrangThaiTheoTenTrangThai(tthai);
+//            tt.setMaTrangThai(maTrangThai);
+//            Phong p = new Phong(maPhong, soPhong, lp, tt, tang, true);
+//            if (phongDAO.themPhong(p)) {
+//                JOptionPane.showMessageDialog(this, "✅ Thêm phòng thành công!");
+//                loadData();
+//                clearForm();
+//            } else {
+//                JOptionPane.showMessageDialog(this, "❌ Lỗi thêm phòng!");
+//            }
+//        }
+//
+//        else if (src == btnSua) {
+//            if (txtMaPhong.getText().isEmpty()) {
+//                JOptionPane.showMessageDialog(this, "⚠️ Chọn phòng cần sửa!");
+//                return;
+//            }
+//            String maPhong = txtMaPhong.getText();
+//            String soPhong = txtSoPhong.getText().trim();
+//            int tang = Integer.parseInt(txtTang.getText().trim());
+//            LoaiPhong loai = (LoaiPhong) cbLoaiPhong.getSelectedItem();
+//            TrangThaiPhong tt = (TrangThaiPhong) cbTrangThai.getSelectedItem();
+//
+//            Phong p = new Phong(maPhong, soPhong, loai, tt, tang, true);
+//            if (phongDAO.suaPhong(p)) {
+//                JOptionPane.showMessageDialog(this, "✅ Cập nhật thành công!");
+//                loadData();
+//            } else JOptionPane.showMessageDialog(this, "❌ Lỗi cập nhật!");
+//        }
+//
+//        else if (src == btnXoa) {
+//            int row = table.getSelectedRow();
+//            if (row == -1) {
+//                JOptionPane.showMessageDialog(this, "⚠️ Chọn phòng cần ẩn!");
+//                return;
+//            }
+//            String maPhong = model.getValueAt(row, 0).toString();
+//            if (phongDAO.anPhong(maPhong)) {
+//                JOptionPane.showMessageDialog(this, "🗑️ Phòng đã được ẩn!");
+//                loadData();
+//            } else JOptionPane.showMessageDialog(this, "❌ Lỗi khi ẩn phòng!");
+//        }
+//
+//        else if (src == btnLamMoi) {
+//            clearForm();
+//            loadData();
+//        }
+//
+//        else if (src == btnTimKiem) {
+//            String kw = txtSearch.getText().trim();
+//            if (kw.isEmpty()) {
+//                loadData();
+//                return;
+//            }
+//            List<Phong> ds = phongDAO.getAllPhong();
+//            model.setRowCount(0);
+//            for (Phong p : ds) {
+//                if (p.getSoPhong().contains(kw))
+//                    model.addRow(new Object[]{
+//                            p.getMaPhong(), p.getSoPhong(),
+//                            p.getLoaiPhong().getTenLoaiPhong(), p.getTrangThai().getTenTrangThai(),
+//                            p.getTang(), p.isHoatDong() ? "Đang hoạt động" : "Ẩn"});
+//            }
+//        }
+//    }
  // ... (trong phương thức validateInput)
     private boolean validateInput() {
         String soPhong = txtSoPhong.getText().trim();
