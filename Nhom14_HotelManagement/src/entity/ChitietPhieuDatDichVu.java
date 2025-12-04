@@ -3,12 +3,12 @@ package entity;
 import java.time.LocalDateTime;
 
 public class ChitietPhieuDatDichVu {
-    private PhieuDatPhong phieuDatPhong;   // Quan hệ tới phiếu đặt phòng
-    private DichVu dichVu;                 // Quan hệ tới dịch vụ
-    private Phong phong;                   // Quan hệ tới phòng (đổi tên biến thành phong)
-    private int soLuong;                   // Số lượng dịch vụ đặt
-    private double gia;                    // Giá tại thời điểm đặt
-    private LocalDateTime ngayDat;         // Ngày đặt dịch vụ
+    private PhieuDatPhong phieuDatPhong;   
+    private DichVu dichVu;               
+    private Phong phong;                 
+    private int soLuong;                  
+    private double gia;                   
+    private LocalDateTime ngayDat;       
 
     // Constructor không tham số
     public ChitietPhieuDatDichVu() {
