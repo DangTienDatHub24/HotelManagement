@@ -1,539 +1,503 @@
 package gui;
 
-import DAO.DichVu_DAO;
-import DAO.LoaiDichVu_DAO;
-import DAO.DonViTinh_DAO;
-import connectDB.ConnectDB; 
-import entity.DichVu;
-import entity.LoaiDichVu;
-import entity.DonViTinh;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.table.*;
-import javax.swing.text.NumberFormatter;
 import java.awt.*;
 import java.awt.event.*;
-import java.text.NumberFormat;
+import java.text.DecimalFormat;
 import java.util.List;
-import java.util.*;
-import java.util.regex.Pattern;
+import javax.swing.*;
+import javax.swing.border.*;
+import javax.swing.table.*;
+
+import DAO.DichVu_DAO;
+import DAO.DonViTinh_DAO;
+import DAO.LoaiDichVu_DAO;
+import connectDB.ConnectDB;
+import entity.DichVu;
+import entity.DonViTinh;
+import entity.LoaiDichVu;
 
 public class quanlyDV extends JPanel {
-    // ===== DAO =====
-    private final DichVu_DAO dichVuDAO;
-    private final LoaiDichVu_DAO ldvDAO;
-    private final DonViTinh_DAO dvtDAO;
 
-    // ===== Tìm & lọc =====
-    private JTextField txtTim;
-    private JComboBox<String> cboLocLoai;
-    private JComboBox<String> cboLocDVT;
-
-    // ===== Form =====
-    private JTextField txtMaDV;
-    private JTextField txtTenDV;
-    private JFormattedTextField txtGiaDV;
-    private JComboBox<LoaiDichVu> cboLoaiDV;
-    private JComboBox<DonViTinh> cboDVT;
-    private JButton btnThem, btnSua, btnXoa, btnMoi;
-
-    // ===== Bảng =====
-    private JTable tblDichVu;
+    // --- Component Giao diện ---
+    private JTable table;
     private DefaultTableModel model;
-    private TableRowSorter<TableModel> sorter;
+    private JTextField txtSearch;
+    private JButton btnThem, btnSua, btnXoa, btnLamMoi, btnTim;
+    private JComboBox<String> cbLocLoai, cbLocDVT;
 
-    public quanlyDV(DichVu_DAO dvDAO) {
-        this.dichVuDAO = Objects.requireNonNull(dvDAO);
-        this.ldvDAO = new LoaiDichVu_DAO();
-        this.dvtDAO = new DonViTinh_DAO();
+    // --- DAO ---
+    private DichVu_DAO dichVuDAO; 
+    private LoaiDichVu_DAO loaiDichVuDAO;
+    private DonViTinh_DAO donViTinhDAO;
 
-        ConnectDB.getInstance().connect();
+    // --- Color Palette (Modern UI) ---
+    private final Color PRIMARY = new Color(79, 70, 229);      // Indigo
+    private final Color SUCCESS = new Color(16, 185, 129);     // Emerald
+    private final Color WARNING = new Color(245, 158, 11);     // Amber
+    private final Color DANGER = new Color(239, 68, 68);       // Red
+    private final Color BACKGROUND = new Color(249, 250, 251); // Light Gray
+    private final Color CARD_BG = Color.WHITE;
+    private final Color TEXT_PRIMARY = new Color(17, 24, 39);
+    private final Color TEXT_SECONDARY = new Color(107, 114, 128);
 
-        JPanel content = new JPanel(new BorderLayout(15, 15)); // Tăng khoảng cách chung
-        content.setBackground(new Color(245, 245, 250));
-        content.setBorder(new EmptyBorder(20, 20, 20, 20)); // Tăng padding tổng thể
-
-        content.add(taoHeader(), BorderLayout.NORTH);
-
-        JPanel center = new JPanel(new BorderLayout(15, 15)); // Tăng khoảng cách trong center
-        center.setOpaque(false);
-        center.add(taoForm(), BorderLayout.NORTH);
-        center.add(taoBang(), BorderLayout.CENTER);
-        content.add(center, BorderLayout.CENTER);
-
-        content.add(taoThanhNut(), BorderLayout.SOUTH);
-
-        setLayout(new BorderLayout());
-        add(content, BorderLayout.CENTER);
-
-        ganSuKien();
-        napNguonCombo();
-        napDuLieuBang();
-    }
-    
-    // --- KHÔNG CẦN CÁC HÀM TRUY CẬP TRANG KHÁC NỮA VÌ ĐÂY LÀ PANEL ---
-    // ================== UI CẢI TIẾN ==================
-    private JComponent taoHeader() {
-        JPanel p = new JPanel(new BorderLayout(10, 10));
-        p.setOpaque(false);
-
-        JLabel lblTitle = new JLabel("🛒 QUẢN LÝ DỊCH VỤ", SwingConstants.LEFT);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 30)); // Cỡ chữ lớn, thu hút
-        lblTitle.setForeground(new Color(25, 25, 112)); 
-        p.add(lblTitle, BorderLayout.NORTH);
+    // --- CONSTRUCTOR KHỚP VỚI TRANG CHỦ ---
+    public quanlyDV(DichVu_DAO dv_dao) {
+        this.dichVuDAO = dv_dao; // Nhận DAO từ trang chủ
         
-        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 5)); // Tăng khoảng cách giữa các control
-        filterPanel.setOpaque(false);
-        filterPanel.setBorder(new EmptyBorder(10, 0, 0, 0)); 
+        setLayout(new BorderLayout(0, 0));
+        setBackground(BACKGROUND);
 
-        txtTim = oText(30); // Tăng kích thước ô tìm kiếm
-        txtTim.putClientProperty("JTextField.placeholderText", "Tìm theo tên, mã loại, ĐVT...");
+        // Khởi tạo các DAO phụ trợ
+        try {
+            ConnectDB.getInstance().connect();
+        } catch (Exception e) {}
         
-        cboLocLoai = createStyledComboBox(new String[]{"Tất cả"});
-        cboLocDVT  = createStyledComboBox(new String[]{"Tất cả"});
-        
-        JLabel lblTim = nhan("Tìm kiếm:");
-        lblTim.setFont(new Font("Arial", Font.PLAIN, 15));
-        
-        filterPanel.add(lblTim); filterPanel.add(txtTim);
-        filterPanel.add(nhan("Loại DV:")); filterPanel.add(cboLocLoai);
-        filterPanel.add(nhan("ĐVT:")); filterPanel.add(cboLocDVT);
-        
-        p.add(filterPanel, BorderLayout.CENTER);
-        
-        return trangTri(p); 
+        loaiDichVuDAO = new LoaiDichVu_DAO();
+        donViTinhDAO = new DonViTinh_DAO();
+
+        // Container chính
+        JPanel mainContainer = new JPanel(new BorderLayout(0, 20));
+        mainContainer.setBackground(BACKGROUND);
+        mainContainer.setBorder(new EmptyBorder(30, 35, 30, 35));
+
+        // 1. Header
+        mainContainer.add(createHeaderPanel(), BorderLayout.NORTH);
+
+        // 2. Action & Filter
+        mainContainer.add(createActionPanel(), BorderLayout.CENTER);
+
+        // 3. Table
+        mainContainer.add(createTablePanel(), BorderLayout.SOUTH);
+
+        add(mainContainer, BorderLayout.CENTER);
+
+        // Sự kiện & Load dữ liệu
+        setupEventListeners();
+        loadData();
     }
 
-    private JComponent taoForm() {
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(false);
-        
-        // Sử dụng màu border nhạt hơn, tiêu đề nổi bật
-        form.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(new Color(200, 210, 250), 2, true), 
-                "THÔNG TIN DỊCH VỤ", TitledBorder.LEFT, TitledBorder.TOP,
-                new Font("Segoe UI", Font.BOLD, 18), new Color(0, 70, 190))); 
+    // ================== PHẦN GIAO DIỆN CHÍNH ==================
 
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(12, 15, 12, 15); 
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 1.0;
+    private JPanel createHeaderPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(BACKGROUND);
 
-        txtMaDV  = oText(18);
-        txtTenDV = oText(18);
-        
-        NumberFormatter nf = new NumberFormatter(NumberFormat.getNumberInstance());
-        nf.setAllowsInvalid(false);
-        nf.setMinimum(0.0);
-        txtGiaDV = createStyledFormattedText(nf);
-        txtGiaDV.setValue(0.0); 
+        JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        titlePanel.setBackground(BACKGROUND);
 
-        cboLoaiDV = createStyledComboBox();
-        cboDVT    = createStyledComboBox();
-        
-        // Gán Label cho các ComboBox (cần dùng `chonComboTheoMa` và `docForm` chính xác)
-        ((JLabel)cboLoaiDV.getRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
-        ((JLabel)cboDVT.getRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+        JLabel iconLabel = new JLabel("🛒"); 
+        iconLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 32));
+        iconLabel.setBorder(new EmptyBorder(0, 0, 0, 15));
 
-        int y = 0;
-        addRow(form, g, y++, "Mã DV (*)", txtMaDV, "Tên dịch vụ (*)", txtTenDV);
-        addRow(form, g, y++, "Giá (VND) (*)", txtGiaDV, "Loại dịch vụ (*)", cboLoaiDV);
-        addRow(form, g, y++, "Đơn vị tính (*)", cboDVT, "", new JLabel());
+        JLabel lblTitle = new JLabel("Quản Lý Dịch Vụ");
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 32));
+        lblTitle.setForeground(TEXT_PRIMARY);
 
-        return trangTri(form);
+        titlePanel.add(iconLabel);
+        titlePanel.add(lblTitle);
+
+        JLabel lblSubtitle = new JLabel("Quản lý danh sách dịch vụ, giá cả và phân loại");
+        lblSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        lblSubtitle.setForeground(TEXT_SECONDARY);
+        lblSubtitle.setBorder(new EmptyBorder(8, 0, 0, 0));
+
+        panel.add(titlePanel, BorderLayout.NORTH);
+        panel.add(lblSubtitle, BorderLayout.SOUTH);
+
+        return panel;
     }
-    
-    private JComponent taoBang() {
-        String[] cols = {"Mã DV", "Tên dịch vụ", "Giá (VND)", "Mã loại DV", "Mã ĐVT"};
-        model = new DefaultTableModel(cols, 0) { 
-            @Override public boolean isCellEditable(int r, int c) { return false; } 
-            @Override public Class<?> getColumnClass(int columnIndex) {
-                if (columnIndex == 2) return Double.class;
-                return super.getColumnClass(columnIndex);
-            }
+
+    private JPanel createActionPanel() {
+        JPanel mainPanel = new JPanel(new BorderLayout(0, 15));
+        mainPanel.setBackground(BACKGROUND);
+
+        // --- Top: Search & CRUD Buttons ---
+        JPanel topPanel = new JPanel(new BorderLayout(20, 0));
+        topPanel.setBackground(CARD_BG);
+        topPanel.setBorder(BorderFactory.createCompoundBorder(
+            new LineBorder(new Color(229, 231, 235), 1, true),
+            new EmptyBorder(20, 25, 20, 25)
+        ));
+
+        // Search
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        searchPanel.setBackground(CARD_BG);
+        
+        txtSearch = new JTextField();
+        txtSearch.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        txtSearch.setPreferredSize(new Dimension(300, 42));
+        txtSearch.putClientProperty("JTextField.placeholderText", "Tìm theo tên, mã dịch vụ...");
+        
+        btnTim = createModernButton("Tìm", PRIMARY, new Color(67, 56, 202));
+        
+        searchPanel.add(txtSearch);
+        searchPanel.add(btnTim);
+
+        // Buttons
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        buttonPanel.setBackground(CARD_BG);
+
+        btnThem = createModernButton("Thêm", SUCCESS, new Color(5, 150, 105));
+        btnSua = createModernButton("Sửa", WARNING, new Color(217, 119, 6));
+        btnXoa = createModernButton("Xóa", DANGER, new Color(220, 38, 38));
+        btnLamMoi = createModernButton("Làm mới", new Color(107, 114, 128), new Color(75, 85, 99));
+
+        buttonPanel.add(btnThem);
+        buttonPanel.add(btnSua);
+        buttonPanel.add(btnXoa);
+        buttonPanel.add(btnLamMoi);
+
+        topPanel.add(searchPanel, BorderLayout.WEST);
+        topPanel.add(buttonPanel, BorderLayout.EAST);
+
+        // --- Bottom: Filters ---
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+        filterPanel.setBackground(CARD_BG);
+        filterPanel.setBorder(BorderFactory.createCompoundBorder(
+            new LineBorder(new Color(229, 231, 235), 1, true),
+            new EmptyBorder(15, 25, 15, 25)
+        ));
+
+        cbLocLoai = new JComboBox<>();
+        styleComboBox(cbLocLoai);
+        cbLocLoai.addItem("Tất cả loại");
+        List<LoaiDichVu> listLoai = loaiDichVuDAO.getAll();
+        for(LoaiDichVu l : listLoai) cbLocLoai.addItem(l.getTenLoaiDV());
+
+        cbLocDVT = new JComboBox<>();
+        styleComboBox(cbLocDVT);
+        cbLocDVT.addItem("Tất cả ĐVT");
+        List<DonViTinh> listDVT = donViTinhDAO.getAll();
+        for(DonViTinh d : listDVT) cbLocDVT.addItem(d.getTenDVT());
+
+        JLabel lblLoc = new JLabel("Bộ lọc: ");
+        lblLoc.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        
+        filterPanel.add(lblLoc);
+        filterPanel.add(cbLocLoai);
+        filterPanel.add(cbLocDVT);
+
+        mainPanel.add(topPanel, BorderLayout.NORTH);
+        mainPanel.add(filterPanel, BorderLayout.SOUTH);
+
+        return mainPanel;
+    }
+
+    private JPanel createTablePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(CARD_BG);
+        panel.setBorder(new LineBorder(new Color(229, 231, 235), 1, true));
+
+        String[] cols = {"Mã DV", "Tên dịch vụ", "Giá (VNĐ)", "Loại dịch vụ", "Đơn vị tính"};
+        model = new DefaultTableModel(cols, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
         };
-        tblDichVu = new JTable(model);
+        table = new JTable(model);
+        customizeTable();
 
-        // --- Cải tiến Table Header và Renderer ---
-        JTableHeader hd = tblDichVu.getTableHeader();
-        hd.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        hd.setBackground(new Color(0, 123, 255)); // Màu xanh sáng hơn
-        hd.setForeground(Color.WHITE);
-        hd.setReorderingAllowed(false);
-        hd.setOpaque(false);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(new EmptyBorder(0, 0, 0, 0));
+        scroll.getViewport().setBackground(CARD_BG);
+
+        panel.add(scroll, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void customizeTable() {
+        table.setRowHeight(40);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        table.setSelectionBackground(new Color(224, 231, 255));
+        table.setSelectionForeground(TEXT_PRIMARY);
+        table.setGridColor(new Color(243, 244, 246));
+        table.setShowVerticalLines(false);
         
-        tblDichVu.setRowHeight(32); // Chiều cao dòng lớn hơn
-        tblDichVu.setGridColor(new Color(220, 220, 220));
-        tblDichVu.setFont(new Font("Arial", Font.PLAIN, 14));
-        tblDichVu.setSelectionBackground(new Color(193, 227, 255)); // Màu chọn rõ ràng
-        tblDichVu.setSelectionForeground(Color.BLACK);
+        JTableHeader header = table.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        header.setBackground(new Color(249, 250, 251));
+        header.setForeground(TEXT_SECONDARY);
+        header.setPreferredSize(new Dimension(0, 45));
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(229, 231, 235)));
 
-        // Renderer cho căn lề
-        DefaultTableCellRenderer center = new DefaultTableCellRenderer();
-        center.setHorizontalAlignment(SwingConstants.CENTER);
-        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
-        rightRenderer.setHorizontalAlignment(SwingConstants.RIGHT);
-        
-        // Áp dụng Renderer
-        tblDichVu.getColumnModel().getColumn(2).setCellRenderer(rightRenderer); 
-        tblDichVu.getColumnModel().getColumn(0).setCellRenderer(center);
-        tblDichVu.getColumnModel().getColumn(3).setCellRenderer(center);
-        tblDichVu.getColumnModel().getColumn(4).setCellRenderer(center);
-
-        sorter = new TableRowSorter<>(tblDichVu.getModel());
-        tblDichVu.setRowSorter(sorter);
-
-        // Click dòng -> đổ form (Giữ nguyên logic)
-        tblDichVu.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting() && tblDichVu.getSelectedRow() >= 0) {
-                int r = tblDichVu.convertRowIndexToModel(tblDichVu.getSelectedRow());
-                txtMaDV.setText(val(r,0));
-                txtTenDV.setText(val(r,1));
-                
-                try {
-                    NumberFormat nf = NumberFormat.getNumberInstance();
-                    double gia = (double) model.getValueAt(r, 2);
-                    txtGiaDV.setText(nf.format(gia));
-                } catch (Exception ex) {
-                    txtGiaDV.setText(val(r, 2));
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, 
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(249, 250, 251));
                 }
+                setBorder(new EmptyBorder(0, 10, 0, 10));
                 
-                chonComboTheoMa(cboLoaiDV, val(r,3));
-                chonComboTheoMa(cboDVT,    val(r,4));
-                txtMaDV.setEnabled(false);
+                if(column == 2) setHorizontalAlignment(RIGHT);
+                else setHorizontalAlignment(LEFT);
+                
+                return c;
+            }
+        });
+    }
+
+    // ================== LOGIC XỬ LÝ ==================
+
+    private void setupEventListeners() {
+        btnLamMoi.addActionListener(e -> {
+            txtSearch.setText("");
+            cbLocLoai.setSelectedIndex(0);
+            cbLocDVT.setSelectedIndex(0);
+            loadData();
+        });
+
+        btnThem.addActionListener(e -> openDichVuDialog(null));
+
+        btnSua.addActionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row == -1) {
+                JOptionPane.showMessageDialog(this, "Vui lòng chọn dịch vụ cần sửa!");
+                return;
+            }
+            String maDV = model.getValueAt(row, 0).toString();
+            // Lấy object đầy đủ
+            List<DichVu> list = dichVuDAO.getAllDichVu(); 
+            DichVu selected = list.stream().filter(dv -> dv.getMaDV().equals(maDV)).findFirst().orElse(null);
+            
+            if(selected != null) openDichVuDialog(selected);
+        });
+        
+        table.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) btnSua.doClick();
             }
         });
 
-        JScrollPane sp = new JScrollPane(tblDichVu);
-        sp.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 1, true)); // Border nhạt hơn
-        return trangTri(sp);
-    }
-
-    private JComponent taoThanhNut() {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 40, 15)); // Tăng khoảng cách nút và padding
-        bar.setOpaque(false);
-
-        btnThem = btn("➕ THÊM",  new Color(40, 167, 69), Color.WHITE);
-        btnSua  = btn("✏️ SỬA",   new Color(255, 193, 7),  Color.BLACK);
-        btnXoa  = btn("🗑️ XÓA",   new Color(220, 53, 69),  Color.WHITE);
-        btnMoi  = btn("🔄 LÀM MỚI",   new Color(108, 117, 125), Color.WHITE); // Đổi tên nút
-
-        bar.add(btnThem); bar.add(btnSua); bar.add(btnXoa); bar.add(btnMoi);
-        return trangTri(bar);
-    }
-    
-    // --- CÁC HÀM HỖ TRỢ UI ĐƯỢC CẬP NHẬT ---
-    private JComboBox createStyledComboBox() {
-        JComboBox combo = new JComboBox();
-        combo.setFont(new Font("Arial", Font.PLAIN, 14));
-        combo.setBackground(Color.WHITE);
-        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 34)); // Chiều cao cố định
-        return combo;
-    }
-    
-    private JComboBox<String> createStyledComboBox(String[] items) {
-        JComboBox<String> combo = new JComboBox<>(items);
-        combo.setFont(new Font("Arial", Font.PLAIN, 14));
-        combo.setBackground(Color.WHITE);
-        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 34));
-        return combo;
-    }
-    
-    private JFormattedTextField createStyledFormattedText(NumberFormatter nf) {
-        JFormattedTextField t = new JFormattedTextField(nf);
-        t.setColumns(18);
-        t.setFont(new Font("Arial", Font.PLAIN, 14));
-        t.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
-                new EmptyBorder(6, 8, 6, 8)
-        ));
-        t.setBackground(new Color(250,250,255));
-        return t;
-    }
-
-    private void addRow(JPanel p, GridBagConstraints g, int row,
-                        String lb1, JComponent c1, String lb2, JComponent c2) {
-        g.gridy = row;
-        g.gridx = 0; g.weightx = 0; p.add(nhan(lb1), g);
-        g.gridx = 1; g.weightx = 1; p.add(c1, g);
-        g.gridx = 2; g.weightx = 0; p.add(nhan(lb2), g);
-        g.gridx = 3; g.weightx = 1; p.add(c2, g);
-    }
-
-    private JPanel trangTri(JComponent inner) {
-        JPanel card = new JPanel(new BorderLayout());
-        card.setBackground(Color.white);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(210,210,210),1,true), // Border nhẹ hơn
-                new EmptyBorder(15,15,15,15) // Tăng padding nội dung
-        ));
-        card.add(inner, BorderLayout.CENTER);
-        return card;
-    }
-
-    private JTextField oText(int cols) {
-        JTextField t = new JTextField(cols);
-        t.setFont(new Font("Arial", Font.PLAIN, 14));
-        t.setBackground(new Color(250,250,255));
-        t.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200,200,200),1,true),
-                new EmptyBorder(6,8,6,8)
-        ));
-        return t;
-    }
-    private JLabel nhan(String s){ JLabel l=new JLabel(s); l.setFont(new Font("Segoe UI", Font.BOLD, 15)); return l; } // Font Label lớn hơn
-    private JButton btn(String text, Color bg, Color fg){
-        JButton b=new JButton(text); b.setFocusPainted(false);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 16)); // Font nút lớn và rõ ràng
-        b.setBackground(bg); b.setForeground(fg);
-        b.setBorder(new EmptyBorder(12,25,12,25)); // Padding lớn hơn nhiều
-        b.setCursor(new Cursor(Cursor.HAND_CURSOR)); // Thêm con trỏ tay
+        btnXoa.addActionListener(e -> xoaDichVu());
         
-        Color hover = bg.darker();
-        Color original = bg;
-        b.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) { b.setBackground(hover); }
-            @Override
-            public void mouseExited(MouseEvent e) { b.setBackground(original); }
-        });
+        ActionListener filterAction = e -> filterData();
+        btnTim.addActionListener(filterAction);
+        cbLocLoai.addActionListener(filterAction);
+        cbLocDVT.addActionListener(filterAction);
         
-        return b;
-    }
-
-    // ================== SỰ KIỆN & DATA (GIỮ NGUYÊN LOGIC) ==================
-    // ... (Giữ nguyên các hàm ganSuKien, apLoc, napNguonCombo, napDuLieuBang, 
-    //      CRUD: xuLyThem, xuLySua, xuLyXoa, 
-    //      Hỗ trợ: kiemTraNhap, docForm, lamMoiForm, chonComboTheoMa, val, baoLoi, thongBao)
-    
-    private void ganSuKien() {
-        // Tìm & lọc realtime
-        DocumentListener dl = new DocumentListener() {
-            private void apply(){ apLoc(); }
-            @Override public void insertUpdate(DocumentEvent e) { apply(); }
-            @Override public void removeUpdate(DocumentEvent e) { apply(); }
-            @Override public void changedUpdate(DocumentEvent e) { apply(); }
-        };
-        txtTim.getDocument().addDocumentListener(dl);
-        cboLocLoai.addActionListener(e -> apLoc());
-        cboLocDVT.addActionListener(e -> apLoc());
-
-        // CRUD
-        btnMoi.addActionListener(e -> lamMoiForm());
-        btnThem.addActionListener(e -> xuLyThem());
-        btnSua.addActionListener(e -> xuLySua());
-        btnXoa.addActionListener(e -> xuLyXoa());
-
-        // Enter -> như Tab
-        KeyAdapter enterAsTab = new KeyAdapter() {
-            @Override public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    KeyboardFocusManager.getCurrentKeyboardFocusManager().focusNextComponent();
-                    e.consume();
-                }
+        txtSearch.addKeyListener(new KeyAdapter() {
+            public void keyPressed(KeyEvent e) {
+                if(e.getKeyCode() == KeyEvent.VK_ENTER) filterData();
             }
-        };
-        txtMaDV.addKeyListener(enterAsTab);
-        txtTenDV.addKeyListener(enterAsTab);
-        txtGiaDV.addKeyListener(enterAsTab);
-        cboLoaiDV.addKeyListener(enterAsTab); 
-        cboDVT.addKeyListener(enterAsTab); 
+        });
     }
 
-    private void apLoc() {
-        String kw = txtTim.getText().trim();
-        int idxLoai = cboLocLoai.getSelectedIndex(); 
-        int idxDVT  = cboLocDVT.getSelectedIndex();
-
-        List<RowFilter<Object, Object>> filters = new ArrayList<>();
-
-        if (!kw.isEmpty()) {
-            RowFilter<Object, Object> fTen  = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 1);
-            RowFilter<Object, Object> fMaLoai = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 3);
-            RowFilter<Object, Object> fMaDVT  = RowFilter.regexFilter("(?i)" + Pattern.quote(kw), 4);
-            filters.add(RowFilter.orFilter(Arrays.asList(fTen, fMaLoai, fMaDVT)));
-        }
-        if (idxLoai > 0) {
-            String maloai = Objects.toString(cboLocLoai.getSelectedItem(), "");
-            filters.add(RowFilter.regexFilter("^" + Pattern.quote(maloai) + "$", 3));
-        }
-        if (idxDVT > 0) {
-            String madvt = Objects.toString(cboLocDVT.getSelectedItem(), "");
-            filters.add(RowFilter.regexFilter("^" + Pattern.quote(madvt) + "$", 4));
-        }
-        sorter.setRowFilter(filters.isEmpty() ? null : RowFilter.andFilter(filters));
-    }
-
-    private void napNguonCombo() {
-        DefaultComboBoxModel<LoaiDichVu> mLoai = new DefaultComboBoxModel<>();
-        ldvDAO.getAll().forEach(mLoai::addElement);
-        cboLoaiDV.setModel(mLoai);
-
-        DefaultComboBoxModel<DonViTinh> mDVT = new DefaultComboBoxModel<>();
-        dvtDAO.getAll().forEach(mDVT::addElement);
-        cboDVT.setModel(mDVT);
-
-        cboLocLoai.removeAllItems(); cboLocLoai.addItem("Tất cả");
-        ldvDAO.getAll().forEach(ldv -> cboLocLoai.addItem(ldv.getMaLoaiDV()));
-
-        cboLocDVT.removeAllItems();  cboLocDVT.addItem("Tất cả");
-        dvtDAO.getAll().forEach(dvt -> cboLocDVT.addItem(dvt.getMaDVT()));
-    }
-
-    private void napDuLieuBang() {
+    public void loadData() {
         model.setRowCount(0);
         List<DichVu> ds = dichVuDAO.getAllDichVu();
+        DecimalFormat df = new DecimalFormat("#,###");
+        
         for (DichVu dv : ds) {
-            model.addRow(new Object[] {
-                    dv.getMaDV(),
-                    dv.getTenDV(),
-                    dv.getGiaDV(), 
-                    dv.getLoaiDichVu() != null ? dv.getLoaiDichVu().getMaLoaiDV() : "",
-                    dv.getDonViTinh()  != null ? dv.getDonViTinh().getMaDVT()      : ""
-            });
-        }
-        lamMoiForm();
-        if (sorter == null) sorter = new TableRowSorter<>(tblDichVu.getModel());
-        tblDichVu.setRowSorter(sorter);
-    }
-
-    private void xuLyThem() {
-        Optional<String> loi = kiemTraNhap(true);
-        if (loi.isPresent()) { baoLoi(loi.get()); return; }
-
-        DichVu dv = docForm();
-        if (dichVuDAO.themDichVu(dv)) {
+            String tenLoai = (dv.getLoaiDichVu() != null) ? dv.getLoaiDichVu().getTenLoaiDV() : "";
+            String tenDVT = (dv.getDonViTinh() != null) ? dv.getDonViTinh().getTenDVT() : "";
+            
             model.addRow(new Object[]{
-                    dv.getMaDV(), dv.getTenDV(), dv.getGiaDV(), 
-                    dv.getLoaiDichVu().getMaLoaiDV(), dv.getDonViTinh().getMaDVT()
+                dv.getMaDV(), dv.getTenDV(), df.format(dv.getGiaDV()), tenLoai, tenDVT
             });
-            if (((DefaultComboBoxModel<String>) cboLocLoai.getModel()).getIndexOf(dv.getLoaiDichVu().getMaLoaiDV()) == -1)
-                cboLocLoai.addItem(dv.getLoaiDichVu().getMaLoaiDV());
-            if (((DefaultComboBoxModel<String>) cboLocDVT.getModel()).getIndexOf(dv.getDonViTinh().getMaDVT()) == -1)
-                cboLocDVT.addItem(dv.getDonViTinh().getMaDVT());
+        }
+    }
+    
+    private void filterData() {
+        String tuKhoa = txtSearch.getText().toLowerCase().trim();
+        String loai = cbLocLoai.getSelectedItem().toString();
+        String dvt = cbLocDVT.getSelectedItem().toString();
+        
+        model.setRowCount(0);
+        List<DichVu> ds = dichVuDAO.getAllDichVu();
+        DecimalFormat df = new DecimalFormat("#,###");
 
-            lamMoiForm();
-            thongBao("Đã thêm dịch vụ!");
-        } else {
-            baoLoi("Không thêm được. Kiểm tra mã trùng hoặc kết nối CSDL.");
+        for (DichVu dv : ds) {
+            String tenLoai = (dv.getLoaiDichVu() != null) ? dv.getLoaiDichVu().getTenLoaiDV() : "";
+            String tenDVT = (dv.getDonViTinh() != null) ? dv.getDonViTinh().getTenDVT() : "";
+
+            boolean matchTuKhoa = tuKhoa.isEmpty() || 
+                                  dv.getTenDV().toLowerCase().contains(tuKhoa) ||
+                                  dv.getMaDV().toLowerCase().contains(tuKhoa);
+                                  
+            boolean matchLoai = loai.equals("Tất cả loại") || tenLoai.equals(loai);
+            boolean matchDVT = dvt.equals("Tất cả ĐVT") || tenDVT.equals(dvt);
+
+            if (matchTuKhoa && matchLoai && matchDVT) {
+                model.addRow(new Object[]{
+                    dv.getMaDV(), dv.getTenDV(), df.format(dv.getGiaDV()), tenLoai, tenDVT
+                });
+            }
         }
     }
 
-    private void xuLySua() {
-        int viewRow = tblDichVu.getSelectedRow();
-        if (viewRow < 0) { thongBao("Hãy chọn một dòng để sửa."); return; }
-
-        Optional<String> loi = kiemTraNhap(false);
-        if (loi.isPresent()) { baoLoi(loi.get()); return; }
-
-        DichVu dv = docForm();
-        if (dichVuDAO.suaDichVu(dv)) {
-            int r = tblDichVu.convertRowIndexToModel(viewRow);
-            model.setValueAt(dv.getTenDV(), r, 1);
-            model.setValueAt(dv.getGiaDV(), r, 2); 
-            model.setValueAt(dv.getLoaiDichVu().getMaLoaiDV(), r, 3);
-            model.setValueAt(dv.getDonViTinh().getMaDVT(), r, 4);
-            thongBao("Đã cập nhật dịch vụ!");
-        } else {
-            baoLoi("Cập nhật không thành công.");
+    private void xoaDichVu() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Chọn dịch vụ để xóa");
+            return;
         }
-    }
-
-    private void xuLyXoa() {
-        int viewRow = tblDichVu.getSelectedRow();
-        if (viewRow < 0) { thongBao("Hãy chọn một dòng để xóa."); return; }
-
-        int r = tblDichVu.convertRowIndexToModel(viewRow);
-        String ma = val(r, 0);
-        if (JOptionPane.showConfirmDialog(this, "Xóa dịch vụ " + ma + "?", "Xác nhận",
-                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            if (dichVuDAO.xoaDichVu(ma)) {
-                model.removeRow(r);
-                lamMoiForm();
-                thongBao("Đã xóa dịch vụ!");
+        String maDV = model.getValueAt(row, 0).toString();
+        if (JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn xóa dịch vụ " + maDV + "?", 
+                "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            if(dichVuDAO.xoaDichVu(maDV)) {
+                JOptionPane.showMessageDialog(this, "Xóa thành công!");
+                loadData();
             } else {
-                baoLoi("Xóa không thành công. Dịch vụ có thể đã được sử dụng.");
+                JOptionPane.showMessageDialog(this, "Xóa thất bại!");
             }
         }
     }
 
-    private Optional<String> kiemTraNhap(boolean checkMaTrung) {
-        String ma    = txtMaDV.getText().trim();
-        String ten   = txtTenDV.getText().trim();
-        Object giaO = txtGiaDV.getValue(); 
+    // ================== FORM NHẬP LIỆU (DIALOG) ==================
+    
+    private void openDichVuDialog(DichVu dvEdit) {
+        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), 
+                dvEdit == null ? "Thêm Dịch Vụ Mới" : "Cập Nhật Dịch Vụ", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setSize(600, 450);
+        dialog.setLocationRelativeTo(this);
+        dialog.setLayout(new BorderLayout());
+
+        JTextField dTxtMaDV = new JTextField(); 
+        JTextField dTxtTenDV = new JTextField();
+        JTextField dTxtGia = new JTextField();
         
-        LoaiDichVu ldv = (LoaiDichVu) cboLoaiDV.getSelectedItem();
-        DonViTinh  dvt = (DonViTinh)  cboDVT.getSelectedItem();
+        // Combobox cho Dialog
+        JComboBox<LoaiDichVu> dCbLoai = new JComboBox<>();
+        List<LoaiDichVu> listLoai = loaiDichVuDAO.getAll();
+        for(LoaiDichVu l : listLoai) dCbLoai.addItem(l);
+        dCbLoai.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if(value instanceof LoaiDichVu) setText(((LoaiDichVu)value).getTenLoaiDV());
+                return this;
+            }
+        });
 
-        if (ma.isEmpty() || ten.isEmpty() || giaO == null || ldv == null || dvt == null)
-            return Optional.of("Vui lòng nhập đầy đủ Mã, Tên, Giá, Loại và ĐVT.");
+        JComboBox<DonViTinh> dCbDVT = new JComboBox<>();
+        List<DonViTinh> listDVT = donViTinhDAO.getAll();
+        for(DonViTinh d : listDVT) dCbDVT.addItem(d);
+        dCbDVT.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if(value instanceof DonViTinh) setText(((DonViTinh)value).getTenDVT());
+                return this;
+            }
+        });
 
-        if (giaO instanceof Long) { 
-             if ((long)giaO <= 0) return Optional.of("Giá phải lớn hơn 0.");
-        } else if (giaO instanceof Double) {
-             if ((double)giaO <= 0) return Optional.of("Giá phải lớn hơn 0.");
+        if(dvEdit != null) {
+            dTxtMaDV.setText(dvEdit.getMaDV());
+            dTxtTenDV.setText(dvEdit.getTenDV());
+            dTxtGia.setText(String.format("%.0f", dvEdit.getGiaDV()));
+            
+            // Chọn đúng item
+            for(int i=0; i<dCbLoai.getItemCount(); i++) {
+                if(dCbLoai.getItemAt(i).getMaLoaiDV().equals(dvEdit.getLoaiDichVu().getMaLoaiDV())) {
+                    dCbLoai.setSelectedIndex(i); break;
+                }
+            }
+            for(int i=0; i<dCbDVT.getItemCount(); i++) {
+                if(dCbDVT.getItemAt(i).getMaDVT().equals(dvEdit.getDonViTinh().getMaDVT())) {
+                    dCbDVT.setSelectedIndex(i); break;
+                }
+            }
+            dTxtMaDV.setEditable(false); 
         } else {
-            return Optional.of("Giá không hợp lệ.");
+             // dTxtMaDV.setText("DV...");
         }
 
-        if (!ma.matches("DV\\d{3}"))
-             return Optional.of("Mã dịch vụ phải theo định dạng DVxxx (ví dụ: DV001).");
-        
-        if (checkMaTrung) {
-            if (dichVuDAO.timDichVuTheoMa(ma) != null)
-                 return Optional.of("Mã dịch vụ đã tồn tại trong CSDL.");
-        }
-        return Optional.empty();
-    }
+        JPanel pnlForm = new JPanel(new GridBagLayout());
+        pnlForm.setBackground(Color.WHITE);
+        pnlForm.setBorder(new EmptyBorder(20, 30, 20, 30));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
 
-    private DichVu docForm() {
-        double gia = ((Number) txtGiaDV.getValue()).doubleValue();
-        
-        LoaiDichVu ldv = (LoaiDichVu) cboLoaiDV.getSelectedItem();
-        DonViTinh  dvt = (DonViTinh)  cboDVT.getSelectedItem();
-        return new DichVu(
-                txtMaDV.getText().trim(),
-                txtTenDV.getText().trim(),
-                gia,
-                ldv, dvt
-        );
-    }
+        int y = 0;
+        addFormRow(pnlForm, gbc, y++, "Mã Dịch Vụ:", dTxtMaDV);
+        addFormRow(pnlForm, gbc, y++, "Tên Dịch Vụ:", dTxtTenDV);
+        addFormRow(pnlForm, gbc, y++, "Giá (VNĐ):", dTxtGia);
+        addFormRow(pnlForm, gbc, y++, "Loại Dịch Vụ:", dCbLoai);
+        addFormRow(pnlForm, gbc, y++, "Đơn Vị Tính:", dCbDVT);
 
-    private void lamMoiForm() {
-        txtMaDV.setText(""); txtTenDV.setText(""); 
-        txtGiaDV.setValue(0.0); 
+        JPanel pnlBtn = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        pnlBtn.setBackground(new Color(249, 250, 251));
         
-        if (cboLoaiDV.getItemCount() > 0) cboLoaiDV.setSelectedIndex(0);
-        if (cboDVT.getItemCount() > 0)    cboDVT.setSelectedIndex(0);
-        txtMaDV.setEnabled(true);
-        tblDichVu.clearSelection();
-        txtMaDV.requestFocus();
-    }
-
-    private void chonComboTheoMa(JComboBox<?> combo, String ma) {
-        for (int i = 0; i < combo.getItemCount(); i++) {
-            Object it = combo.getItemAt(i);
-            if (it instanceof LoaiDichVu ldv && ldv.getMaLoaiDV().equalsIgnoreCase(ma)) {
-                combo.setSelectedIndex(i); return;
+        JButton btnHuy = new JButton("Hủy");
+        btnHuy.addActionListener(e -> dialog.dispose());
+        
+        JButton btnLuu = new JButton("Lưu");
+        btnLuu.setBackground(PRIMARY);
+        btnLuu.setForeground(Color.WHITE);
+        
+        btnLuu.addActionListener(e -> {
+            if(dTxtTenDV.getText().isEmpty() || dTxtGia.getText().isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Vui lòng nhập Tên và Giá!");
+                return;
             }
-            if (it instanceof DonViTinh dvt && dvt.getMaDVT().equalsIgnoreCase(ma)) {
-                combo.setSelectedIndex(i); return;
+            try {
+                String ma = dTxtMaDV.getText().trim();
+                String ten = dTxtTenDV.getText().trim();
+                double gia = Double.parseDouble(dTxtGia.getText().replace(",", "").trim());
+                LoaiDichVu ldv = (LoaiDichVu) dCbLoai.getSelectedItem();
+                DonViTinh dvt = (DonViTinh) dCbDVT.getSelectedItem();
+
+                DichVu dvNew = new DichVu(ma, ten, gia, ldv, dvt);
+
+                if(dvEdit == null) { // THÊM
+                    if(dichVuDAO.themDichVu(dvNew)) {
+                        JOptionPane.showMessageDialog(dialog, "Thêm thành công!");
+                        loadData();
+                        dialog.dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(dialog, "Thêm thất bại (Trùng mã?)");
+                    }
+                } else { // SỬA
+                    if(dichVuDAO.suaDichVu(dvNew)) {
+                        JOptionPane.showMessageDialog(dialog, "Cập nhật thành công!");
+                        loadData();
+                        dialog.dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(dialog, "Cập nhật thất bại!");
+                    }
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dialog, "Lỗi dữ liệu: " + ex.getMessage());
             }
-        }
+        });
+
+        pnlBtn.add(btnHuy);
+        pnlBtn.add(btnLuu);
+
+        dialog.add(pnlForm, BorderLayout.CENTER);
+        dialog.add(pnlBtn, BorderLayout.SOUTH);
+        dialog.setVisible(true);
     }
 
-    private String val(int r, int c) {
-        Object v = model.getValueAt(r, c);
-        if (c == 2 && v instanceof Double) {
-             return String.format("%,.0f", (Double)v);
-        }
-        return v == null ? "" : v.toString();
+    private void addFormRow(JPanel p, GridBagConstraints gbc, int y, String label, JComponent comp) {
+        gbc.gridy = y;
+        gbc.gridx = 0; gbc.weightx = 0; p.add(new JLabel(label), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; 
+        comp.setPreferredSize(new Dimension(250, 35));
+        comp.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        p.add(comp, gbc);
     }
 
-    private void baoLoi(String m){ JOptionPane.showMessageDialog(this, m, "Lỗi", JOptionPane.ERROR_MESSAGE); }
-    private void thongBao(String m){ JOptionPane.showMessageDialog(this, m, "Thông báo", JOptionPane.INFORMATION_MESSAGE); }
+    private JButton createModernButton(String text, Color bg, Color hover) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(bg);
+        btn.setBorder(new EmptyBorder(10, 20, 10, 20));
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) { btn.setBackground(hover); }
+            public void mouseExited(MouseEvent e) { btn.setBackground(bg); }
+        });
+        return btn;
+    }
+    
+    private void styleComboBox(JComboBox box) {
+        box.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        box.setBackground(BACKGROUND);
+        box.setPreferredSize(new Dimension(150, 38));
+    }
 }
