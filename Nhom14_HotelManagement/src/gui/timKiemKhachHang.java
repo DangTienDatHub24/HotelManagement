@@ -1,461 +1,291 @@
 package gui;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-
-import DAO.DichVu_DAO;
-import DAO.Login_DAO;
+import javax.swing.table.JTableHeader;
 import DAO.QuanLyKhachHang_DAO;
 import connectDB.ConnectDB;
 import entity.KhachHang;
 
 import java.awt.*;
 import java.awt.event.*;
-import java.util.ArrayList;
 import java.util.List;
 
-public class timKiemKhachHang extends JFrame {
+public class timKiemKhachHang extends JPanel {
+
     private JTextField txtTuKhoa;
     private JRadioButton rdoSDT, rdoCCCD;
     private JButton btnTimKiem, btnLamMoi;
     private JTable tblKetQua;
-    private JLabel lblTuKhoa;
     private DefaultTableModel model;
     private QuanLyKhachHang_DAO qlKhachHang_dao;
-	private JMenuBar menubar;
-	private JMenu hethong;
-	private JMenu danhmuc;
-	private JMenu timkiem;
-	private JMenu thongke;
-	private JMenu xuly;
-	private JMenuItem itemtrangchu;
-	private JMenuItem itemtaikhoan;
-	private JMenuItem itemtrogiup;
-	private JMenuItem itemdangxuat;
-	private JMenuItem itemthoat;
-	private JMenuItem itemqlphong;
-	private JMenuItem itemqlkhachhang;
-	private JMenuItem itemqlnhanvien;
-	private JMenuItem itemqldichvu;
-	private JMenuItem itemkhuyenmai;
-	private JMenuItem itemphieudatphong;
-	private JMenuItem itemdatphong;
-	private JMenuItem itemhoadon;
-	private JMenuItem itemkhachhang;
-	private JMenuItem itemDoanhThu;
-
-	private ImageIcon imghethong;
-	private ImageIcon imgdanhmuc;
-	private ImageIcon imgtimkiem;
-	private ImageIcon imgthongke;
-	private ImageIcon imgxuly;
-	private ImageIcon imgPhong;
-	private ImageIcon imgKhachHang;
-	private ImageIcon imgNhanVien;
-	private ImageIcon imgDichVu;
-	private ImageIcon imgKhuyenMai;
-	private ImageIcon imgDatPhong;
-	private ImageIcon imgHoaDon;
-	private ImageIcon imgDoanhThu;
-	private ImageIcon imgThongKeKH;
-	private ImageIcon imgPhieuDatPhong;
-	private ImageIcon imgTrangChu;
-	private ImageIcon imgTaiKhoan;
-	private ImageIcon imgTroGiup;
-	private ImageIcon imgDangXuat;
-	private ImageIcon imgThoat;
-	private JMenuItem itemtimkiemkhachhang;
-	private JMenuItem itemtimkiemnhanvien;
-	private JMenuItem itemdatdichvu;
-	private Login_DAO login_dao;
-	 private DichVu_DAO dv_dao;
 
     public timKiemKhachHang() {
-        setTitle("Tìm kiếm khách hàng");
-        setSize(600, 400);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
-        
-        //--- Kết nối DB
-    	ConnectDB.getInstance().connect();
-    	
-    	qlKhachHang_dao = new QuanLyKhachHang_DAO();
-    	dv_dao = new DichVu_DAO();
-    	
-    	// ===== Khai báo hình ảnh cho menu chính =====
-    			imghethong = new ImageIcon(getClass().getResource("/icon/hethong.png"));
-    			imgdanhmuc = new ImageIcon(getClass().getResource("/icon/danhmuc.png"));
-    			imgtimkiem = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
-    			imgthongke = new ImageIcon(getClass().getResource("/icon/thongke.png"));
-    			imgxuly    = new ImageIcon(getClass().getResource("/icon/xuly.png"));
+        setLayout(new BorderLayout(15, 15));
+        setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+        setBackground(new Color(245, 247, 250));
 
-    			// ===== Khai báo hình ảnh cho menu con =====
-    			// Hệ thống
-    			imgTrangChu = new ImageIcon(getClass().getResource("/icon/trangchu.png"));
-    			imgTaiKhoan = new ImageIcon(getClass().getResource("/icon/taikhoan.png"));
-    			imgTroGiup  = new ImageIcon(getClass().getResource("/icon/trogiup.png"));
-    			imgDangXuat = new ImageIcon(getClass().getResource("/icon/dangxuat.png"));
-    			imgThoat    = new ImageIcon(getClass().getResource("/icon/thoat.png"));
+        // Kết nối DB
+        ConnectDB.getInstance().connect();
+        qlKhachHang_dao = new QuanLyKhachHang_DAO();
 
-    			// Danh mục
-    			imgPhong     = new ImageIcon(getClass().getResource("/icon/phong.png"));
-    			imgKhachHang = new ImageIcon(getClass().getResource("/icon/khachhang.png"));
-    			imgNhanVien  = new ImageIcon(getClass().getResource("/icon/nhanvien.png"));
-    			imgDichVu    = new ImageIcon(getClass().getResource("/icon/dichvu.png"));
-    			imgKhuyenMai = new ImageIcon(getClass().getResource("/icon/khuyenmai.png"));
+        // ----------------- Phần tìm kiếm -----------------
+        JPanel pnlTimKiem = new JPanel(new GridBagLayout());
+        pnlTimKiem.setBackground(Color.WHITE);
+        pnlTimKiem.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(20, 25, 20, 25)));
 
-    			// Tìm kiếm
-    			imgPhieuDatPhong = new ImageIcon(getClass().getResource("/icon/phieudatphong.png"));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.anchor = GridBagConstraints.WEST;
 
-    			// Xử lý
-    			imgDatPhong = new ImageIcon(getClass().getResource("/icon/datphong.png"));
-    			imgHoaDon   = new ImageIcon(getClass().getResource("/icon/hoadon.png"));
+        // Tiêu đề
+        JLabel lblTitle = new JLabel("Tìm kiếm khách hàng");
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        lblTitle.setForeground(new Color(33, 150, 243));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 4;
+        gbc.anchor = GridBagConstraints.CENTER;
+        pnlTimKiem.add(lblTitle, gbc);
 
-    			// Thống kê
-    			imgDoanhThu  = new ImageIcon(getClass().getResource("/icon/doanhthu.png"));
-    			imgThongKeKH = new ImageIcon(getClass().getResource("/icon/tkkhachhang.png"));
+        // Từ khóa
+        gbc.gridy = 1;
+        gbc.gridwidth = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        pnlTimKiem.add(new JLabel("Từ khóa:"), gbc);
 
-    			
-    			
+        txtTuKhoa = new JTextField(25);
+        txtTuKhoa.setFont(new Font("Segoe UI", Font.PLAIN, 18));
+        txtTuKhoa.setPreferredSize(new Dimension(420, 48));
+        txtTuKhoa.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(180, 180, 180), 1),
+                BorderFactory.createEmptyBorder(10, 15, 10, 15)));
 
-    			//menu
-    			hethong = new JMenu("Hệ thống");
-    			hethong.setIcon(resizeIcon(imghethong, 20, 20));
-    			danhmuc = new JMenu("Danh mục");
-    			danhmuc.setIcon(resizeIcon(imgdanhmuc,20, 20));
-    			timkiem = new JMenu("Tìm kiếm");
-    			timkiem.setIcon(resizeIcon(imgtimkiem,20, 20));
-    			thongke = new JMenu("Thống kê");
-    			thongke.setIcon(resizeIcon(imgthongke,20, 20));
-    			xuly = new JMenu("Xử lý");
-    			xuly.setIcon(resizeIcon(imgxuly,20, 20));
-    			//menuItem
-    			//hethong
-    			itemtrangchu = new JMenuItem("Trang chủ", resizeIcon(imgTrangChu, 20, 20));
-    			itemtaikhoan = new JMenuItem("Tài khoản", resizeIcon(imgTaiKhoan, 20, 20));
-    			itemtrogiup = new JMenuItem("Trợ giúp", resizeIcon(imgTroGiup, 20, 20));
-    			itemdangxuat = new JMenuItem("Đăng xuất", resizeIcon(imgDangXuat, 20, 20));
-    			itemthoat = new JMenuItem("Thoát", resizeIcon(imgThoat, 16, 16));
-    			//danhmuc
-    			itemqlphong = new JMenuItem("Quản lý phòng", resizeIcon(imgPhong, 20, 20));
-    			itemqlkhachhang = new JMenuItem("Quản lý khách hàng", resizeIcon(imgKhachHang, 20, 20));
-    			itemqlnhanvien = new JMenuItem("Quản lý nhân viên", resizeIcon(imgNhanVien, 20, 20));
-    			itemqldichvu = new JMenuItem("Quản lý dịch vụ", resizeIcon(imgDichVu, 20, 20));
-    			itemkhuyenmai = new JMenuItem("Khuyến mãi", resizeIcon(imgKhuyenMai, 20, 20));
-    			//timkiem
-    			itemphieudatphong = new JMenuItem("phiếu đặt phòng", resizeIcon(imgPhieuDatPhong, 20, 20));
-    			itemtimkiemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgKhachHang, 20, 20));		
-    			itemtimkiemnhanvien = new JMenuItem("Nhân viên",resizeIcon(imgNhanVien, 20, 20));
-    			//xuly
-    			itemdatphong = new JMenuItem("Đặt phòng", resizeIcon(imgDatPhong, 20, 20));
-    			itemhoadon = new JMenuItem("Hóa đơn", resizeIcon(imgHoaDon, 20, 20));
-    			itemdatdichvu = new JMenuItem("Đặt dịch vụ",resizeIcon(imgDichVu, 20, 20));
-    			//thongke
-    			itemDoanhThu = new JMenuItem("Doanh thu",resizeIcon(imgDatPhong, 20, 20));
-    			
-    		
-    			itemkhachhang = new JMenuItem("Khách hàng");
-    			itemkhachhang = new JMenuItem("Khách hàng",resizeIcon(imgThongKeKH , 20, 20));
-    		
-    			
-    			
-    			hethong.add(itemtrangchu);
-    			hethong.add(itemtaikhoan);
-    			hethong.add(itemtrogiup);
-    			hethong.add(itemdangxuat);
-    			hethong.add(itemthoat);
-    			
-    			danhmuc.add(itemqlphong);
-    			danhmuc.add(itemqlkhachhang);
-    			danhmuc.add(itemqlnhanvien);
-    			danhmuc.add(itemqldichvu);
-    			danhmuc.add(itemkhuyenmai);
-    			
-    			timkiem.add(itemphieudatphong);
-    			timkiem.add(itemtimkiemkhachhang);
-    			timkiem.add(itemtimkiemnhanvien);
-    			
-    			xuly.add(itemdatphong);
-    			xuly.add(itemhoadon);
-    			xuly.add(itemdatdichvu);
-    			
-    			
-    			thongke.add(itemDoanhThu);
-    			thongke.add(itemkhachhang);
-    			
-    			//menubar
-    			menubar = new JMenuBar();
-    			menubar.setPreferredSize(new Dimension(0, 35));
-    			menubar.add(hethong);
-    			menubar.add(danhmuc);
-    			menubar.add(timkiem);
-    			menubar.add(xuly);
-    			menubar.add(thongke);
-    			menubar.add(Box.createRigidArea(new Dimension(1100, 0)));
+        // Placeholder
+        String placeholder = "Nhập số điện thoại hoặc CCCD...";
+        txtTuKhoa.setText(placeholder);
+        txtTuKhoa.setForeground(Color.GRAY);
 
-    			Image imgnhanvien = imgNhanVien.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
-    			ImageIcon iconNhanVien = new ImageIcon(imgnhanvien);
-    			
-    			
-    			String tenNV = login.tenNhanVien;
-    			String chucVu = login.chucVu;
-    			if (!chucVu.equalsIgnoreCase("Quản lý")) {
-    				itemtimkiemnhanvien.hide();
-    				itemqlnhanvien.hide();
-    			}
-    			JLabel lblNhanVien = new JLabel(chucVu+": "+ tenNV, iconNhanVien, JLabel.LEFT);
-    			lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
+        txtTuKhoa.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (txtTuKhoa.getText().equals(placeholder)) {
+                    txtTuKhoa.setText("");
+                    txtTuKhoa.setForeground(Color.BLACK);
+                }
+            }
 
-    			menubar.add(lblNhanVien);
-    			setJMenuBar(menubar);
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (txtTuKhoa.getText().isEmpty()) {
+                    txtTuKhoa.setForeground(Color.GRAY);
+                    txtTuKhoa.setText(placeholder);
+                }
+            }
+        });
 
-    			
-    			
-    			
-    			// Tạo font chữ to hơn
-    			Font menuFont = new Font("Arial", Font.BOLD, 16);
-    			Font itemFont = new Font("Arial", Font.PLAIN, 16);
+        gbc.gridx = 1;
+        gbc.gridwidth = 2;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        pnlTimKiem.add(txtTuKhoa, gbc);
 
-    			// Áp dụng cho menu chính
-    			hethong.setFont(menuFont);
-    			danhmuc.setFont(menuFont);
-    			timkiem.setFont(menuFont);
-    			thongke.setFont(menuFont);
-    			xuly.setFont(menuFont);
+        // Icon tìm kiếm nhỏ gọn
+        txtTuKhoa.setLayout(new BorderLayout());
+        ImageIcon searchIcon = new ImageIcon(getClass().getResource("/icon/timkiem.png"));
+        JLabel iconSearch = new JLabel(resizeIcon(searchIcon, 24, 24));
+        if (iconSearch.getIcon() == null) {
+            iconSearch.setText("🔍");
+            iconSearch.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        }
+        iconSearch.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
+        txtTuKhoa.add(iconSearch, BorderLayout.EAST);
 
-    			// Áp dụng cho menu item
-    			itemtrangchu.setFont(itemFont);
-    			itemtaikhoan.setFont(itemFont);
-    			itemtrogiup.setFont(itemFont);
-    			itemdangxuat.setFont(itemFont);
-    			itemthoat.setFont(itemFont);
+        // Radio buttons
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        pnlTimKiem.add(new JLabel("Tìm theo:"), gbc);
 
-    			itemqlphong.setFont(itemFont);
-    			itemqlkhachhang.setFont(itemFont);
-    			itemqlnhanvien.setFont(itemFont);
-    			itemqldichvu.setFont(itemFont);
-    			itemkhuyenmai.setFont(itemFont);
-
-    			itemphieudatphong.setFont(itemFont);
-    			itemtimkiemkhachhang.setFont(itemFont);
-    			itemtimkiemnhanvien.setFont(itemFont);
-    			
-    			itemdatphong.setFont(itemFont);
-    			itemhoadon.setFont(itemFont);
-    			itemdatdichvu.setFont(itemFont);
-
-    			itemDoanhThu.setFont(itemFont);
-
-    			itemkhachhang.setFont(itemFont);
-    			
-    			
-    			itemdangxuat.addActionListener(e->{
-    				dispose();
-    				new login().setVisible(true);
-    				
-    			});
-    			
-    			itemthoat.addActionListener(e->{
-    				if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-    				        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-    					System.exit(0);
-    				}
-    			});
-    			
-    		
-    			
-    			itemdangxuat.addActionListener(e->{
-    				dispose();
-    				new login().setVisible(true);
-    				
-    			});
-    			
-    			itemthoat.addActionListener(e->{
-    				if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
-    				        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-    					System.exit(0);
-    				}
-    			});
-//    			itemdatphong.addActionListener(e->{
-//    				dispose();
-//    				new quanLyDatPhong().setVisible(true);
-//    			});
-    			itemtrangchu.addActionListener(e->{
-    				dispose();
-    				new trangChu().setVisible(true);
-    			});
-    			itemqlphong.addActionListener(e->{
-    				dispose();
-    				new quanLyPhong().setVisible(true);
-    			});
-    			itemqlkhachhang.addActionListener(e->{
-    				dispose();
-    				new quanLyKhachHang().setVisible(true);
-    			});
-    			itemdatphong.addActionListener(e->{
-    				dispose();
-    		        new quanLyDatPhong().setVisible(true);
-    			});
-    			itemtrangchu.addActionListener(e->{
-    				dispose();
-    				new trangChu().setVisible(true);
-    			});
-    			
-    			itemkhachhang.addActionListener(e->{
-    				dispose();
-    				new quanLyKhachHang().setVisible(true);
-    			});
-    			itemDoanhThu.addActionListener(e->{
-    				dispose();
-    				new thongKe().setVisible(true);
-    			});
-    			itemtimkiemkhachhang.addActionListener(e->{
-    				dispose();
-    				new timKiemKhachHang().setVisible(true);
-    			});
-    			itemqlnhanvien.addActionListener(e->{
-    				dispose();
-    				new quanlyNhanVien().setVisible(true);
-    			});
-    			itemqldichvu.addActionListener(e->{
-    				dispose();
-    				new quanlyDV(dv_dao).setVisible(true);
-    			});
- 
-
-        // Panel tìm kiếm
-        JPanel pnlTimKiem = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        txtTuKhoa = new JTextField(20);
         rdoSDT = new JRadioButton("Số điện thoại", true);
         rdoCCCD = new JRadioButton("Số CCCD");
         ButtonGroup group = new ButtonGroup();
         group.add(rdoSDT);
         group.add(rdoCCCD);
-        btnTimKiem = new JButton("Tìm kiếm");
-        btnLamMoi = new JButton("Làm mới");
-        
-        
 
-        pnlTimKiem.add(lblTuKhoa = new JLabel("Nhập từ khóa:"));
-        lblTuKhoa.setFont(new Font("Arial", Font.PLAIN, 20));
-        pnlTimKiem.add(txtTuKhoa);
-        txtTuKhoa.setPreferredSize(new Dimension(400,50));
-        txtTuKhoa.setMaximumSize(new Dimension(400,50));
-        txtTuKhoa.setMinimumSize(new Dimension(400,50));
-        txtTuKhoa.setFont(new Font("Arial", Font.BOLD, 25));
-        pnlTimKiem.add(rdoSDT);
-        pnlTimKiem.add(rdoCCCD);
-        pnlTimKiem.add(btnTimKiem);
-        pnlTimKiem.add(btnLamMoi);
+        JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 25, 0));
+        radioPanel.setBackground(Color.WHITE);
+        radioPanel.add(rdoSDT);
+        radioPanel.add(rdoCCCD);
+        gbc.gridx = 1;
+        gbc.gridwidth = 2;
+        pnlTimKiem.add(radioPanel, gbc);
 
-        // Bảng kết quả
+        // Nút
+        btnTimKiem = createStyledButton("Tìm kiếm", new Color(33, 150, 243));
+        btnLamMoi = createStyledButton("Làm mới", new Color(156, 39, 176));
+
+        gbc.gridy = 3;
+        gbc.gridx = 1;
+        gbc.gridwidth = 1;
+        gbc.fill = GridBagConstraints.NONE;
+        pnlTimKiem.add(btnTimKiem, gbc);
+
+        gbc.gridx = 2;
+        pnlTimKiem.add(btnLamMoi, gbc);
+
+        // ----------------- Bảng kết quả -----------------
         String[] cols = {"Mã KH", "Họ tên", "SĐT", "CCCD", "Email"};
         model = new DefaultTableModel(cols, 0);
         tblKetQua = new JTable(model);
-        JScrollPane scrollPane = new JScrollPane(tblKetQua);
-        List<KhachHang> dskh = qlKhachHang_dao.getAll();
-        for (KhachHang kh : dskh) {
-            model.addRow(new Object[]{
-                kh.getMaKH(),
-                kh.getHoTen(),
-                kh.getSoDienThoai(),
-                kh.getSoCCCD(),
-                kh.getEmail()
-            });
-        }
-        
-        tblKetQua.setFont(new Font("Arial", Font.PLAIN, 18));
-        tblKetQua.setRowHeight(30); 
+        tblKetQua.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        tblKetQua.setRowHeight(38);
         tblKetQua.setDefaultEditor(Object.class, null);
+        tblKetQua.setShowGrid(true);
+        tblKetQua.setGridColor(new Color(230, 230, 230));
 
+        JTableHeader header = tblKetQua.getTableHeader();
+        header.setBackground(new Color(33, 150, 243));
+        header.setForeground(Color.WHITE);
+        header.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        header.setReorderingAllowed(false);
 
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+        for (int i = 0; i < tblKetQua.getColumnCount(); i++) {
+            tblKetQua.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
+        }
+
+        tblKetQua.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                int row = tblKetQua.rowAtPoint(e.getPoint());
+                if (row >= 0) {
+                    tblKetQua.setRowSelectionInterval(row, row);
+                }
+            }
+        });
+
+        JScrollPane scrollPane = new JScrollPane(tblKetQua);
+        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
+
+        // Thêm vào panel chính
         add(pnlTimKiem, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Sự kiện tìm kiếm
+        // Tải dữ liệu ban đầu
+        loadAllKhachHang();
+
+        // Sự kiện
         btnTimKiem.addActionListener(e -> timKiemKhachHang());
-        btnLamMoi.addActionListener(e-> load());
-    }
-    
-    private void load() {
-    	model.setRowCount(0);
-    	 List<KhachHang> kh = qlKhachHang_dao.getAll();
-    	 for (KhachHang k : kh) {
-             model.addRow(new Object[]{
-                 k.getMaKH(),
-                 k.getHoTen(),
-                 k.getSoDienThoai(),
-                 k.getSoCCCD(),
-                 k.getEmail()
-             });
-    	 }
-    	 txtTuKhoa.setText("");
-    	 rdoSDT.setSelected(true);
-
+        btnLamMoi.addActionListener(e -> loadAllKhachHang());
     }
 
+    // Hàm resize icon
+    private ImageIcon resizeIcon(ImageIcon icon, int width, int height) {
+        if (icon == null || icon.getImage() == null) return null;
+        Image img = icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        return new ImageIcon(img);
+    }
+
+    // Tải toàn bộ khách hàng
+    private void loadAllKhachHang() {
+        model.setRowCount(0);
+        List<KhachHang> list = qlKhachHang_dao.getAll();
+        for (KhachHang kh : list) {
+            model.addRow(new Object[]{
+                    kh.getMaKH(),
+                    kh.getHoTen(),
+                    kh.getSoDienThoai(),
+                    kh.getSoCCCD(),
+                    kh.getEmail()
+            });
+        }
+        txtTuKhoa.setText("");
+        txtTuKhoa.setForeground(Color.GRAY);
+        txtTuKhoa.setText("Nhập số điện thoại hoặc CCCD...");
+        rdoSDT.setSelected(true);
+    }
+
+    // Tìm kiếm
     private void timKiemKhachHang() {
         String tuKhoa = txtTuKhoa.getText().trim();
-        if (tuKhoa.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng nhập từ khóa tìm kiếm!");
+        String placeholder = "Nhập số điện thoại hoặc CCCD...";
+
+        if (tuKhoa.isEmpty() || tuKhoa.equals(placeholder)) {
+            JOptionPane.showMessageDialog(this, "Vui lòng nhập từ khóa!", "Thông báo", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-      
+        model.setRowCount(0);
+
+        KhachHang khachHang = null;
         if (rdoSDT.isSelected()) {
             if (!tuKhoa.matches("^0\\d{9}$")) {
-                JOptionPane.showMessageDialog(this, "Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0!");
+                JOptionPane.showMessageDialog(this, "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0!", "Lỗi", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            model.setRowCount(0);
-            KhachHang khachHang = qlKhachHang_dao.getKHTheoSDT(tuKhoa);
-            if (khachHang == null) {
-                JOptionPane.showMessageDialog(this, "Không tìm thấy khách hàng!");
-                return;
-            }
-            model.addRow(new Object[]{
-                khachHang.getMaKH(),
-                khachHang.getHoTen(),
-                khachHang.getSoDienThoai(),
-                khachHang.getSoCCCD(),
-                khachHang.getEmail()
-            });
-
-            
-        } else if (rdoCCCD.isSelected()) {
+            khachHang = qlKhachHang_dao.getKHTheoSDT(tuKhoa);
+        } else {
             if (!tuKhoa.matches("^\\d{12}$")) {
-                JOptionPane.showMessageDialog(this, "Số CCCD phải có đúng 12 chữ số!");
+                JOptionPane.showMessageDialog(this, "Số CCCD phải có đúng 12 chữ số!", "Lỗi", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            model.setRowCount(0);
-            KhachHang khachHang = qlKhachHang_dao.getKHTheoCCCD(tuKhoa);
-            if (khachHang == null) {
-                JOptionPane.showMessageDialog(this, "Không tìm thấy khách hàng!");
-                return;
-            }
-            model.addRow(new Object[]{
-                khachHang.getMaKH(),
-                khachHang.getHoTen(),
-                khachHang.getSoDienThoai(),
-                khachHang.getSoCCCD(),
-                khachHang.getEmail()
-            });
-
+            khachHang = qlKhachHang_dao.getKHTheoCCCD(tuKhoa);
         }
 
-     
+        if (khachHang == null) {
+            JOptionPane.showMessageDialog(this, "Không tìm thấy khách hàng!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        model.addRow(new Object[]{
+                khachHang.getMaKH(),
+                khachHang.getHoTen(),
+                khachHang.getSoDienThoai(),
+                khachHang.getSoCCCD(),
+                khachHang.getEmail()
+        });
     }
 
+    // Nút đẹp
+    private JButton createStyledButton(String text, Color bgColor) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        btn.setPreferredSize(new Dimension(160, 48));
+        btn.setBackground(bgColor);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
+        btn.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                btn.setBackground(bgColor.darker());
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                btn.setBackground(bgColor);
+            }
+        });
+        return btn;
+    }
+
+    // Để test nhanh
     public static void main(String[] args) {
-        new timKiemKhachHang().setVisible(true);
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Quản lý khách hàng");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(1100, 750);
+            frame.setLocationRelativeTo(null);
+
+            frame.add(new timKiemKhachHang());
+            frame.setVisible(true);
+        });
     }
-    
-	private ImageIcon resizeIcon(ImageIcon originalIcon, int width, int height) {
-	    if (originalIcon == null) return null; 
-	    Image img = originalIcon.getImage();
-	    Image newImg = img.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-	    return new ImageIcon(newImg);
-	}
 }

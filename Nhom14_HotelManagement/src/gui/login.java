@@ -2,11 +2,13 @@ package gui;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.time.LocalDate;
 
 import javax.swing.*;
 
 import DAO.Login_DAO;
 import connectDB.ConnectDB;
+import entity.ChucVu;
 import entity.NhanVien;
 
 public class login extends JFrame implements ActionListener, KeyListener {
@@ -17,6 +19,13 @@ public class login extends JFrame implements ActionListener, KeyListener {
 	public static String tenNhanVien;
 	public static String chucVu;
 	public static String maNhanVien;
+	public static LocalDate ngaySinh;
+	public static String gioiTinh;
+	public static String soDienThoai;
+	public static String soCCCD;
+	public static String tenDangNhap;
+	public static String diaChi;
+	public static String queQuan;
 
 	public login() {
 		setTitle("Khách Sạn Minh Tâm - Đăng Nhập");
@@ -213,6 +222,13 @@ public class login extends JFrame implements ActionListener, KeyListener {
 			tenNhanVien = nv.getHoTen();
 			chucVu = nv.getChucVu().getTenChucVu();
 			maNhanVien = nv.getMaNV();
+			ngaySinh = nv.getNgaySinh()	;	
+			gioiTinh = nv.getGioiTinh();
+			soDienThoai = nv.getSoDienThoai();
+			soCCCD = nv.getSoCCCD();
+			tenDangNhap = nv.getTenDangNhap();
+			diaChi = nv.getDiaChi();
+			queQuan = nv.getQueQuan();
 			return true;
 		}
 

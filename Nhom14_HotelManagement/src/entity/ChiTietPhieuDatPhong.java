@@ -8,18 +8,20 @@ public class ChiTietPhieuDatPhong {
 	private Phong phong;
 	private LocalDateTime ngayNhanPhong;
 	private LocalDateTime ngayTraPhong;
+	private double tienCoc;
 	
 	public ChiTietPhieuDatPhong() {
-		this(null,null,LocalDateTime.now().minusDays(1),LocalDateTime.now());
+		this(null,null,LocalDateTime.now().minusDays(1),LocalDateTime.now(),0.0);
 	}
 
 	public ChiTietPhieuDatPhong(PhieuDatPhong phieuDatPhong,Phong phong, LocalDateTime ngayNhanPhong,
-			LocalDateTime ngayTraPhong) {
+			LocalDateTime ngayTraPhong,double tienCoc) {
 		super();
 		this.phieuDatPhong = phieuDatPhong;
 		this.phong = phong;
 		this.ngayNhanPhong = ngayNhanPhong;
 		this.ngayTraPhong = ngayTraPhong;
+		this.tienCoc = tienCoc;
 	}
 
 	public PhieuDatPhong getPhieuDatPhong() {
@@ -56,10 +58,17 @@ public class ChiTietPhieuDatPhong {
 		this.ngayTraPhong = ngayTraPhong;
 	}
 
+	public double getTienCoc() {
+		return tienCoc;
+	}
+
+	public void setTienCoc(double tienCoc) {
+		this.tienCoc = tienCoc;
+	}
 	@Override
 	public String toString() {
 		return "ChiTietPhieuDatPhong [phieuDatPhong=" + phieuDatPhong + ", phong=" + phong + ", ngayNhanPhong="
-				+ ngayNhanPhong + ", ngayTraPhong=" + ngayTraPhong + "]";
+				+ ngayNhanPhong + ", ngayTraPhong=" + ngayTraPhong + ", tienCoc=" + tienCoc + "]";
 	}
 	
 	

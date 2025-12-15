@@ -1,289 +1,266 @@
 package gui;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.Font;
+import java.awt.geom.Rectangle2D;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.text.NumberFormat;
+import java.time.YearMonth;
 import java.util.*;
 
 import DAO.HoaDon_DAO;
-// Không cần import DichVu_DAO, Login_DAO nếu không dùng
+
+import org.jfree.chart.*;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.labels.*;
+import org.jfree.chart.plot.*;
+import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.chart.title.TextTitle;
+import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.chart.ui.*;
+
+import com.itextpdf.awt.DefaultFontMapper;
+import com.itextpdf.text.*;
+import com.itextpdf.text.pdf.*;
 
 public class thongKe extends JPanel {
-    private HoaDon_DAO hoaDonDAO = new HoaDon_DAO();
-    private JComboBox<Integer> cboNamNgay, cboThangNgay; // Đổi tên để dễ quản lý
-    private JComboBox<Integer> cboNamThang;
-    private JPanel pnlBieuDoNgay;
-    private JPanel pnlBieuDoThang;
-    private JTabbedPane tabPane;
 
-    // --- XÓA HẾT CÁC KHAI BÁO BIẾN JMENU/JMENUITEM/ICON VÌ ĐÃ CÓ Ở TRANG CHỦ ---
-    // private JMenuBar menubar; ...
+    private final HoaDon_DAO hoaDonDAO = new HoaDon_DAO();
+
+    private JComboBox<Integer> cboNamNgay, cboThangNgay, cboNamThang;
+    private ChartPanel chartPanelNgay, chartPanelThang, chartPanelNam;
+
+    private final NumberFormat vndFormat =
+            NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
 
     public thongKe() {
-        // Cấu hình Panel chính
         setLayout(new BorderLayout(15, 15));
-        setBackground(new Color(245, 248, 252));
-        setBorder(new EmptyBorder(15, 15, 15, 15));
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // Tiêu đề
-        JLabel lblTitle = new JLabel("📊 BÁO CÁO DOANH THU KHÁCH SẠN", SwingConstants.CENTER);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        lblTitle.setForeground(new Color(25, 25, 112));
-        lblTitle.setBorder(new EmptyBorder(0, 0, 10, 0));
-        add(lblTitle, BorderLayout.NORTH);
+        JLabel title = new JLabel("BÁO CÁO DOANH THU KHÁCH SẠN", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        add(title, BorderLayout.NORTH);
 
-        // === Tabs thống kê ===
-        tabPane = new JTabbedPane();
-        tabPane.setFont(new Font("Arial", Font.BOLD, 16));
-        tabPane.setBackground(Color.WHITE);
-        tabPane.setForeground(new Color(50, 50, 50));
-        
-        tabPane.addTab("📈 Theo Ngày", taoTabNgay());
-        tabPane.addTab("📅 Theo Tháng", taoTabThang());
-        
-        // Tab Năm: Thực hiện thống kê và tạo biểu đồ ngay
-        tabPane.addTab("⭐ Theo Năm", taoTabNam());
+        JTabbedPane tabPane = new JTabbedPane();
+        tabPane.setFont(new Font("Segoe UI", Font.BOLD, 15));
+
+        tabPane.addTab("Theo Ngày", createTabNgay());
+        tabPane.addTab("Theo Tháng", createTabThang());
+        tabPane.addTab("Theo Năm", createTabNam());
 
         add(tabPane, BorderLayout.CENTER);
     }
 
-    // ================== TAB NGÀY ==================
-    private JPanel taoTabNgay() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-        top.setBackground(new Color(230, 240, 250));
-        top.setBorder(new EmptyBorder(10, 10, 10, 10));
+    // ================= TAB NGÀY =================
+    private JPanel createTabNgay() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JPanel top = createControlPanel();
 
-        cboNamNgay = new JComboBox<>(new Integer[]{2023, 2024, 2025});
+        cboNamNgay = new JComboBox<>(new Integer[]{2023, 2024, 2025, 2026});
         cboThangNgay = new JComboBox<>();
         for (int i = 1; i <= 12; i++) cboThangNgay.addItem(i);
-        
-        cboNamNgay.setFont(new Font("Arial", Font.PLAIN, 14));
-        cboThangNgay.setFont(new Font("Arial", Font.PLAIN, 14));
 
-        JButton btnThongKe = createStyledButton("Thống kê theo ngày");
-        
-        top.add(createStyledLabel("Chọn Năm:"));
+        JButton btnThongKe = createStyledButton("Thống kê");
+        btnThongKe.addActionListener(e -> updateChartNgay());
+
+        JButton btnPdf = createStyledButton("Xuất PDF");
+        btnPdf.addActionListener(e ->
+                chooseAndExport(chartPanelNgay.getChart())
+        );
+
+        top.add(new JLabel("Năm:"));
         top.add(cboNamNgay);
-        top.add(createStyledLabel("Chọn Tháng:"));
+        top.add(new JLabel("Tháng:"));
         top.add(cboThangNgay);
         top.add(btnThongKe);
+        top.add(btnPdf);
 
-        pnlBieuDoNgay = new JPanel(new BorderLayout());
-        pnlBieuDoNgay.setBackground(Color.WHITE);
-        pnlBieuDoNgay.setBorder(new LineBorder(new Color(200, 200, 200), 1));
-        
+        chartPanelNgay = new ChartPanel(createEmptyChart());
+
         panel.add(top, BorderLayout.NORTH);
-        panel.add(pnlBieuDoNgay, BorderLayout.CENTER);
+        panel.add(chartPanelNgay, BorderLayout.CENTER);
 
-        // Khởi tạo biểu đồ rỗng hoặc mặc định
-        updateBieuDoNgay();
-
-        btnThongKe.addActionListener(e -> updateBieuDoNgay());
-        
+        updateChartNgay();
         return panel;
     }
 
-    private void updateBieuDoNgay() {
-        int nam = (int) cboNamNgay.getSelectedItem();
-        int thang = (int) cboThangNgay.getSelectedItem();
-        Map<Integer, Double> data = hoaDonDAO.thongKeTheoNgay(thang, nam);
-        
-        // Bổ sung ngày trống = 0 để hiển thị đủ 31 ngày
-        for (int i = 1; i <= 31; i++) data.putIfAbsent(i, 0.0);
-        
-        pnlBieuDoNgay.removeAll();
-        pnlBieuDoNgay.add(new BieuDoPanel(data, "Doanh thu theo ngày tháng " + thang + "/" + nam, "Ngày"), BorderLayout.CENTER);
-        pnlBieuDoNgay.revalidate();
-        pnlBieuDoNgay.repaint();
+    private void updateChartNgay() {
+        int nam = (Integer) cboNamNgay.getSelectedItem();
+        int thang = (Integer) cboThangNgay.getSelectedItem();
+
+        Map<Integer, Double> data =
+                new TreeMap<>(Optional.ofNullable(
+                        hoaDonDAO.thongKeTheoNgay(thang, nam))
+                        .orElse(new HashMap<>()));
+
+        DefaultCategoryDataset ds = new DefaultCategoryDataset();
+        int days = YearMonth.of(nam, thang).lengthOfMonth();
+
+        for (int i = 1; i <= days; i++)
+            ds.addValue(data.getOrDefault(i, 0.0), "Doanh thu", String.valueOf(i));
+
+        chartPanelNgay.setChart(
+                createBarChart(ds, "Doanh thu theo ngày " + thang + "/" + nam, "Ngày")
+        );
     }
 
+    // ================= TAB THÁNG =================
+    private JPanel createTabThang() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JPanel top = createControlPanel();
 
-    // ================== TAB THÁNG ==================
-    private JPanel taoTabThang() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-        top.setBackground(new Color(230, 240, 250));
-        top.setBorder(new EmptyBorder(10, 10, 10, 10));
+        cboNamThang = new JComboBox<>(new Integer[]{2023, 2024, 2025, 2026});
 
-        cboNamThang = new JComboBox<>(new Integer[]{2023, 2024, 2025});
-        cboNamThang.setFont(new Font("Arial", Font.PLAIN, 14));
-        
-        JButton btnThongKeThang = createStyledButton("Thống kê theo tháng");
-        
-        top.add(createStyledLabel("Chọn Năm:"));
+        JButton btnThongKe = createStyledButton("Thống kê");
+        btnThongKe.addActionListener(e -> updateChartThang());
+
+        JButton btnPdf = createStyledButton("Xuất PDF");
+        btnPdf.addActionListener(e ->
+                chooseAndExport(chartPanelThang.getChart())
+        );
+
+        top.add(new JLabel("Năm:"));
         top.add(cboNamThang);
-        top.add(btnThongKeThang);
+        top.add(btnThongKe);
+        top.add(btnPdf);
 
-        pnlBieuDoThang = new JPanel(new BorderLayout());
-        pnlBieuDoThang.setBackground(Color.WHITE);
-        pnlBieuDoThang.setBorder(new LineBorder(new Color(200, 200, 200), 1));
-        
+        chartPanelThang = new ChartPanel(createEmptyChart());
+
         panel.add(top, BorderLayout.NORTH);
-        panel.add(pnlBieuDoThang, BorderLayout.CENTER);
-        
-        updateBieuDoThang();
+        panel.add(chartPanelThang, BorderLayout.CENTER);
 
-        btnThongKeThang.addActionListener(e -> updateBieuDoThang());
-        
-        return panel;
-    }
-    
-    private void updateBieuDoThang() {
-        int nam = (int) cboNamThang.getSelectedItem();
-        Map<Integer, Double> data = hoaDonDAO.thongKeTheoThang(nam);
-        
-        for (int i = 1; i <= 12; i++) data.putIfAbsent(i, 0.0);
-        
-        pnlBieuDoThang.removeAll();
-        pnlBieuDoThang.add(new BieuDoPanel(data, "Doanh thu các tháng trong năm " + nam, "Tháng"), BorderLayout.CENTER);
-        pnlBieuDoThang.revalidate();
-        pnlBieuDoThang.repaint();
-    }
-    
-    // ================== TAB NĂM ==================
-    private JPanel taoTabNam() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new LineBorder(new Color(200, 200, 200), 1));
-
-        Map<Integer, Double> data = hoaDonDAO.thongKeTheoNam();
-        panel.add(new BieuDoPanel(data, "Thống kê doanh thu theo năm", "Năm"), BorderLayout.CENTER);
+        updateChartThang();
         return panel;
     }
 
-    // ================== STYLED COMPONENTS ==================
-    private JLabel createStyledLabel(String text) {
-        JLabel lbl = new JLabel(text);
-        lbl.setFont(new Font("Arial", Font.BOLD, 14));
-        lbl.setForeground(new Color(50, 50, 50));
-        return lbl;
+    private void updateChartThang() {
+        int nam = (Integer) cboNamThang.getSelectedItem();
+
+        Map<Integer, Double> data =
+                new TreeMap<>(Optional.ofNullable(
+                        hoaDonDAO.thongKeTheoThang(nam))
+                        .orElse(new HashMap<>()));
+
+        DefaultCategoryDataset ds = new DefaultCategoryDataset();
+        for (int i = 1; i <= 12; i++)
+            ds.addValue(data.getOrDefault(i, 0.0), "Doanh thu", String.valueOf(i));
+
+        chartPanelThang.setChart(
+                createBarChart(ds, "Doanh thu theo tháng năm " + nam, "Tháng")
+        );
     }
-    
+
+    // ================= TAB NĂM =================
+    private JPanel createTabNam() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JPanel top = createControlPanel();
+
+        JButton btnPdf = createStyledButton("Xuất PDF");
+        btnPdf.addActionListener(e ->
+                chooseAndExport(chartPanelNam.getChart())
+        );
+        top.add(btnPdf);
+
+        chartPanelNam = new ChartPanel(createEmptyChart());
+
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(chartPanelNam, BorderLayout.CENTER);
+
+        updateChartNam();
+        return panel;
+    }
+
+    private void updateChartNam() {
+        Map<Integer, Double> data =
+                new TreeMap<>(Optional.ofNullable(
+                        hoaDonDAO.thongKeTheoNam())
+                        .orElse(new HashMap<>()));
+
+        DefaultCategoryDataset ds = new DefaultCategoryDataset();
+        data.forEach((y, v) ->
+                ds.addValue(v, "Doanh thu", String.valueOf(y)));
+
+        chartPanelNam.setChart(
+                createBarChart(ds, "Doanh thu theo năm", "Năm")
+        );
+    }
+
+    // ================= BIỂU ĐỒ =================
+    private JFreeChart createBarChart(DefaultCategoryDataset ds, String title, String xLabel) {
+
+        JFreeChart chart = ChartFactory.createBarChart(
+                title, xLabel, "Doanh thu (VND)",
+                ds, PlotOrientation.VERTICAL,
+                false, true, false
+        );
+
+        CategoryPlot plot = chart.getCategoryPlot();
+        BarRenderer r = (BarRenderer) plot.getRenderer();
+
+        r.setDefaultItemLabelGenerator(
+                new StandardCategoryItemLabelGenerator("{2}", vndFormat));
+        r.setDefaultItemLabelsVisible(true);
+
+        NumberAxis axis = (NumberAxis) plot.getRangeAxis();
+        axis.setNumberFormatOverride(vndFormat);
+
+        return chart;
+    }
+
+    private JFreeChart createEmptyChart() {
+        return ChartFactory.createBarChart(
+                "", "", "", new DefaultCategoryDataset(),
+                PlotOrientation.VERTICAL, false, false, false);
+    }
+
+    // ================= PDF =================
+    private void chooseAndExport(JFreeChart chart) {
+        JFileChooser fc = new JFileChooser();
+        fc.setSelectedFile(new java.io.File("ThongKeDoanhThu.pdf"));
+
+        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            exportChartToPDF(chart, fc.getSelectedFile().getAbsolutePath());
+        }
+    }
+
+    private void exportChartToPDF(JFreeChart chart, String path) {
+        try {
+            Document doc = new Document(PageSize.A4.rotate());
+            PdfWriter writer = PdfWriter.getInstance(doc, new FileOutputStream(path));
+            doc.open();
+
+            PdfContentByte cb = writer.getDirectContent();
+            Graphics2D g2 = cb.createGraphics(
+                    PageSize.A4.getHeight(),
+                    PageSize.A4.getWidth(),
+                    new DefaultFontMapper()
+            );
+
+            chart.draw(g2,
+                    new Rectangle2D.Double(0, 0,
+                            PageSize.A4.getHeight(),
+                            PageSize.A4.getWidth()));
+
+            g2.dispose();
+            doc.close();
+
+            JOptionPane.showMessageDialog(this, "Xuất PDF thành công!");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Xuất PDF thất bại!");
+        }
+    }
+
+    // ================= UI =================
+    private JPanel createControlPanel() {
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        return p;
+    }
+
     private JButton createStyledButton(String text) {
-        JButton btn = new JButton(text);
-        btn.setFont(new Font("Arial", Font.BOLD, 14));
-        btn.setBackground(new Color(0, 123, 255)); // Primary Blue
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
-        
-        // Hover effect
-        Color original = new Color(0, 123, 255);
-        Color hover = original.darker();
-        btn.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) { btn.setBackground(hover); }
-            @Override
-            public void mouseExited(MouseEvent e) { btn.setBackground(original); }
-        });
-        return btn;
-    }
-
-
-    // ================== BIỂU ĐỒ ==================
-    class BieuDoPanel extends JPanel {
-        private Map<Integer, Double> data;
-        private String title;
-        private String xLabel;
-
-        public BieuDoPanel(Map<Integer, Double> data, String title, String xLabel) {
-            this.data = new TreeMap<>(data);
-            this.title = title;
-            this.xLabel = xLabel;
-            setBackground(Color.WHITE);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            if (data == null || data.isEmpty()) {
-                g.drawString("Không có dữ liệu thống kê.", 100, 100);
-                return;
-            }
-
-            Graphics2D g2 = (Graphics2D) g;
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            int width = getWidth(), height = getHeight();
-            int margin = 80;
-            int baseY = height - margin;
-            int startX = margin;
-            int graphHeight = height - 2 * margin;
-
-            // === Cấu hình cột ===
-            int dataSize = data.size();
-            int spacing = 30; 
-            int availableWidth = width - 2 * margin - spacing;
-            int barWidth = Math.max(10, availableWidth / dataSize - spacing); 
-            double max = Collections.max(data.values());
-            if (max == 0) max = 1; // Tránh chia cho 0
-
-            // === Vẽ tiêu đề ===
-            g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
-            g2.setColor(new Color(50, 50, 50));
-            FontMetrics fm = g2.getFontMetrics();
-            int titleWidth = fm.stringWidth(title);
-            g2.drawString(title, (width - titleWidth) / 2, 40);
-
-            // === Vẽ trục X và Y ===
-            g2.setColor(new Color(150, 150, 150));
-            g2.setStroke(new BasicStroke(2));
-            g2.drawLine(margin - 5, baseY, width - margin, baseY); // Trục X
-            g2.drawLine(margin - 5, margin, margin - 5, baseY); // Trục Y
-
-            // === Vẽ các mức giá trị trục Y (Tối đa 4 mức) ===
-            g2.setFont(new Font("Arial", Font.PLAIN, 12));
-            for (int j = 0; j <= 4; j++) {
-                double value = max * j / 4;
-                int y = baseY - (int) (graphHeight * j / 4.0);
-                
-                // Vẽ đường lưới mờ
-                g2.setColor(new Color(230, 230, 230));
-                if (j > 0) g2.drawLine(margin, y, width - margin, y);
-                
-                // Vẽ nhãn giá trị
-                g2.setColor(Color.BLACK);
-                String label = String.format("%,.0f", value);
-                g2.drawString(label, 5, y + 5);
-            }
-            
-            // === Vẽ từng cột ===
-            int i = 0;
-            g2.setStroke(new BasicStroke(1));
-            for (var entry : data.entrySet()) {
-                double value = entry.getValue();
-                int barHeight = (int) (value / max * graphHeight);
-                int x = startX + i * (barWidth + spacing);
-                int y = baseY - barHeight;
-
-                // Màu cột
-                g2.setColor(new Color(100, 150, 250)); // Màu xanh nhẹ nhàng
-                g2.fillRoundRect(x, y, barWidth, barHeight, 8, 8);
-                
-                // Viền cột
-                g2.setColor(new Color(50, 100, 200));
-                g2.drawRoundRect(x, y, barWidth, barHeight, 8, 8);
-
-                // Giá trị doanh thu trên cột
-                g2.setFont(new Font("Arial", Font.BOLD, 12));
-                String textValue = String.format("%,.0f", value);
-                g2.drawString(textValue, x + (barWidth - g2.getFontMetrics().stringWidth(textValue)) / 2, y - 10);
-
-                // Nhãn ngày/tháng/năm
-                g2.setFont(new Font("Arial", Font.BOLD, 13));
-                String label = entry.getKey().toString();
-                g2.drawString(label, x + (barWidth - g2.getFontMetrics().stringWidth(label)) / 2, baseY + 20);
-
-                i++;
-            }
-        }
+        JButton b = new JButton(text);
+        b.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        return b;
     }
 }
