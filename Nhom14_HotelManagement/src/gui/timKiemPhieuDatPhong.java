@@ -6,6 +6,7 @@ import DAO.HoaDon_DAO;
 import DAO.PhieuDatPhong_DAO;
 import DAO.QuanLyDatPhong_DAO;
 import entity.ChiTietHoaDonDichVu;
+import entity.ChiTietHoaDonPhong;
 import entity.ChiTietPhieuDatPhong;
 import entity.ChitietPhieuDatDichVu;
 import entity.DichVu;
@@ -417,8 +418,6 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         // Hiển thị thông tin mới
         centerPanel.add(createInfoRow("Phòng:", String.join(", ", dsPhong), false));
         centerPanel.add(createInfoRow("Ngày nhận:", strNgayNhan, false));
-        centerPanel.add(createInfoRow("Ngày trả:", strNgayTra, false));
-        centerPanel.add(createInfoRow("Nhân viên:", phieu.getNhanVien().getHoTen(), false));
 
         // --- 3. Right Panel - Status & Actions ---
         JPanel rightPanel = new JPanel(new BorderLayout(15, 0));
@@ -540,23 +539,68 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         // Gán sự kiện (Giữ nguyên)
         btnXemChiTiet.addActionListener(e -> xemChiTiet(phieu));
         btnNhanPhong.addActionListener(e -> {
-            int result = JOptionPane.showConfirmDialog(this, "Xác nhận nhận phòng cho phiếu " + phieu.getMaDatPhong() + "?", "Xác nhận", JOptionPane.YES_NO_OPTION);
-            if (result == JOptionPane.YES_OPTION && dao.nhanPhong(phieu.getMaDatPhong())) {
-            	NhanVien nv =new NhanVien();
-            	nv.setMaNV(login.maNhanVien);
-            	
-            	KhachHang kh = new KhachHang();
-            	kh.setMaKH(phieu.getKhachHang().getMaKH());
-            	
-            	HoaDon hdnew = new HoaDon(qlDatPhong_dao.taoMaHoaDon(),nv,kh
-            			,phieu,LocalDateTime.now(),0.10, "Chưa thanh toán");
-            	
-            	qlDatPhong_dao.taoHoaDon(hdnew);
-            	dao.chuyenDichVuDatTruocSangHoaDon(phieu.getMaDatPhong(),hdnew.getMaHoaDon());
-            	
-                JOptionPane.showMessageDialog(this, "Thành công!");
-                loadData();
+
+            int result = JOptionPane.showConfirmDialog(this,
+                    "Xác nhận nhận phòng cho phiếu " + phieu.getMaDatPhong() + "?",
+                    "Xác nhận", JOptionPane.YES_NO_OPTION);
+
+            if (result != JOptionPane.YES_OPTION) return;
+
+            // 1. Cập nhật trạng thái phiếu → Đã nhận phòng
+            if (!dao.nhanPhong(phieu.getMaDatPhong())) {
+                JOptionPane.showMessageDialog(this, "Không thể nhận phòng!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                return;
             }
+
+            // 2. Tạo đối tượng nhân viên & khách hàng
+            NhanVien nv = new NhanVien();
+            nv.setMaNV(login.maNhanVien);
+
+            KhachHang kh = new KhachHang();
+            kh.setMaKH(phieu.getKhachHang().getMaKH());
+
+            // 3. Lấy danh sách phòng đã đặt
+            ArrayList<Phong> dsPhongDat = dao.getDanhSachPhongDat2(phieu.getMaDatPhong());
+
+            // 4. Tạo hóa đơn mới
+            String maHD = qlDatPhong_dao.taoMaHoaDon();
+            HoaDon hd = new HoaDon(
+                    maHD,
+                    nv,
+                    kh,
+                    phieu,
+                    LocalDateTime.now(),
+                    0.10,
+                    "Chưa thanh toán"
+            );
+
+            // Lưu hóa đơn vào DB
+            qlDatPhong_dao.taoHoaDon(hd);
+
+            // 5. Tạo ChiTietHoaDonPhong cho từng phòng
+            for (Phong p : dsPhongDat) {
+
+                // Lấy giá phòng từ DB
+                double giaPhong = dao.getGiaPhong(p.getMaPhong());
+
+                ChiTietHoaDonPhong ct = new ChiTietHoaDonPhong(
+                        hd,
+                        p,
+                        1, // số lượng phòng
+                        dao.getNgayNhanPhongTheoMaDatPhong(phieu.getMaDatPhong()), 
+                        dao.getNgayTraPhongTheoMaDatPhong(phieu.getMaDatPhong()), 
+                        giaPhong
+                );
+
+                // Lưu vào DB
+                dao.themChiTietHoaDonPhong(ct);
+            }
+
+            // 6. Chuyển dịch vụ đặt trước sang hóa đơn
+            dao.chuyenDichVuDatTruocSangHoaDon(phieu.getMaDatPhong(), maHD);
+
+            JOptionPane.showMessageDialog(this, "Nhận phòng thành công!");
+            loadData();
         });
         btnHuy.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Xác nhận hủy phiếu " + phieu.getMaDatPhong() + "?", "Xác nhận", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -827,8 +871,9 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         return card;
     }
     private void showHoaDonThanhToan(PhieuDatPhong phieu) {
-        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), 
-                                    "Thanh toán & Trả phòng", true);
+
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+                "Thanh toán & Trả phòng", true);
         dialog.setSize(780, 780);
         dialog.setLocationRelativeTo(null);
         dialog.setLayout(new BorderLayout());
@@ -844,8 +889,8 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g;
-                GradientPaint gp = new GradientPaint(0, 0, new Color(40, 167, 69), 
-                                                    getWidth(), getHeight(), new Color(22, 160, 133));
+                GradientPaint gp = new GradientPaint(0, 0, new Color(40, 167, 69),
+                        getWidth(), getHeight(), new Color(22, 160, 133));
                 g2.setPaint(gp);
                 g2.fillRect(0, 0, getWidth(), getHeight());
             }
@@ -858,12 +903,11 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         lblHeader.setForeground(Color.WHITE);
         pnlHeader.add(lblHeader);
 
-        // ======================= CARD CONTAINER =======================
+        // ======================= CARD =======================
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
         card.setBorder(new EmptyBorder(25, 35, 25, 35));
-        card.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         // ======================= THÔNG TIN CHUNG =======================
         JLabel lblTitleTT = new JLabel("Thông tin đặt phòng");
@@ -871,7 +915,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         lblTitleTT.setBorder(new EmptyBorder(0, 0, 12, 0));
         card.add(lblTitleTT);
 
-        JPanel infoPanel = new JPanel(new GridLayout(5, 2, 10, 12));
+        JPanel infoPanel = new JPanel(new GridLayout(6, 2, 10, 12));
         infoPanel.setBackground(Color.WHITE);
 
         infoPanel.add(createInfoLabel("Khách hàng:"));
@@ -889,6 +933,11 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         infoPanel.add(createInfoLabel("Số ngày ở:"));
         infoPanel.add(createInfoValue(String.valueOf(dao.getSoNgayOTheoMaDatPhong(phieu.getMaDatPhong()))));
 
+        // ✅ TIỀN ĐẶT CỌC
+        double tienCoc = dao.getTongTienCocTheoMaDatPhong(phieu.getMaDatPhong());
+        infoPanel.add(createInfoLabel("Tiền đặt cọc:"));
+        infoPanel.add(createInfoValue(df.format(tienCoc)));
+
         card.add(infoPanel);
         card.add(Box.createVerticalStrut(20));
         addDivider(card);
@@ -899,10 +948,8 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         lblDV.setBorder(new EmptyBorder(15, 0, 10, 0));
         card.add(lblDV);
 
-        // Panel chứa bảng dịch vụ
         JPanel panelTable = new JPanel(new BorderLayout());
         panelTable.setBackground(Color.WHITE);
-        panelTable.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
 
         List<ChiTietHoaDonDichVu> listDV = dao.getDanhSachDichVuTheoDatPhong(phieu.getMaDatPhong());
         String[] columnNames = {"Tên dịch vụ", "Số lượng", "Giá tiền", "Thành tiền"};
@@ -913,18 +960,14 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
             data[i][0] = dv.getDichVu().getTenDV();
             data[i][1] = dv.getSoLuong();
             data[i][2] = df.format(dv.getGia());
-            data[i][3] = df.format(dv.getGia()); 
+            data[i][3] = df.format(dv.getGia() * dv.getSoLuong());
         }
 
         JTable tableDV = new JTable(data, columnNames);
         tableDV.setRowHeight(30);
         tableDV.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         tableDV.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tableDV.setShowGrid(false);
-        tableDV.setIntercellSpacing(new Dimension(0, 0));
-        tableDV.setFillsViewportHeight(true);
 
-        // Căn phải các cột số
         DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(SwingConstants.RIGHT);
         tableDV.getColumnModel().getColumn(1).setCellRenderer(rightRenderer);
@@ -932,9 +975,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         tableDV.getColumnModel().getColumn(3).setCellRenderer(rightRenderer);
 
         JScrollPane scrollDV = new JScrollPane(tableDV);
-        scrollDV.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
         scrollDV.setPreferredSize(new Dimension(700, 180));
-
         panelTable.add(scrollDV, BorderLayout.CENTER);
         card.add(panelTable);
 
@@ -942,13 +983,14 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         addDivider(card);
 
         // ======================= TIỀN =======================
-        JPanel moneyPanel = new JPanel(new GridLayout(4, 2, 10, 12));
+        JPanel moneyPanel = new JPanel(new GridLayout(5, 2, 10, 12));
         moneyPanel.setBackground(Color.WHITE);
 
         JLabel lblTienPhong = new JLabel();
         JLabel lblTienDV = new JLabel();
         JLabel lblPhuThu = new JLabel();
         JLabel lblVAT = new JLabel();
+        JLabel lblTienCoc2 = new JLabel();
 
         moneyPanel.add(createInfoLabel("Tiền phòng:"));
         moneyPanel.add(lblTienPhong);
@@ -961,6 +1003,9 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         moneyPanel.add(createInfoLabel("Thuế VAT (10%):"));
         moneyPanel.add(lblVAT);
+
+        moneyPanel.add(createInfoLabel("Tiền đặt cọc:"));
+        moneyPanel.add(lblTienCoc2);
 
         card.add(moneyPanel);
 
@@ -980,7 +1025,6 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         // ======================= FOOTER =======================
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
         footer.setBackground(new Color(245, 246, 250));
-        footer.setBorder(new EmptyBorder(15, 10, 25, 10));
 
         JButton btnCancel = new JButton("Hủy");
         JButton btnConfirm = new JButton("Xác nhận thanh toán");
@@ -988,46 +1032,52 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         styleButton(btnCancel, new Color(149, 165, 166));
         styleButton(btnConfirm, new Color(46, 204, 113));
 
-        btnConfirm.setPreferredSize(new Dimension(220, 50));
-        btnCancel.setPreferredSize(new Dimension(160, 50));
-
         footer.add(btnCancel);
         footer.add(btnConfirm);
 
-        // ======================= THÊM VÀO DIALOG =======================
         dialog.add(pnlHeader, BorderLayout.NORTH);
-        dialog.add(new JScrollPane(card), BorderLayout.CENTER); // dùng JScrollPane để cuộn nếu nội dung dài
+        dialog.add(new JScrollPane(card), BorderLayout.CENTER);
         dialog.add(footer, BorderLayout.SOUTH);
 
-        // Cập nhật tiền
-        capNhatThongTinHoaDon(phieu, lblTienPhong, lblTienDV, lblPhuThu, lblVAT, lblTotalVal, df);
+        // ✅ Cập nhật tiền
+        capNhatThongTinHoaDon(phieu, lblTienPhong, lblTienDV, lblPhuThu, lblVAT, lblTienCoc2, lblTotalVal, df);
 
-        // Sự kiện
+        // ======================= SỰ KIỆN =======================
         btnCancel.addActionListener(e -> dialog.dispose());
 
         btnConfirm.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(dialog,
-                "Xác nhận thanh toán và trả phòng cho phiếu " + phieu.getMaDatPhong() + "?",
-                "Xác nhận", JOptionPane.YES_NO_OPTION);
+                    "Xác nhận thanh toán và trả phòng cho phiếu " + phieu.getMaDatPhong() + "?",
+                    "Xác nhận", JOptionPane.YES_NO_OPTION);
 
             if (confirm == JOptionPane.YES_OPTION) {
                 try {
-                    qlDatPhong_dao = new QuanLyDatPhong_DAO();
+                    // ✅ Lấy phụ thu từ giao diện
+                    double phuThu = Double.parseDouble(
+                            lblPhuThu.getText().replace(" VNĐ", "").replace(",", "")
+                    );
+
+                    // ✅ Cập nhật phụ thu vào DB
+                    dao.capNhatPhuThuTheoMaDatPhong(phieu.getMaDatPhong(), phuThu);
+
+                    // ✅ Cập nhật trạng thái hóa đơn
                     String maHoaDon = dao.getHoaDonTheoMaDatPhong(phieu.getMaDatPhong());
                     qlDatPhong_dao.capNhatTrangThaiHoaDon(maHoaDon, "Đã thanh toán");
-                    dao.capNhatTrangThaiPhieu(phieu.getMaDatPhong(), "TTP005");
-                    
+
+                    // ✅ Cập nhật trạng thái phiếu đặt phòng
+                    dao.capNhatTrangThaiPhieu(phieu.getMaDatPhong(), "TTP004");
+
                     JOptionPane.showMessageDialog(dialog, "Thanh toán thành công!");
                     dialog.dispose();
                     loadData();
 
                 } catch (Exception ex) {
                     ex.printStackTrace();
-                    JOptionPane.showMessageDialog(dialog, "Lỗi khi cập nhật dữ liệu: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(dialog, "Lỗi khi cập nhật dữ liệu: " + ex.getMessage(),
+                            "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
         });
-
 
         dialog.setVisible(true);
     }
@@ -1061,57 +1111,86 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
     }
 
 
-    private void capNhatThongTinHoaDon(PhieuDatPhong phieu,
+    private void capNhatThongTinHoaDon(
+            PhieuDatPhong phieu,
             JLabel lblTienPhongVal,
             JLabel lblTienDVVal,
             JLabel lblPhuThuVal,
             JLabel lblVATVal,
+            JLabel lblTienCocVal,
             JLabel lblTongTienVal,
             DecimalFormat df) {
-    	ChiTietPhieuDatPhong ctpdp = dao2.getChiTietDatPhong(phieu.getMaDatPhong());
 
-    	// Tiền dịch vụ
-    	double tongTienDV = 0;
-    	List<ChiTietHoaDonDichVu> listDV = dao.getDanhSachDichVuTheoDatPhong(phieu.getMaDatPhong());
-    	for (ChiTietHoaDonDichVu dv : listDV) {
-    			tongTienDV +=  dv.getGia();
-    	}
+        // ============================
+        // ✅ 1. TIỀN PHÒNG
+        // ============================
+        List<ChiTietHoaDonPhong> listPhong = dao.getChiTietPhongTheoMaDatPhong(phieu.getMaDatPhong());
 
-    	// Tiền phòng
-    	int soNgayO = dao.getSoNgayOTheoMaDatPhong(phieu.getMaDatPhong());
-    	double tongTienPhong = dao.getTongTienPhongTheoMaDatPhong(phieu.getMaDatPhong(), soNgayO);
+        double tongTienPhong = 0;
+        for (ChiTietHoaDonPhong ct : listPhong) {
+            tongTienPhong += ct.getDonGia();   // giá đã xử lý 0%, 50%, 100%
+        }
 
-    	// Phụ thu
-    	double tiLePhuThu = 0.0;
-    	if (ctpdp != null && ctpdp.getNgayNhanPhong() != null) {
-    		tiLePhuThu += kiemtracheckin(ctpdp.getNgayNhanPhong());
-    	}
+        // ============================
+        // ✅ 2. TIỀN DỊCH VỤ
+        // ============================
+        double tongTienDV = 0;
+        List<ChiTietHoaDonDichVu> listDV = dao.getDanhSachDichVuTheoDatPhong(phieu.getMaDatPhong());
 
-    	LocalDateTime ngayTraThucTe = LocalDateTime.now();
-    	LocalDate ngayTraDuKien = (ctpdp != null && ctpdp.getNgayTraPhong() != null)
-    			? ctpdp.getNgayTraPhong().toLocalDate()
-    					: LocalDate.now();
+        for (ChiTietHoaDonDichVu dv : listDV) {
+            tongTienDV += dv.getGia() * dv.getSoLuong();
+        }
 
-    	Double ketQuaCheckout = kiemtracheckout(ngayTraDuKien, ngayTraThucTe);
+        // ============================
+        // ✅ 3. PHỤ THU CHECK-IN / CHECK-OUT
+        // ============================
+        ChiTietPhieuDatPhong ctpdp = dao2.getChiTietDatPhong(phieu.getMaDatPhong());
 
-    	double tienPhuThu = 0.0;
-    	if (ketQuaCheckout == 1.0) {
-    		soNgayO++;
-    		tongTienPhong = dao.getTongTienPhongTheoMaDatPhong(phieu.getMaDatPhong(), soNgayO);
-    		dao.capNhatNgayTraPhong(phieu.getMaDatPhong(), ngayTraThucTe);
-    	} else if (ketQuaCheckout == 0.3) {
-    		tienPhuThu = tongTienPhong * 0.3;
-    	}
+        double tienPhuThu = 0;
 
-    	double thueVAT = (tongTienPhong + tongTienDV + tienPhuThu) * 0.10;
-    	double tongThanhTien = tongTienPhong + tongTienDV + tienPhuThu + thueVAT;
+        // ✅ Phụ thu check-in sớm
+        if (ctpdp != null && ctpdp.getNgayNhanPhong() != null) {
+            tienPhuThu += kiemtracheckin(ctpdp.getNgayNhanPhong());
+        }
 
-    	// Cập nhật giao diện
-    	lblTienPhongVal.setText(df.format(tongTienPhong));
-    	lblTienDVVal.setText(df.format(tongTienDV));
-    	lblPhuThuVal.setText(df.format(tienPhuThu));
-    	lblVATVal.setText(df.format(thueVAT));
-    	lblTongTienVal.setText(df.format(tongThanhTien));
+        // ✅ Phụ thu check-out trễ
+        LocalDateTime ngayTraThucTe = LocalDateTime.now();
+        LocalDate ngayTraDuKien = (ctpdp != null && ctpdp.getNgayTraPhong() != null)
+                ? ctpdp.getNgayTraPhong().toLocalDate()
+                : LocalDate.now();
+
+        Double ketQuaCheckout = kiemtracheckout(ngayTraDuKien, ngayTraThucTe);
+
+        if (ketQuaCheckout == 0.3) {
+            tienPhuThu += tongTienPhong * 0.3;  // phụ thu 30%
+        }
+
+        // ============================
+        // ✅ 4. TIỀN ĐẶT CỌC
+        // ============================
+        double tienCoc = dao.getTongTienCocTheoMaDatPhong(phieu.getMaDatPhong());
+
+        // ============================
+        // ✅ 5. VAT
+        // ============================
+        double thueVAT = (tongTienPhong + tongTienDV + tienPhuThu) * 0.10;
+
+        // ============================
+        // ✅ 6. TỔNG TIỀN CUỐI CÙNG
+        // ============================
+        double tongThanhTien = tongTienPhong + tongTienDV + tienPhuThu + thueVAT - tienCoc;
+
+        if (tongThanhTien < 0) tongThanhTien = 0; // tránh âm tiền
+
+        // ============================
+        // ✅ 7. CẬP NHẬT UI
+        // ============================
+        lblTienPhongVal.setText(df.format(tongTienPhong));
+        lblTienDVVal.setText(df.format(tongTienDV));
+        lblPhuThuVal.setText(df.format(tienPhuThu));
+        lblVATVal.setText(df.format(thueVAT));
+        lblTienCocVal.setText(df.format(tienCoc));
+        lblTongTienVal.setText(df.format(tongThanhTien));
     }
     private JPanel createInfoRow(String label, String value, boolean bold) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
@@ -1172,11 +1251,137 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         return button;
     }
+//    private void showDialogDoiPhong(PhieuDatPhong phieu) {
+//
+//        // Kiểm tra trạng thái
+//        String trangThai = phieu.getTrangThai().getTenTrangThai().toLowerCase();
+//        if (!trangThai.contains("chờ nhận phòng") && !trangThai.contains("đã nhận phòng")) {
+//            JOptionPane.showMessageDialog(this,
+//                    "Chỉ được đổi phòng khi phiếu ở trạng thái 'Chờ nhận phòng' hoặc 'Đã nhận phòng'!",
+//                    "Không thể đổi phòng", JOptionPane.WARNING_MESSAGE);
+//            return;
+//        }
+//
+//        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+//                "Đổi phòng cho phiếu " + phieu.getMaDatPhong(), true);
+//
+//        dialog.setSize(750, 600);
+//        dialog.setLocationRelativeTo(null);
+//        dialog.setLayout(new BorderLayout());
+//
+//        JPanel pnlMain = new JPanel();
+//        pnlMain.setLayout(new BoxLayout(pnlMain, BoxLayout.Y_AXIS));
+//        pnlMain.setBorder(new EmptyBorder(20, 30, 20, 30));
+//        pnlMain.setBackground(Color.WHITE);
+//
+//        JLabel lblTitle = new JLabel("ĐỔI PHÒNG", JLabel.CENTER);
+//        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 26));
+//        lblTitle.setForeground(new Color(13, 110, 253));
+//        lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+//        pnlMain.add(lblTitle);
+//        pnlMain.add(Box.createVerticalStrut(20));
+//
+//        // Phòng hiện tại
+//        List<String> dsPhongHienTai = dao.getDanhSachPhongDat(phieu.getMaDatPhong());
+//
+//        pnlMain.add(new JLabel("Phòng hiện tại:"));
+//        JComboBox<String> cmbPhongCu = new JComboBox<>();
+//        for (String p : dsPhongHienTai) cmbPhongCu.addItem(p);
+//        pnlMain.add(cmbPhongCu);
+//        pnlMain.add(Box.createVerticalStrut(20));
+//
+//        // Thời điểm đổi phòng
+//        pnlMain.add(new JLabel("Thời điểm đổi phòng:"));
+//
+//        DatePicker datePicker = new DatePicker();
+//        datePicker.setDate(LocalDate.now());
+//
+//        TimePicker timePicker = new TimePicker();
+//        timePicker.setTime(LocalTime.now());
+//
+//        pnlMain.add(datePicker);
+//        pnlMain.add(timePicker);
+//        pnlMain.add(Box.createVerticalStrut(20));
+//
+//        // Bảng phòng trống
+//        String[] col = {"Mã phòng", "Số phòng", "Loại phòng", "Giá/ngày"};
+//        DefaultTableModel mdlPhong = new DefaultTableModel(col, 0);
+//        JTable tblPhong = new JTable(mdlPhong);
+//        tblPhong.setRowHeight(28);
+//        tblPhong.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+//
+//        JScrollPane scr = new JScrollPane(tblPhong);
+//        scr.setPreferredSize(new Dimension(650, 250));
+//        pnlMain.add(scr);
+//
+//        // Load phòng trống
+//        loadPhongTrongTheoTang2(mdlPhong, 0, phieu, datePicker, timePicker);
+//
+//        // Nút
+//        JPanel pnlButton = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+//        JButton btnHuy = new JButton("Hủy");
+//        JButton btnXacNhan = new JButton("Xác nhận đổi phòng");
+//
+//        pnlButton.add(btnHuy);
+//        pnlButton.add(btnXacNhan);
+//
+//        pnlMain.add(Box.createVerticalStrut(20));
+//        pnlMain.add(pnlButton);
+//
+//        dialog.add(pnlMain, BorderLayout.CENTER);
+//
+//        // Sự kiện nút
+//        btnHuy.addActionListener(e -> dialog.dispose());
+//
+//        btnXacNhan.addActionListener(e -> {
+//
+//            int row = tblPhong.getSelectedRow();
+//            if (row == -1) {
+//                JOptionPane.showMessageDialog(dialog, "Vui lòng chọn phòng mới!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+//                return;
+//            }
+//
+//            String phongCu =  cmbPhongCu.getSelectedItem().toString();
+//            String phongMoi = mdlPhong.getValueAt(row, 0).toString();
+//
+//            LocalDateTime thoiGianDoi = LocalDateTime.of(
+//                    datePicker.getDate(),
+//                    timePicker.getTime()
+//            );
+//
+//            int confirm = JOptionPane.showConfirmDialog(dialog,
+//                    "Xác nhận đổi từ phòng " + phongCu + " sang phòng " + phongMoi + "?",
+//                    "Xác nhận", JOptionPane.YES_NO_OPTION);
+//
+//            if (confirm == JOptionPane.YES_OPTION) {
+//
+//                boolean success = dao.doiPhongDat(
+//                        phieu.getMaDatPhong(),
+//                        phongCu,
+//                        phongMoi,
+//                        thoiGianDoi
+//                );
+//
+//                if (success) {
+//                    JOptionPane.showMessageDialog(dialog, "Đổi phòng thành công!");
+//                    dialog.dispose();
+//                    loadData();
+//                } else {
+//                    JOptionPane.showMessageDialog(dialog, "Đổi phòng thất bại!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+//                }
+//            }
+//        });
+//
+//        dialog.setVisible(true);
+//    }
     private void showDialogDoiPhong(PhieuDatPhong phieu) {
 
-        // Kiểm tra trạng thái
+        // Lấy trạng thái phiếu
         String trangThai = phieu.getTrangThai().getTenTrangThai().toLowerCase();
-        if (!trangThai.contains("chờ nhận phòng") && !trangThai.contains("đã nhận phòng")) {
+        boolean daNhanPhong = trangThai.contains("đã nhận phòng");
+        boolean choNhanPhong = trangThai.contains("chờ nhận phòng");
+
+        if (!daNhanPhong && !choNhanPhong) {
             JOptionPane.showMessageDialog(this,
                     "Chỉ được đổi phòng khi phiếu ở trạng thái 'Chờ nhận phòng' hoặc 'Đã nhận phòng'!",
                     "Không thể đổi phòng", JOptionPane.WARNING_MESSAGE);
@@ -1186,7 +1391,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
                 "Đổi phòng cho phiếu " + phieu.getMaDatPhong(), true);
 
-        dialog.setSize(750, 600);
+        dialog.setSize(750, 650);
         dialog.setLocationRelativeTo(null);
         dialog.setLayout(new BorderLayout());
 
@@ -1202,29 +1407,52 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         pnlMain.add(lblTitle);
         pnlMain.add(Box.createVerticalStrut(20));
 
-        // Phòng hiện tại
+        // ============================
+        // PHÒNG HIỆN TẠI
+        // ============================
+        pnlMain.add(new JLabel("Phòng hiện tại:"));
+
+        JComboBox<String> cmbPhongCu = new JComboBox<>();
         List<String> dsPhongHienTai = dao.getDanhSachPhongDat(phieu.getMaDatPhong());
 
-        pnlMain.add(new JLabel("Phòng hiện tại:"));
-        JComboBox<String> cmbPhongCu = new JComboBox<>();
-        for (String p : dsPhongHienTai) cmbPhongCu.addItem(p);
+        for (String p : dsPhongHienTai) {
+            cmbPhongCu.addItem(p);
+        }
+
         pnlMain.add(cmbPhongCu);
         pnlMain.add(Box.createVerticalStrut(20));
 
-        // Thời điểm đổi phòng
-        pnlMain.add(new JLabel("Thời điểm đổi phòng:"));
+        // ============================
+        // CHECKBOX MIỄN PHÍ (CHỈ HIỆN KHI ĐÃ NHẬN PHÒNG)
+        // ============================
+        JCheckBox chkMienPhi = new JCheckBox("Miễn phí phòng cũ (phòng lỗi)");
+        chkMienPhi.setBackground(Color.WHITE);
+        chkMienPhi.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        chkMienPhi.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        if (daNhanPhong) {
+            pnlMain.add(chkMienPhi);
+            pnlMain.add(Box.createVerticalStrut(20));
+        }
+
+        // ============================
+        // THỜI ĐIỂM ĐỔI PHÒNG (CHỈ HIỆN KHI ĐÃ NHẬN PHÒNG)
+        // ============================
         DatePicker datePicker = new DatePicker();
-        datePicker.setDate(LocalDate.now());
-
         TimePicker timePicker = new TimePicker();
-        timePicker.setTime(LocalTime.now());
 
-        pnlMain.add(datePicker);
-        pnlMain.add(timePicker);
-        pnlMain.add(Box.createVerticalStrut(20));
+        if (daNhanPhong) {
+            pnlMain.add(new JLabel("Thời điểm đổi phòng:"));
+            datePicker.setDate(LocalDate.now());
+            timePicker.setTime(LocalTime.now());
+            pnlMain.add(datePicker);
+            pnlMain.add(timePicker);
+            pnlMain.add(Box.createVerticalStrut(20));
+        }
 
-        // Bảng phòng trống
+        // ============================
+        // BẢNG PHÒNG TRỐNG
+        // ============================
         String[] col = {"Mã phòng", "Số phòng", "Loại phòng", "Giá/ngày"};
         DefaultTableModel mdlPhong = new DefaultTableModel(col, 0);
         JTable tblPhong = new JTable(mdlPhong);
@@ -1238,7 +1466,9 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         // Load phòng trống
         loadPhongTrongTheoTang2(mdlPhong, 0, phieu, datePicker, timePicker);
 
-        // Nút
+        // ============================
+        // NÚT
+        // ============================
         JPanel pnlButton = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton btnHuy = new JButton("Hủy");
         JButton btnXacNhan = new JButton("Xác nhận đổi phòng");
@@ -1251,7 +1481,9 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         dialog.add(pnlMain, BorderLayout.CENTER);
 
-        // Sự kiện nút
+        // ============================
+        // SỰ KIỆN NÚT
+        // ============================
         btnHuy.addActionListener(e -> dialog.dispose());
 
         btnXacNhan.addActionListener(e -> {
@@ -1262,25 +1494,33 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                 return;
             }
 
-            String phongCu = dao.getMaPhongtheosoPhong((String) cmbPhongCu.getSelectedItem());
-            String phongMoi = mdlPhong.getValueAt(row, 0).toString();
+            String maPhongCu = cmbPhongCu.getSelectedItem().toString();
+            String maPhongMoi = mdlPhong.getValueAt(row, 0).toString();
 
-            LocalDateTime thoiGianDoi = LocalDateTime.of(
-                    datePicker.getDate(),
-                    timePicker.getTime()
-            );
+            LocalDateTime thoiGianDoi;
+
+            if (daNhanPhong) {
+                thoiGianDoi = LocalDateTime.of(datePicker.getDate(), timePicker.getTime());
+            } else {
+                // Phiếu đặt trước → thời điểm đổi = ngày nhận dự kiến
+                thoiGianDoi = dao.getNgayNhanPhongDuKien(phieu.getMaDatPhong());
+            }
+
+            boolean mienPhiPhongCu = daNhanPhong && chkMienPhi.isSelected();
 
             int confirm = JOptionPane.showConfirmDialog(dialog,
-                    "Xác nhận đổi từ phòng " + phongCu + " sang phòng " + phongMoi + "?",
+                    "Xác nhận đổi từ phòng " + maPhongCu + " sang phòng " + maPhongMoi +
+                            (mienPhiPhongCu ? " (Miễn phí phòng cũ)" : ""),
                     "Xác nhận", JOptionPane.YES_NO_OPTION);
 
             if (confirm == JOptionPane.YES_OPTION) {
 
                 boolean success = dao.doiPhongDat(
                         phieu.getMaDatPhong(),
-                        phongCu,
-                        phongMoi,
-                        thoiGianDoi
+                        maPhongCu,
+                        maPhongMoi,
+                        thoiGianDoi,
+                        mienPhiPhongCu
                 );
 
                 if (success) {
@@ -1301,10 +1541,21 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
     	model.setRowCount(0);
 
     	// Thời điểm đổi phòng
-    	LocalDateTime thoiGianDoi = LocalDateTime.of(
-    			dateFrom.getDate(),
-    			timeFrom.getTime()
-    			);
+    	LocalDateTime thoiGianDoi;
+
+    	if (dateFrom != null && timeFrom != null &&
+    	    dateFrom.getDate() != null && timeFrom.getTime() != null) {
+
+    	    // Trường hợp ĐÃ NHẬN PHÒNG → có DatePicker + TimePicker
+    	    thoiGianDoi = LocalDateTime.of(
+    	            dateFrom.getDate(),
+    	            timeFrom.getTime()
+    	    );
+
+    	} else {
+    	    // Trường hợp CHỜ NHẬN PHÒNG → dùng ngày nhận dự kiến
+    	    thoiGianDoi = dao.getNgayNhanPhongDuKien(phieu.getMaDatPhong());
+    	}
 
     	// Lấy ngày trả cũ từ database
     	LocalDateTime ngayTraCu = dao.getNgayTraPhong(phieu.getMaDatPhong());
@@ -1416,8 +1667,6 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         addDetailRow(infoPanel, "Khách hàng:", phieu.getKhachHang().getHoTen());
         addDetailRow(infoPanel, "CCCD:", phieu.getKhachHang().getSoCCCD());
         addDetailRow(infoPanel, "Số điện thoại:", phieu.getKhachHang().getSoDienThoai());
-        addDetailRow(infoPanel, "Ngày nhận (tổng quát):", strNgayNhan);
-        addDetailRow(infoPanel, "Ngày trả (tổng quát):", strNgayTra);
         addDetailRow(infoPanel, "Nhân viên:", phieu.getNhanVien().getHoTen());
         addDetailRow(infoPanel, "Trạng thái:",
                 phieu.getTrangThai() != null ? phieu.getTrangThai().getTenTrangThai() : "Chưa xác định");

@@ -133,20 +133,32 @@ public class PDFExporter {
             document.add(tblDV);
 
             // ================== TÍNH TỔNG ==================
-            double tienPhuThu = 0; // Có thể mở rộng sau
-            double thueVAT = hd.getThue(); // Nếu cột thue là số tiền
-            double tongTruocThue = tongPhong + tongDV + tienPhuThu;
-            double tongCuoi = tongTruocThue + thueVAT;
+         // ================== TÍNH TỔNG ==================
 
-            Paragraph total = new Paragraph(
-                    "Tổng tiền phòng: " + formatMoney(tongPhong) + "\n" +
-                    "Tổng tiền dịch vụ: " + formatMoney(tongDV) + "\n" +
-                    "Phụ thu (nếu có): " + formatMoney(tienPhuThu) + "\n" +
-                    "Thuế VAT: " + formatMoney(thueVAT) + "\n" +
-                    "---------------------------------------------\n" +
-                    "TỔNG THANH TOÁN: " + formatMoney(tongCuoi),
-                    new Font(bf, 14, Font.BOLD)
-            );
+         // ✅ 1. Lấy tiền cọc giống giao diện
+         double tienCoc = new PhieuDatPhong_DAO()
+                 .getTongTienCocTheoMaDatPhong(hd.getPhieuDatPhong().getMaDatPhong());
+
+         // ✅ 2. Tính phụ thu giống giao diện
+         double tienPhuThu = hoaDonDao.getTongPhuThuTheoMaHoaDon(hd.getMaHoaDon());
+
+
+         // ✅ 3. VAT
+         double thueVAT = hd.getThue();
+
+         // ✅ 4. Tổng tiền giống giao diện
+         double tongCuoi = tongPhong + tongDV + tienPhuThu+(tongPhong + tongDV + tienPhuThu) * thueVAT - tienCoc;
+
+         Paragraph total = new Paragraph(
+                 "Tổng tiền phòng: " + formatMoney(tongPhong) + "\n" +
+                 "Tổng tiền dịch vụ: " + formatMoney(tongDV) + "\n" +
+                 "Phụ thu (nếu có): " + formatMoney(tienPhuThu) + "\n" +
+                 "Thuế VAT: 10%"+
+                 "Tiền đặt cọc: -" + formatMoney(tienCoc) + "\n" +
+                 "---------------------------------------------\n" +
+                 "TỔNG THANH TOÁN: " + formatMoney(tongCuoi),
+                 new Font(bf, 14, Font.BOLD)
+         );
 
             total.setSpacingBefore(20);
             document.add(total);

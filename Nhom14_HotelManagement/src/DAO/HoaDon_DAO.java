@@ -510,4 +510,30 @@ public class HoaDon_DAO {
         }
         return list;
     }
+    public double getTongPhuThuTheoMaHoaDon(String maHoaDon) {
+        double tongPhuThu = 0;
+
+        try {
+            Connection con = ConnectDB.getConnection();
+
+            String sql = """
+                SELECT SUM(phuThu) AS tongPhuThu
+                FROM ChiTietHoaDonPhong
+                WHERE maHoaDon = ?
+            """;
+
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, maHoaDon);
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                tongPhuThu = rs.getDouble("tongPhuThu");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return tongPhuThu;
+    }
 }

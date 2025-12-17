@@ -4,13 +4,16 @@ import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+
 import DAO.*;
 import entity.*;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.text.DecimalFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -22,8 +25,8 @@ public class quanlyhoadon extends JPanel implements ActionListener {
     private JPanel pnlCards;
     private HoaDon_DAO hoaDonDao;
     private PhieuDatPhong_DAO phieuDao;
-    private ChiTietPhieuDatPhong_DAO ctpdpDao;
     private ChiTietHoaDonDichVu_DAO cthdDVDao;
+    private PhieuDatPhong_DAO dao;
     private List<HoaDon> currentList;
 
     public quanlyhoadon() {
@@ -32,8 +35,8 @@ public class quanlyhoadon extends JPanel implements ActionListener {
 
         hoaDonDao = new HoaDon_DAO();
         phieuDao = new PhieuDatPhong_DAO();
-        ctpdpDao = new ChiTietPhieuDatPhong_DAO();
         cthdDVDao = new ChiTietHoaDonDichVu_DAO();
+        dao = new PhieuDatPhong_DAO();
 
         JPanel pnlHeader = createHeaderPanel();
         add(pnlHeader, BorderLayout.NORTH);
@@ -113,6 +116,7 @@ public class quanlyhoadon extends JPanel implements ActionListener {
                     txtTimKiem.setForeground(Color.BLACK);
                 }
             }
+
             public void focusLost(java.awt.event.FocusEvent evt) {
                 if (txtTimKiem.getText().isEmpty()) {
                     txtTimKiem.setForeground(Color.GRAY);
@@ -187,6 +191,7 @@ public class quanlyhoadon extends JPanel implements ActionListener {
             public void mouseEntered(MouseEvent e) {
                 if (btn.isEnabled()) btn.setBackground(hover);
             }
+
             public void mouseExited(MouseEvent e) {
                 if (btn.isEnabled()) btn.setBackground(bg);
             }
@@ -253,6 +258,7 @@ public class quanlyhoadon extends JPanel implements ActionListener {
                         new LineBorder(new Color(52, 152, 219), 2, true),
                         new EmptyBorder(20, 25, 20, 25)));
             }
+
             public void mouseExited(MouseEvent e) {
                 card.setBorder(BorderFactory.createCompoundBorder(
                         new LineBorder(new Color(220, 220, 220), 1, true),
@@ -287,8 +293,8 @@ public class quanlyhoadon extends JPanel implements ActionListener {
 
         String trangThai = hd.getTrangThai();
         Color bg = trangThai.equals("Đã thanh toán") ? new Color(40, 167, 69) :
-                   trangThai.equals("Chưa thanh toán") ? new Color(255, 193, 7) :
-                   new Color(220, 53, 69);
+                trangThai.equals("Chưa thanh toán") ? new Color(255, 193, 7) :
+                        new Color(220, 53, 69);
 
         JLabel lblStatus = new JLabel(trangThai);
         lblStatus.setFont(new Font("Segoe UI", Font.BOLD, 14));
@@ -300,7 +306,8 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         lblStatus.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0; gbc.gridy = 0;
+        gbc.gridx = 0;
+        gbc.gridy = 0;
         statusPanel.add(lblStatus, gbc);
 
         JPanel action = new JPanel();
@@ -371,14 +378,20 @@ public class quanlyhoadon extends JPanel implements ActionListener {
 
         Color hover = bg.darker();
         btn.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) { if (btn.isEnabled()) btn.setBackground(hover); }
-            public void mouseExited(MouseEvent e) { if (btn.isEnabled()) btn.setBackground(bg); }
+            public void mouseEntered(MouseEvent e) {
+                if (btn.isEnabled()) btn.setBackground(hover);
+            }
+
+            public void mouseExited(MouseEvent e) {
+                if (btn.isEnabled()) btn.setBackground(bg);
+            }
         });
         return btn;
     }
 
-    // ================== ĐÃ SỬA PHẦN XEM CHI TIẾT ==================
+    // ================== XEM CHI TIẾT HÓA ĐƠN (ĐÃ ĐỒNG BỘ VỚI PHIẾU) ==================
     private void xemChiTietHoaDon(HoaDon hd) {
+
         JDialog dialog = new JDialog(
                 (Frame) SwingUtilities.getWindowAncestor(this),
                 "Chi tiết hóa đơn - " + hd.getMaHoaDon(),
@@ -387,17 +400,16 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         dialog.setLayout(new BorderLayout());
         dialog.getContentPane().setBackground(new Color(245, 246, 250));
 
-        Font fontLabel = new Font("Segoe UI", Font.PLAIN, 15);
-        Font fontValue = new Font("Segoe UI", Font.BOLD, 15);
         DecimalFormat df = new DecimalFormat("#,### VNĐ");
 
-        // Header
+        // ================= HEADER =================
         JPanel pnlHeader = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g;
-                GradientPaint gp = new GradientPaint(0, 0, new Color(40, 167, 69), getWidth(), getHeight(), new Color(22, 160, 133));
+                GradientPaint gp = new GradientPaint(0, 0, new Color(40, 167, 69),
+                        getWidth(), getHeight(), new Color(22, 160, 133));
                 g2.setPaint(gp);
                 g2.fillRect(0, 0, getWidth(), getHeight());
             }
@@ -410,19 +422,19 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         lblHeader.setForeground(Color.WHITE);
         pnlHeader.add(lblHeader);
 
-        // Nội dung chính
+        // ================= CARD =================
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
         card.setBorder(new EmptyBorder(30, 40, 30, 40));
 
-        // Thông tin chung
+        // ================= THÔNG TIN HÓA ĐƠN =================
         JLabel lblTitleTT = new JLabel("Thông tin hóa đơn");
         lblTitleTT.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblTitleTT.setBorder(new EmptyBorder(0, 0, 15, 0));
         card.add(lblTitleTT);
 
-        JPanel infoPanel = new JPanel(new GridLayout(7, 2, 15, 12));
+        JPanel infoPanel = new JPanel(new GridLayout(8, 2, 15, 12));
         infoPanel.setBackground(Color.WHITE);
 
         infoPanel.add(createInfoLabel("Mã hóa đơn:"));
@@ -446,17 +458,23 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         infoPanel.add(createInfoLabel("Trạng thái:"));
         infoPanel.add(createInfoValue(hd.getTrangThai()));
 
+        // ✅ TIỀN ĐẶT CỌC
+        double tienCoc = dao.getTongTienCocTheoMaDatPhong(hd.getPhieuDatPhong().getMaDatPhong());
+        infoPanel.add(createInfoLabel("Tiền đặt cọc:"));
+        infoPanel.add(createInfoValue(df.format(tienCoc)));
+
         card.add(infoPanel);
         card.add(Box.createVerticalStrut(25));
         addDivider(card);
 
-        // Danh sách phòng
+        // ================= DANH SÁCH PHÒNG =================
         JLabel lblPhong = new JLabel("Danh sách phòng");
         lblPhong.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblPhong.setBorder(new EmptyBorder(20, 0, 10, 0));
         card.add(lblPhong);
 
         List<ChiTietHoaDonPhong> listPhong = hoaDonDao.getChiTietPhongTheoHoaDon(hd.getMaHoaDon());
+
         if (listPhong.isEmpty()) {
             JLabel lblNo = new JLabel("Không có phòng nào", JLabel.CENTER);
             lblNo.setForeground(Color.GRAY);
@@ -470,10 +488,13 @@ public class quanlyhoadon extends JPanel implements ActionListener {
             roomPanel.add(createInfoLabel("Nhận phòng"));
             roomPanel.add(createInfoLabel("Trả phòng"));
 
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
             for (ChiTietHoaDonPhong ct : listPhong) {
-                roomPanel.add(createInfoValue(ct.getPhong().getSoPhong()));
-                roomPanel.add(createInfoValue(ct.getThoiGianNhan().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))));
-                roomPanel.add(createInfoValue(ct.getThoiGianTra().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))));
+                String soPhong = phieuDao.getSoPhongByMaPhong(ct.getPhong().getMaPhong());
+                roomPanel.add(createInfoValue(soPhong));
+                roomPanel.add(createInfoValue(ct.getThoiGianNhan().format(fmt)));
+                roomPanel.add(createInfoValue(ct.getThoiGianTra().format(fmt)));
             }
             card.add(roomPanel);
         }
@@ -481,7 +502,7 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         card.add(Box.createVerticalStrut(25));
         addDivider(card);
 
-        // Dịch vụ
+        // ================= DỊCH VỤ =================
         JLabel lblDV = new JLabel("Danh sách dịch vụ sử dụng");
         lblDV.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblDV.setBorder(new EmptyBorder(20, 0, 10, 0));
@@ -489,6 +510,7 @@ public class quanlyhoadon extends JPanel implements ActionListener {
 
         List<ChiTietHoaDonDichVu> listDV = cthdDVDao.getChiTietDichVuTheoHoaDon(hd.getMaHoaDon());
         String[] columns = {"Tên dịch vụ", "Số lượng", "Đơn giá", "Thành tiền"};
+
         Object[][] dataDV = new Object[listDV.size()][4];
         for (int i = 0; i < listDV.size(); i++) {
             ChiTietHoaDonDichVu dv = listDV.get(i);
@@ -503,8 +525,6 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         tableDV.setRowHeight(35);
         tableDV.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         tableDV.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tableDV.setGridColor(new Color(230, 230, 230));
-        tableDV.setShowGrid(true);
 
         DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -519,14 +539,15 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         card.add(Box.createVerticalStrut(30));
         addDivider(card);
 
-        // Tiền
-        JPanel moneyPanel = new JPanel(new GridLayout(5, 2, 15, 15));
+        // ================= TIỀN =================
+        JPanel moneyPanel = new JPanel(new GridLayout(6, 2, 15, 15));
         moneyPanel.setBackground(Color.WHITE);
 
         JLabel lblTienPhongVal = new JLabel();
         JLabel lblTienDVVal = new JLabel();
         JLabel lblPhuThuVal = new JLabel();
         JLabel lblVATVal = new JLabel();
+        JLabel lblTienCocVal = new JLabel();
         JLabel lblTongTienVal = new JLabel();
         lblTongTienVal.setFont(new Font("Segoe UI", Font.BOLD, 20));
         lblTongTienVal.setForeground(new Color(220, 53, 69));
@@ -543,14 +564,27 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         moneyPanel.add(createInfoLabel("Thuế VAT (10%):"));
         moneyPanel.add(lblVATVal);
 
+        moneyPanel.add(createInfoLabel("Tiền đặt cọc:"));
+        moneyPanel.add(lblTienCocVal);
+
         moneyPanel.add(createInfoLabel("TỔNG CỘNG:"));
         moneyPanel.add(lblTongTienVal);
 
         card.add(moneyPanel);
 
-        capNhatThongTinHoaDon(hd, lblTienPhongVal, lblTienDVVal, lblPhuThuVal, lblVATVal, lblTongTienVal, df);
+        // ✅ GỌI ĐÚNG HÀM CẬP NHẬT TIỀN DÀNH CHO HÓA ĐƠN
+        capNhatThongTinHoaDon(
+                hd,
+                lblTienPhongVal,
+                lblTienDVVal,
+                lblPhuThuVal,
+                lblVATVal,
+                lblTienCocVal,
+                lblTongTienVal,
+                df
+        );
 
-        // Footer
+        // ================= FOOTER =================
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 25));
         footer.setBackground(new Color(245, 246, 250));
 
@@ -560,7 +594,6 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         btnClose.addActionListener(e -> dialog.dispose());
         footer.add(btnClose);
 
-        // Scroll cho nội dung dài
         JScrollPane scrollContent = new JScrollPane(card);
         scrollContent.setBorder(null);
         scrollContent.getVerticalScrollBar().setUnitIncrement(16);
@@ -569,12 +602,8 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         dialog.add(scrollContent, BorderLayout.CENTER);
         dialog.add(footer, BorderLayout.SOUTH);
 
-        // Cài đặt kích thước và vị trí
-        dialog.pack(); // Tính toán kích thước theo nội dung
-        dialog.setSize(Math.min(dialog.getWidth(), 900), Math.min(dialog.getHeight() + 100, 800)); // Giới hạn tối đa
-        dialog.setMinimumSize(new Dimension(800, 600));
-        dialog.setLocationRelativeTo(null); // Luôn ở giữa màn hình
-
+        dialog.setSize(900, 800);
+        dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
     }
 
@@ -608,32 +637,128 @@ public class quanlyhoadon extends JPanel implements ActionListener {
         btn.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
     }
 
-    private void capNhatThongTinHoaDon(HoaDon hd,
-                                       JLabel lblTienPhongVal,
-                                       JLabel lblTienDVVal,
-                                       JLabel lblPhuThuVal,
-                                       JLabel lblVATVal,
-                                       JLabel lblTongTienVal,
-                                       DecimalFormat df) {
+    private void capNhatThongTinHoaDon(
+            HoaDon hd,
+            JLabel lblTienPhongVal,
+            JLabel lblTienDVVal,
+            JLabel lblPhuThuVal,
+            JLabel lblVATVal,
+            JLabel lblTienCocVal,
+            JLabel lblTongTienVal,
+            DecimalFormat df) {
 
+        // ============================
+        // ✅ 1. TIỀN PHÒNG (đã lưu trong DB)
+        // ============================
+        double tongTienPhong = hoaDonDao.tinhTongTienPhong(hd.getMaHoaDon());
+
+        // ============================
+        // ✅ 2. TIỀN DỊCH VỤ (đã lưu trong DB)
+        // ============================
         double tongTienDV = 0;
         List<ChiTietHoaDonDichVu> listDV = cthdDVDao.getChiTietDichVuTheoHoaDon(hd.getMaHoaDon());
         for (ChiTietHoaDonDichVu dv : listDV) {
             tongTienDV += dv.getGia() * dv.getSoLuong();
         }
 
-        double tongTienPhong = hoaDonDao.tinhTongTienPhong(hd.getMaHoaDon());
-        double tienPhuThu = 0;
-        double thueVAT = hd.getThue();
-        double tongThanhTien = tongTienPhong + tongTienDV + tienPhuThu + thueVAT;
+        // ============================
+        // ✅ 3. PHỤ THU (KHÔNG LƯU DB → tính lại)
+        // ============================
+        double tienPhuThu = hoaDonDao.getTongPhuThuTheoMaHoaDon(hd.getMaHoaDon());
 
+        List<ChiTietHoaDonPhong> listPhong = hoaDonDao.getChiTietPhongTheoHoaDon(hd.getMaHoaDon());
+        for (ChiTietHoaDonPhong ct : listPhong) {
+
+            LocalDateTime nhan = ct.getThoiGianNhan();
+            LocalDateTime tra = ct.getThoiGianTra();
+
+            // ✅ Phụ thu check-in sớm
+            tienPhuThu += kiemtracheckin(nhan);
+
+            // ✅ Phụ thu check-out trễ
+            double phuThuCheckout = kiemtracheckout(
+                    nhan.toLocalDate(),
+                    tra
+            );
+
+            if (phuThuCheckout == 0.3) {
+                tienPhuThu += ct.getDonGia() * 0.3;
+            }
+        }
+
+        // ============================
+        // ✅ 4. TIỀN ĐẶT CỌC (lấy từ phiếu đặt phòng)
+        // ============================
+        double tienCoc = dao.getTongTienCocTheoMaDatPhong(hd.getPhieuDatPhong().getMaDatPhong());
+
+        // ============================
+        // ✅ 5. VAT (đã lưu trong hóa đơn)
+        // ============================
+        double thueVAT = (tongTienPhong + tongTienDV + tienPhuThu) * 0.10;
+
+        // ============================
+        // ✅ 6. TÍNH TỔNG TIỀN (KHÔNG LƯU DB → phải tính lại)
+        // ============================
+        double tongThanhTien = tongTienPhong + tongTienDV + tienPhuThu + thueVAT - tienCoc;
+
+        if (tongThanhTien < 0) tongThanhTien = 0;
+
+        // ============================
+        // ✅ 7. CẬP NHẬT UI
+        // ============================
         lblTienPhongVal.setText(df.format(tongTienPhong));
         lblTienDVVal.setText(df.format(tongTienDV));
         lblPhuThuVal.setText(df.format(tienPhuThu));
         lblVATVal.setText(df.format(thueVAT));
+        lblTienCocVal.setText(df.format(tienCoc));
         lblTongTienVal.setText(df.format(tongThanhTien));
     }
+    public Double kiemtracheckout(LocalDate ngayCheckoutDuKien, LocalDateTime thoiDiemTraPhong) {
+        // Giờ chuẩn check-out: 12:00 trưa của ngày khách đã chọn
+        LocalDateTime gioCheckoutChuan = LocalDateTime.of(ngayCheckoutDuKien, LocalTime.of(12, 0));
 
+        // Nếu khách trả trước hoặc đúng 12:00 → không phụ thu
+        if (!thoiDiemTraPhong.isAfter(gioCheckoutChuan)) {
+            return 0.0;
+        }
+
+        // Tính số phút trễ
+        long soPhutTre = java.time.Duration.between(gioCheckoutChuan, thoiDiemTraPhong).toMinutes();
+
+        if (soPhutTre <= 30) {
+            return 0.3; // phụ thu 30% nếu trễ ≤ 30 phút
+        } else {
+            return 1.0; // trễ > 30 phút → coi như thêm 1 ngày ở
+        }
+    }
+
+
+	public Double kiemtracheckin(LocalDateTime thoiDiemCheckIn) {
+		// Các mốc giờ chuẩn
+		LocalTime gio06h = LocalTime.of(6, 0);
+		LocalTime gio12h = LocalTime.of(12, 0);
+		LocalTime gio14h = LocalTime.of(14, 0);
+
+		LocalTime gioKhachNhan = thoiDiemCheckIn.toLocalTime();
+
+		// Nếu nhận phòng trước 06:00 → tính như thêm 1 đêm (100%)
+		if (gioKhachNhan.isBefore(gio06h)) {
+			return 1.0;
+		}
+
+		// Nếu nhận phòng từ 06:00 – 12:00 → phụ thu 30%
+		if (!gioKhachNhan.isBefore(gio06h) && gioKhachNhan.isBefore(gio12h)) {
+			return 0.3;
+		}
+
+		// Nếu nhận phòng từ 12:00 – 14:00 → miễn phí phụ thu
+		if (!gioKhachNhan.isBefore(gio12h) && gioKhachNhan.isBefore(gio14h)) {
+			return 0.0;
+		}
+
+		// Từ 14:00 trở đi → giờ chuẩn, không phụ thu
+		return 0.0;
+	}
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnLamMoi) {
