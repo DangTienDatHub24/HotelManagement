@@ -245,9 +245,10 @@ public class trangChu extends JFrame {
 
 		String tenNV = login.tenNhanVien;
 		String chucVu = login.chucVu;
-		if (!chucVu.equalsIgnoreCase("Quản lý")) {
+		if (!"Quản lý".equalsIgnoreCase(chucVu)) {
 			itemtimkiemnhanvien.hide();
 			itemqlnhanvien.hide();
+			itemkhuyenmai.setVisible(false);
 		}
 		JLabel lblNhanVien = new JLabel(chucVu + ": " + tenNV, iconNhanVien, JLabel.LEFT);
 		lblNhanVien.setFont(new Font("Arial", Font.BOLD, 18));
@@ -286,9 +287,22 @@ public class trangChu extends JFrame {
 
 		// Listener cho item Đăng xuất và Thoát (Giữ nguyên, nhưng xóa bản lặp)
 		itemdangxuat.addActionListener(e -> {
+			login.maNhanVien = null; login.tenNhanVien = null; login.chucVu = null;
 			dispose();
 			new login().setVisible(true);
 		});
+		itemtaikhoan.addActionListener(e -> {
+			try { new TaiKhoanDialog(this).setVisible(true); }
+			catch (IllegalStateException ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
+		});
+		itemtrogiup.addActionListener(e -> JOptionPane.showMessageDialog(this,
+				"1. Danh mục: quản lý phòng, khách hàng, dịch vụ và khuyến mãi.\n"
+				+ "2. Xử lý → Đặt phòng: chọn khoảng thời gian và phòng.\n"
+				+ "3. Tìm kiếm → Phiếu đặt phòng: nhận phòng, hủy phiếu hoặc thêm dịch vụ.\n"
+				+ "4. Xử lý → Hóa đơn: xem chi tiết, áp dụng mã, thanh toán và in.\n"
+				+ "5. Phòng đã trả chuyển chờ dọn; xác nhận dọn xong trước khi nhận khách mới.\n"
+				+ "6. Thống kê: doanh thu đã thanh toán và khách hàng.\n"
+				+ "Hệ thống → Tài khoản: xem thông tin và đổi mật khẩu.", "Hướng dẫn sử dụng", JOptionPane.INFORMATION_MESSAGE));
 
 		itemthoat.addActionListener(e -> {
 			if (JOptionPane.showConfirmDialog(null, "Bạn chắc chắn muốn thoát?", "ĐÓNG CHƯƠNG TRÌNH",
@@ -365,7 +379,7 @@ public class trangChu extends JFrame {
 	}
 
 	public static void main(String[] args) {
-		new trangChu().setVisible(true);
+		login.main(args);
 	}
 
 	private ImageIcon resizeIcon(ImageIcon originalIcon, int width, int height) {

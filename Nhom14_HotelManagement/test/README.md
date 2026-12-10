@@ -38,3 +38,11 @@ Chạy `test.TestKhuyenMai`. Kiểm tra tên, tỷ lệ 0–100%, khoảng ngày
 Giao diện: **Danh mục → Khuyến mãi**. Bấm Làm mới để thêm mã; chọn dòng để sửa hoặc xóa. Trong **Chi tiết hóa đơn**, chọn mã còn hiệu lực và bấm **Áp dụng / Bỏ mã**. Một hóa đơn áp dụng một mã ở luồng mới. Tỷ lệ giảm được tính trước thuế, theo loại khuyến mãi.
 
 Schema cũ chỉ lưu loại, tỷ lệ và khoảng ngày, không có trường điều kiện số phòng/số đêm/giá trị tối thiểu. Nội dung tên của một số mã mẫu có mô tả điều kiện nhưng không phải quy tắc được máy tự xử lý. Khi tạo mã mới, dùng tên đúng với quy tắc phần mềm đang hỗ trợ.
+
+## Tài khoản
+
+Chạy `test.TestTaiKhoan`: đăng nhập đúng/sai, xem thông tin không trả mật khẩu, đổi mật khẩu cần mật khẩu hiện tại, kiểm tra độ dài/nhập lại, mật khẩu cũ mất hiệu lực, tài khoản ngừng hoạt động không được đăng nhập hoặc đổi mật khẩu. Test chỉ tạo một bản ghi nhân viên trong database thử, không tạo tài khoản đăng nhập của SQL Server.
+
+Giao diện: **Hệ thống → Tài khoản** để xem tài khoản đang đăng nhập và đổi mật khẩu. **Trợ giúp** có hướng dẫn các bước sử dụng. Khi đăng xuất phải xóa thông tin nhân viên trong phiên.
+
+Phần tài khoản giữ cấu trúc bảng và cách lưu của bài cũ. Đây là ứng dụng học tập chạy local; chưa chuyển mật khẩu sang dạng băm.
