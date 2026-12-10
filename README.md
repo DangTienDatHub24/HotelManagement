@@ -1,6 +1,8 @@
-# Nhom14_HotelManagement
+# Hotel Management — Nhóm 14
 
 Ứng dụng quản lý khách sạn bằng **Java Swing, JDBC và SQL Server**, theo cấu trúc `gui`, `DAO`, `entity`. Dự án Eclipse dùng Java 17 trở lên, không cần Maven.
+
+Đây là **đồ án nhóm**, được sao chép từ [tranhieu24/Nhom14_HotelManagement](https://github.com/tranhieu24/Nhom14_HotelManagement). Bản sao giữ nguyên lịch sử commit và tác giả; nhánh `main` chứa bản đã hoàn thiện. Mốc `main` của repo nguồn được giữ ở `archive/source-main`, các nhánh đóng góp khác cũng được giữ lại.
 
 ## Chức năng
 
