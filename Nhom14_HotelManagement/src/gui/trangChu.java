@@ -91,6 +91,7 @@ public class trangChu extends JFrame {
 	private timKiemPhieuDatPhong pnlTimKiemPhieuDatPhong;
 	private quanlyDV pnlQuanLyDichVu;
 	private quanLyHoaDon pnlQuanLyHoaDon;
+	private quanLyKhuyenMai pnlQuanLyKhuyenMai;
 	// ... (Khai báo các panel khác của bạn ở đây) ...
 
 	public trangChu() {
@@ -352,6 +353,12 @@ public class trangChu extends JFrame {
 		itemhoadon.addActionListener(e -> {
 			pnlQuanLyHoaDon.loadData();
 			cardLayout.show(mainPanel, "QL_HOADON");
+		});
+		itemkhuyenmai.addActionListener(e -> {
+			if (pnlQuanLyKhuyenMai == null) {
+				pnlQuanLyKhuyenMai = new quanLyKhuyenMai(); mainPanel.add(pnlQuanLyKhuyenMai, "QL_KHUYENMAI");
+			} else pnlQuanLyKhuyenMai.loadData();
+			cardLayout.show(mainPanel, "QL_KHUYENMAI");
 		});
 
 		// ... (Thêm listener cho các item còn lại) ...

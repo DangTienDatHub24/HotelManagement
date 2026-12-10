@@ -11,6 +11,10 @@ public class HoaDonDialog extends JDialog {
     private String maHD;
     private JTextArea txtHoaDon=new JTextArea();
     private JButton btnThanhToan=new JButton("Thanh toán & Trả phòng");
+    private DAO.KhuyenMai_DAO kmDAO=new DAO.KhuyenMai_DAO();
+    private JComboBox<String> cboKhuyenMai=new JComboBox<>();
+    private java.util.List<String> dsMa=new java.util.ArrayList<>();
+    private JButton btnApDung=new JButton("Áp dụng / Bỏ mã");
 
     public HoaDonDialog(Window owner,String maHD) {
         super(owner,"Chi tiết hóa đơn - "+maHD,ModalityType.APPLICATION_MODAL);
@@ -18,6 +22,18 @@ public class HoaDonDialog extends JDialog {
         setSize(760,650); setLocationRelativeTo(owner); setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         txtHoaDon.setEditable(false); txtHoaDon.setFont(new Font("Monospaced",Font.PLAIN,14));
         txtHoaDon.setMargin(new Insets(15,15,15,15)); add(new JScrollPane(txtHoaDon),BorderLayout.CENTER);
+        JPanel khuyenMai=new JPanel(); khuyenMai.add(new JLabel("Khuyến mãi:")); khuyenMai.add(cboKhuyenMai); khuyenMai.add(btnApDung); add(khuyenMai,BorderLayout.NORTH);
+        dsMa.add(""); cboKhuyenMai.addItem("Không áp dụng");
+        for(entity.KhuyenMai k:kmDAO.getDanhSach("")) {
+            java.time.LocalDate now=java.time.LocalDate.now();
+            if(!now.isBefore(k.getNgayBatDau()) && !now.isAfter(k.getNgayKetThuc())) {
+                dsMa.add(k.getMaKM()); cboKhuyenMai.addItem(k.getMaKM()+" - "+k.getTenKM()+" ("+k.getGiaTri()+"%)");
+            }
+        }
+        btnApDung.addActionListener(e -> {
+            if(kmDAO.apDung(maHD,dsMa.get(cboKhuyenMai.getSelectedIndex()))) loadData();
+            else JOptionPane.showMessageDialog(this,kmDAO.getThongBaoLoi());
+        });
         JPanel bottom=new JPanel(); JButton btnIn=new JButton("In hóa đơn"),btnDong=new JButton("Đóng");
         bottom.add(btnThanhToan); bottom.add(btnIn); bottom.add(btnDong); add(bottom,BorderLayout.SOUTH);
         btnThanhToan.addActionListener(e -> thanhToan()); btnDong.addActionListener(e -> dispose());
@@ -48,6 +64,10 @@ public class HoaDonDialog extends JDialog {
             s.append("\nPhụ thu trả muộn sẽ được tính lại và hiển thị trước khi xác nhận.\n");
         txtHoaDon.setText(s.toString()); txtHoaDon.setCaretPosition(0);
         btnThanhToan.setEnabled("Chưa thanh toán".equals(tt.getHoaDon().getTrangThai()));
+        btnApDung.setEnabled(btnThanhToan.isEnabled()); cboKhuyenMai.setEnabled(btnThanhToan.isEnabled());
+        cboKhuyenMai.setSelectedIndex(0);
+        String maKM=kmDAO.getMaCuaHoaDon(maHD);
+        for(int i=0;i<dsMa.size();i++) if(dsMa.get(i).equals(maKM)) cboKhuyenMai.setSelectedIndex(i);
     }
     private String tongKet(ThongTinHoaDon tt) {
         return String.format("Tiền phòng:  %,.0f VNĐ\nTiền dịch vụ: %,.0f VNĐ\nPhụ thu:      %,.0f VNĐ\nGiảm giá:     %,.0f VNĐ\nThuế (%.0f%%): %,.0f VNĐ\nTỔNG CỘNG:    %,.0f VNĐ\n",

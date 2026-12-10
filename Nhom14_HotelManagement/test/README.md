@@ -30,3 +30,11 @@ Chạy `test.TestThanhToan` sau khi biên dịch các lớp trong `test`. Các c
 Giao diện: **Xử lý → Hóa đơn**, tìm bằng mã hóa đơn/mã phiếu/tên khách, chọn dòng → **Xem chi tiết / Thanh toán trả phòng**. Có thể mở hóa đơn từ thẻ phiếu đã nhận. Nút thanh toán hiển thị tổng tiền gồm phụ thu trước khi xác nhận; hóa đơn đã thanh toán chỉ được xem/in.
 
 Quy tắc giữ đơn giản cho bài: ngày thuê tính theo chênh lệch ngày nhận/hẹn trả, tối thiểu một đêm; không tự giảm số đêm đã đặt khi trả sớm. Trả sau giờ hẹn mới xét phụ thu: sau 12h đến 15h là 30%, sau 15h đến 18h là 50%, sau 18h là 100%, cộng các ngày trả trễ. Thuế dùng tỷ lệ lưu trong hóa đơn. Thống kê dùng cùng phép tính với chi tiết hóa đơn, không nhân cứng 1.1.
+
+## Khuyến mãi
+
+Chạy `test.TestKhuyenMai`. Kiểm tra tên, tỷ lệ 0–100%, khoảng ngày; thêm/sửa/xóa/tìm mã; không sửa/xóa mã đã sử dụng; mã hết hạn bị chặn; thay/loại bỏ mã tính lại tổng tiền; giảm đúng phạm vi hóa đơn/phòng/dịch vụ; không đổi mã sau thanh toán.
+
+Giao diện: **Danh mục → Khuyến mãi**. Bấm Làm mới để thêm mã; chọn dòng để sửa hoặc xóa. Trong **Chi tiết hóa đơn**, chọn mã còn hiệu lực và bấm **Áp dụng / Bỏ mã**. Một hóa đơn áp dụng một mã ở luồng mới. Tỷ lệ giảm được tính trước thuế, theo loại khuyến mãi.
+
+Schema cũ chỉ lưu loại, tỷ lệ và khoảng ngày, không có trường điều kiện số phòng/số đêm/giá trị tối thiểu. Nội dung tên của một số mã mẫu có mô tả điều kiện nhưng không phải quy tắc được máy tự xử lý. Khi tạo mã mới, dùng tên đúng với quy tắc phần mềm đang hỗ trợ.

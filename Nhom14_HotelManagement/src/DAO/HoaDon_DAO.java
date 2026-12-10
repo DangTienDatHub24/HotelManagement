@@ -150,6 +150,12 @@ public class HoaDon_DAO {
             }
             List<Object[]> dsPhong = getChiTietPhong(maHD);
             if (dsPhong.isEmpty()) throw new SQLException("Hóa đơn chưa có phòng.");
+            if (thoiGianTra == null) throw new SQLException("Chưa có giờ trả phòng.");
+            try (PreparedStatement ps=con.prepareStatement("SELECT 1 FROM HoaDon_KhuyenMai h JOIN KhuyenMai k ON k.maKM=h.maKM "
+                    + "WHERE h.maHoaDon=? AND (?<k.ngayBatDau OR ?>k.ngayKetThuc)")) {
+                ps.setString(1,maHD); ps.setDate(2,java.sql.Date.valueOf(thoiGianTra.toLocalDate())); ps.setDate(3,java.sql.Date.valueOf(thoiGianTra.toLocalDate()));
+                try(ResultSet rs=ps.executeQuery()) { if(rs.next()) throw new SQLException("Khuyến mãi không còn hiệu lực. Vui lòng chọn lại hoặc bỏ mã."); }
+            }
             for (Object[] row : dsPhong) {
                 if (thoiGianTra == null || thoiGianTra.isBefore((LocalDateTime)row[1])) throw new SQLException("Giờ trả phòng không được trước giờ nhận.");
                 double phuThu = tinhPhuThu((LocalDateTime)row[2],thoiGianTra,(double)row[4],(int)row[3]);
