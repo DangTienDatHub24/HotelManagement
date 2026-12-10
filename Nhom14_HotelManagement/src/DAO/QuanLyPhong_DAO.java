@@ -7,6 +7,14 @@ import entity.LoaiPhong;
 import entity.Phong;
 
 public class QuanLyPhong_DAO {
+    public boolean donPhongXong(String maPhong) {
+        String sql = "UPDATE Phong SET maTrangThai='TT001' WHERE maPhong=? AND maTrangThai='TT003' "
+                + "AND NOT EXISTS(SELECT 1 FROM ChiTietPhieuDatPhong ct JOIN PhieuDatPhong d ON d.maDatPhong=ct.maDatPhong "
+                + "WHERE ct.maPhong=Phong.maPhong AND d.maTrangThai='TTP002')";
+        try (PreparedStatement ps=ConnectDB.getConnection().prepareStatement(sql)) {
+            ps.setString(1,maPhong); return ps.executeUpdate()==1;
+        } catch(SQLException e) { e.printStackTrace(); return false; }
+    }
 
     private LoaiPhong_DAO loaiDAO = new LoaiPhong_DAO();
 

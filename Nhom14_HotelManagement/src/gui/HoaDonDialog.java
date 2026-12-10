@@ -1,0 +1,67 @@
+package gui;
+
+import java.awt.*;
+import java.time.LocalDateTime;
+import javax.swing.*;
+import DAO.HoaDon_DAO;
+import entity.ThongTinHoaDon;
+
+public class HoaDonDialog extends JDialog {
+    private HoaDon_DAO dao=new HoaDon_DAO();
+    private String maHD;
+    private JTextArea txtHoaDon=new JTextArea();
+    private JButton btnThanhToan=new JButton("Thanh toán & Trả phòng");
+
+    public HoaDonDialog(Window owner,String maHD) {
+        super(owner,"Chi tiết hóa đơn - "+maHD,ModalityType.APPLICATION_MODAL);
+        this.maHD=maHD;
+        setSize(760,650); setLocationRelativeTo(owner); setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        txtHoaDon.setEditable(false); txtHoaDon.setFont(new Font("Monospaced",Font.PLAIN,14));
+        txtHoaDon.setMargin(new Insets(15,15,15,15)); add(new JScrollPane(txtHoaDon),BorderLayout.CENTER);
+        JPanel bottom=new JPanel(); JButton btnIn=new JButton("In hóa đơn"),btnDong=new JButton("Đóng");
+        bottom.add(btnThanhToan); bottom.add(btnIn); bottom.add(btnDong); add(bottom,BorderLayout.SOUTH);
+        btnThanhToan.addActionListener(e -> thanhToan()); btnDong.addActionListener(e -> dispose());
+        btnIn.addActionListener(e -> {
+            try { txtHoaDon.print(); } catch(java.awt.print.PrinterException ex) { JOptionPane.showMessageDialog(this,"Không in được hóa đơn: "+ex.getMessage()); }
+        });
+        loadData();
+    }
+    private void loadData() {
+        ThongTinHoaDon tt=dao.getThongTinHoaDon(maHD);
+        if(tt==null) throw new IllegalStateException("Không tìm thấy hóa đơn.");
+        StringBuilder s=new StringBuilder("                 HÓA ĐƠN KHÁCH SẠN\n\n");
+        s.append("Mã hóa đơn: ").append(maHD).append("\nMã phiếu: ").append(tt.getHoaDon().getPhieuDatPhong().getMaDatPhong());
+        s.append("\nKhách hàng: ").append(tt.getHoaDon().getKhachHang().getHoTen());
+        s.append("\nNhân viên: ").append(tt.getHoaDon().getNhanVien().getHoTen());
+        s.append("\nTrạng thái: ").append(tt.getHoaDon().getTrangThai()).append("\n\nPHÒNG\n");
+        for(Object[] row:dao.getChiTietPhong(maHD)) {
+            s.append(String.format("Phòng %s: %,.0f VNĐ/ngày x %s\n",row[0],row[4],row[3]));
+            s.append("  Nhận: ").append(row[1]).append("\n  Hẹn trả: ").append(row[2]);
+            if(row[6]!=null) s.append("\n  Trả thực tế: ").append(row[6]);
+            s.append("\n");
+        }
+        s.append("\nDỊCH VỤ\n");
+        for(Object[] row:dao.getChiTietDichVu(maHD))
+            s.append(String.format("Phòng %s - %s: %s x %,.0f = %,.0f VNĐ\n",row[0],row[1],row[2],row[3],row[4]));
+        s.append("\n").append(tongKet(tt));
+        if("Chưa thanh toán".equals(tt.getHoaDon().getTrangThai()))
+            s.append("\nPhụ thu trả muộn sẽ được tính lại và hiển thị trước khi xác nhận.\n");
+        txtHoaDon.setText(s.toString()); txtHoaDon.setCaretPosition(0);
+        btnThanhToan.setEnabled("Chưa thanh toán".equals(tt.getHoaDon().getTrangThai()));
+    }
+    private String tongKet(ThongTinHoaDon tt) {
+        return String.format("Tiền phòng:  %,.0f VNĐ\nTiền dịch vụ: %,.0f VNĐ\nPhụ thu:      %,.0f VNĐ\nGiảm giá:     %,.0f VNĐ\nThuế (%.0f%%): %,.0f VNĐ\nTỔNG CỘNG:    %,.0f VNĐ\n",
+                tt.getTienPhong(),tt.getTienDichVu(),tt.getPhuThu(),tt.getGiamGia(),tt.getHoaDon().getThue()*100,tt.getTienThue(),tt.getTongTien());
+    }
+    private void thanhToan() {
+        try {
+            LocalDateTime gioTra=LocalDateTime.now();
+            ThongTinHoaDon tt=dao.xemTruocThanhToan(maHD,gioTra);
+            if(tt==null) { JOptionPane.showMessageDialog(this,"Hóa đơn không còn tồn tại."); return; }
+            if(JOptionPane.showConfirmDialog(this,tongKet(tt)+"\nXác nhận đã thu tiền và trả toàn bộ phòng của phiếu?","Xác nhận thanh toán",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION) return;
+            if(dao.thanhToan(maHD,gioTra,tt.getTongTien())) JOptionPane.showMessageDialog(this,"Thanh toán thành công. Các phòng chuyển sang chờ dọn dẹp.");
+            else JOptionPane.showMessageDialog(this,dao.getThongBaoLoi());
+            loadData();
+        } catch(IllegalStateException e) { JOptionPane.showMessageDialog(this,e.getMessage()); }
+    }
+}

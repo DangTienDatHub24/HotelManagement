@@ -90,6 +90,7 @@ public class trangChu extends JFrame {
 	private timKiemKhachHang pnlTimKiemKhachHang;
 	private timKiemPhieuDatPhong pnlTimKiemPhieuDatPhong;
 	private quanlyDV pnlQuanLyDichVu;
+	private quanLyHoaDon pnlQuanLyHoaDon;
 	// ... (Khai báo các panel khác của bạn ở đây) ...
 
 	public trangChu() {
@@ -122,6 +123,7 @@ public class trangChu extends JFrame {
 		// pnlTimKiemKhachHang = new timKiemKhachHang();
 		pnlTimKiemPhieuDatPhong = new timKiemPhieuDatPhong();
 		pnlQuanLyDichVu = new quanlyDV(dv_dao);
+		pnlQuanLyHoaDon = new quanLyHoaDon();
 		// ... (Khởi tạo các panel khác) ...
 
 		// 3. Thêm tất cả các panel vào CardLayout
@@ -134,6 +136,7 @@ public class trangChu extends JFrame {
 		mainPanel.add(pnlTimKiemPhieuDatPhong, "TIMKIEM_PHIEUDATPHONG");
 		mainPanel.add(pnlQuanLyNhanVien, "QL_NHANVIEN");
 		mainPanel.add(pnlQuanLyDichVu, "QL_DICHVU");
+		mainPanel.add(pnlQuanLyHoaDon, "QL_HOADON");
 		// ... (Thêm các panel khác vào đây) ...
 
 		// 4. Thêm mainPanel vào vị trí CENTER của JFrame
@@ -322,6 +325,7 @@ public class trangChu extends JFrame {
 		});
 
 		itemDoanhThu.addActionListener(e -> {
+			pnlThongKe.loadData();
 			cardLayout.show(mainPanel, "THONGKE_DOANHTHU");
 		});
 
@@ -344,6 +348,10 @@ public class trangChu extends JFrame {
 		itemdatdichvu.addActionListener(e -> {
 			pnlTimKiemPhieuDatPhong.loadData();
 			cardLayout.show(mainPanel, "TIMKIEM_PHIEUDATPHONG");
+		});
+		itemhoadon.addActionListener(e -> {
+			pnlQuanLyHoaDon.loadData();
+			cardLayout.show(mainPanel, "QL_HOADON");
 		});
 
 		// ... (Thêm listener cho các item còn lại) ...

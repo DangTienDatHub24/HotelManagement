@@ -2722,7 +2722,10 @@ public class quanLyDatPhong extends JPanel implements ActionListener, MouseListe
 						int hoiNhac = JOptionPane.showConfirmDialog(this, "Xác nhận phòng đã dọn dẹp xong",
 								"Đổi trạng thái phòng", JOptionPane.YES_NO_OPTION);
 						if (hoiNhac == JOptionPane.YES_OPTION) {
-							qlDatPhong_dao.capNhatTrangThaiPhong("TT001", p.getMaPhong());
+							if (!new DAO.QuanLyPhong_DAO().donPhongXong(p.getMaPhong())) {
+								JOptionPane.showMessageDialog(this, "Không thể đổi trạng thái. Phòng có thể đang phục vụ khách.");
+								return;
+							}
 							JOptionPane.showMessageDialog(this, "Đã cập nhật trạng thái phòng thành công");
 							String selectedItem = (String) cmbTang.getSelectedItem();
 							if (selectedItem.equalsIgnoreCase("Tất cả")) {

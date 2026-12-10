@@ -173,35 +173,25 @@ public class PhieuDatPhong_DAO {
 	}
 
 	public boolean thanhToanPhieuDatPhong(String maDatPhong) {
-		ConnectDB.getInstance();
-		Connection con = ConnectDB.getConnection();
-		// Lấy maTrangThai 'DA_THANH_TOAN' từ bảng TrangThaiPhieuDatPhong
-		String sql = "UPDATE PhieuDatPhong SET maTrangThai = (SELECT maTrangThai FROM TrangThaiPhieuDatPhong WHERE tenTrangThai = N'Đã thanh toán') WHERE maDatPhong = ?";
-		try {
-			PreparedStatement stmt = con.prepareStatement(sql);
-			stmt.setString(1, maDatPhong);
-			return stmt.executeUpdate() > 0;
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return false;
-	}
+        HoaDon_DAO dao = new HoaDon_DAO();
+        for (entity.ThongTinHoaDon tt : dao.timHoaDon(maDatPhong, "Ch\u01b0a thanh to\u00e1n")) {
+            if (maDatPhong.equals(tt.getHoaDon().getPhieuDatPhong().getMaDatPhong())) {
+                java.time.LocalDateTime now = java.time.LocalDateTime.now();
+                entity.ThongTinHoaDon duKien = dao.xemTruocThanhToan(tt.getHoaDon().getMaHoaDon(), now);
+                boolean ok = dao.thanhToan(tt.getHoaDon().getMaHoaDon(), now, duKien.getTongTien());
+                thongBaoLoi = dao.getThongBaoLoi(); return ok;
+            }
+        }
+        thongBaoLoi = "Khong co hoa don chua thanh toan."; return false;
+    }
 
-	// Method mới để cập nhật trạng thái theo mã trạng thái
-	public boolean capNhatTrangThai(String maDatPhong, String maTrangThai) {
-		ConnectDB.getInstance();
-		Connection con = ConnectDB.getConnection();
-		String sql = "UPDATE PhieuDatPhong SET maTrangThai = ? WHERE maDatPhong = ?";
-		try {
-			PreparedStatement stmt = con.prepareStatement(sql);
-			stmt.setString(1, maTrangThai);
-			stmt.setString(2, maDatPhong);
-			return stmt.executeUpdate() > 0;
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return false;
-	}
+    public boolean capNhatTrangThai(String maDatPhong, String maTrangThai) {
+        if ("TTP002".equals(maTrangThai)) return nhanPhong(maDatPhong);
+        if ("TTP003".equals(maTrangThai)) return huyPhieuDatPhong(maDatPhong);
+        if ("TTP004".equals(maTrangThai)) return thanhToanPhieuDatPhong(maDatPhong);
+        thongBaoLoi = "Chuyen trang thai khong hop le."; return false;
+    }
+
 	public boolean nhanPhong(String maDatPhong) {
 		Connection con = ConnectDB.getConnection();
 		thongBaoLoi = "";

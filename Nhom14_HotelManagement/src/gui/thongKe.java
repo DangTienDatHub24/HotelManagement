@@ -17,6 +17,7 @@ public class thongKe extends JPanel {
     private JComboBox<Integer> cboNamThang;
     private JPanel pnlBieuDoNgay;
     private JPanel pnlBieuDoThang;
+    private JPanel pnlBieuDoNam;
     private JTabbedPane tabPane;
 
     // --- XÓA HẾT CÁC KHAI BÁO BIẾN JMENU/JMENUITEM/ICON VÌ ĐÃ CÓ Ở TRANG CHỦ ---
@@ -59,9 +60,11 @@ public class thongKe extends JPanel {
         top.setBackground(new Color(230, 240, 250));
         top.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        cboNamNgay = new JComboBox<>(new Integer[]{2023, 2024, 2025});
+        cboNamNgay = new JComboBox<>(danhSachNam());
+        cboNamNgay.setSelectedItem(java.time.LocalDate.now().getYear());
         cboThangNgay = new JComboBox<>();
         for (int i = 1; i <= 12; i++) cboThangNgay.addItem(i);
+        cboThangNgay.setSelectedItem(java.time.LocalDate.now().getMonthValue());
         
         cboNamNgay.setFont(new Font("Arial", Font.PLAIN, 14));
         cboThangNgay.setFont(new Font("Arial", Font.PLAIN, 14));
@@ -94,8 +97,7 @@ public class thongKe extends JPanel {
         int thang = (int) cboThangNgay.getSelectedItem();
         Map<Integer, Double> data = hoaDonDAO.thongKeTheoNgay(thang, nam);
         
-        // Bổ sung ngày trống = 0 để hiển thị đủ 31 ngày
-        for (int i = 1; i <= 31; i++) data.putIfAbsent(i, 0.0);
+        // DAO da bo sung dung so ngay cua thang, ke ca thang 2 nam nhuan.
         
         pnlBieuDoNgay.removeAll();
         pnlBieuDoNgay.add(new BieuDoPanel(data, "Doanh thu theo ngày tháng " + thang + "/" + nam, "Ngày"), BorderLayout.CENTER);
@@ -113,7 +115,8 @@ public class thongKe extends JPanel {
         top.setBackground(new Color(230, 240, 250));
         top.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        cboNamThang = new JComboBox<>(new Integer[]{2023, 2024, 2025});
+        cboNamThang = new JComboBox<>(danhSachNam());
+        cboNamThang.setSelectedItem(java.time.LocalDate.now().getYear());
         cboNamThang.setFont(new Font("Arial", Font.PLAIN, 14));
         
         JButton btnThongKeThang = createStyledButton("Thống kê theo tháng");
@@ -151,12 +154,26 @@ public class thongKe extends JPanel {
     // ================== TAB NĂM ==================
     private JPanel taoTabNam() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
+        pnlBieuDoNam = panel;
         panel.setBackground(Color.WHITE);
         panel.setBorder(new LineBorder(new Color(200, 200, 200), 1));
 
         Map<Integer, Double> data = hoaDonDAO.thongKeTheoNam();
         panel.add(new BieuDoPanel(data, "Thống kê doanh thu theo năm", "Năm"), BorderLayout.CENTER);
         return panel;
+    }
+
+    private Integer[] danhSachNam() {
+        TreeSet<Integer> nam = new TreeSet<>(hoaDonDAO.thongKeTheoNam().keySet());
+        nam.add(java.time.LocalDate.now().getYear());
+        return nam.toArray(new Integer[0]);
+    }
+
+    public void loadData() {
+        updateBieuDoNgay(); updateBieuDoThang();
+        pnlBieuDoNam.removeAll();
+        pnlBieuDoNam.add(new BieuDoPanel(hoaDonDAO.thongKeTheoNam(), "Thống kê doanh thu theo năm", "Năm"), BorderLayout.CENTER);
+        pnlBieuDoNam.revalidate(); pnlBieuDoNam.repaint();
     }
 
     // ================== STYLED COMPONENTS ==================
@@ -220,9 +237,9 @@ public class thongKe extends JPanel {
 
             // === Cấu hình cột ===
             int dataSize = data.size();
-            int spacing = 30; 
-            int availableWidth = width - 2 * margin - spacing;
-            int barWidth = Math.max(10, availableWidth / dataSize - spacing); 
+            int availableWidth = Math.max(dataSize, width - 2 * margin);
+            double khoangCot = availableWidth / (double)dataSize;
+            int barWidth = Math.max(1, (int)(khoangCot * 0.65));
             double max = Collections.max(data.values());
             if (max == 0) max = 1; // Tránh chia cho 0
 
@@ -261,7 +278,7 @@ public class thongKe extends JPanel {
             for (var entry : data.entrySet()) {
                 double value = entry.getValue();
                 int barHeight = (int) (value / max * graphHeight);
-                int x = startX + i * (barWidth + spacing);
+                int x = startX + (int)(i * khoangCot + (khoangCot - barWidth)/2);
                 int y = baseY - barHeight;
 
                 // Màu cột
@@ -275,7 +292,8 @@ public class thongKe extends JPanel {
                 // Giá trị doanh thu trên cột
                 g2.setFont(new Font("Arial", Font.BOLD, 12));
                 String textValue = String.format("%,.0f", value);
-                g2.drawString(textValue, x + (barWidth - g2.getFontMetrics().stringWidth(textValue)) / 2, y - 10);
+                if (value > 0 || khoangCot > 60)
+                    g2.drawString(textValue, x + (barWidth - g2.getFontMetrics().stringWidth(textValue)) / 2, y - 10);
 
                 // Nhãn ngày/tháng/năm
                 g2.setFont(new Font("Arial", Font.BOLD, 13));

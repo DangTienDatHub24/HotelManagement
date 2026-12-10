@@ -237,17 +237,30 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         // Action Buttons Panel - 2 hàng x 2 cột
         JPanel actionPanel = new JPanel();
         actionPanel.setOpaque(false);
-        actionPanel.setLayout(new GridLayout(2, 2, 5, 8));
+        actionPanel.setLayout(new GridLayout(3, 2, 5, 8));
 
         btnXemChiTiet = createActionButton("Xem chi tiết", new Color(52, 152, 219));
         btnNhanPhong = createActionButton("Nhận phòng", new Color(46, 204, 113));
         btnThemDichVu = createActionButton("Thêm dịch vụ", new Color(155, 89, 182));
         btnHuy = createActionButton("Hủy phiếu", new Color(231, 76, 60));
+        JButton btnHoaDon = createActionButton("Hóa đơn / Trả phòng", new Color(230, 126, 34));
 
         String maTrangThai = phieu.getTrangThai() == null ? "" : phieu.getTrangThai().getMaTrangThai();
         btnNhanPhong.setEnabled("TTP001".equals(maTrangThai));
         btnHuy.setEnabled("TTP001".equals(maTrangThai));
         btnThemDichVu.setEnabled("TTP001".equals(maTrangThai) || "TTP002".equals(maTrangThai));
+        btnHoaDon.setEnabled("TTP002".equals(maTrangThai) || "TTP004".equals(maTrangThai));
+        btnHoaDon.addActionListener(e -> {
+            try {
+                for (entity.ThongTinHoaDon tt : new DAO.HoaDon_DAO().timHoaDon(phieu.getMaDatPhong(), "")) {
+                    if (phieu.getMaDatPhong().equals(tt.getHoaDon().getPhieuDatPhong().getMaDatPhong())) {
+                        new HoaDonDialog(SwingUtilities.getWindowAncestor(this), tt.getHoaDon().getMaHoaDon()).setVisible(true);
+                        loadData(); return;
+                    }
+                }
+                JOptionPane.showMessageDialog(this, "Phiếu chưa có hóa đơn.");
+            } catch (IllegalStateException ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
+        });
 
         btnXemChiTiet.setPreferredSize(new Dimension(100, 45));
         btnNhanPhong.setPreferredSize(new Dimension(100, 44));
@@ -304,6 +317,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         actionPanel.add(btnNhanPhong);
         actionPanel.add(btnThemDichVu);
         actionPanel.add(btnHuy);
+        actionPanel.add(btnHoaDon);
 
         // Layout: Status bên trái, Actions bên phải
         JPanel combinedPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));

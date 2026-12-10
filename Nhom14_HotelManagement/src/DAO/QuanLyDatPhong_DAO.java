@@ -253,6 +253,7 @@ public class QuanLyDatPhong_DAO {
 
 	        String sql =
 	            "SELECT CASE " +
+	            "   WHEN p.maTrangThai = 'TT003' THEN N'Chờ dọn dẹp' " +
 	            "   WHEN EXISTS ( " +
 	            "       SELECT 1 FROM ChiTietPhieuDatPhong ct " +
 	            "       JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +

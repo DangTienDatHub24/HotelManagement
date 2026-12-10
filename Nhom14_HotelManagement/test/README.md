@@ -22,3 +22,11 @@ Biên dịch thêm `test/TestDatDichVu.java` cùng `TestDatPhong.java`, chạy `
 Kiểm tra thêm/cộng/xóa dịch vụ, phòng phải thuộc phiếu, số lượng 1–1000 và tổng không quá 1000, giới hạn xóa trong 2 phút; chuyển sang hóa đơn khi nhận phòng; không thay đổi phiếu đã hủy hoặc hóa đơn đã thanh toán.
 
 Giao diện: **Xử lý → Đặt dịch vụ → chọn phiếu → Thêm dịch vụ**. Chọn phòng, dịch vụ, số lượng rồi bấm Thêm. Chọn dòng trong bảng để xóa. **Xem chi tiết** phải hiển thị đúng cả dịch vụ đặt trước và dịch vụ trong hóa đơn.
+
+## Hóa đơn / Trả phòng
+
+Chạy `test.TestThanhToan` sau khi biên dịch các lớp trong `test`. Các ca gồm: nhiều phòng và nhiều dịch vụ không cộng lặp; tiền phòng theo số đêm (tối thiểu 1); xem trước tổng tiền; phụ thu các mốc 12h/15h/18h và trả muộn nhiều ngày; sai số tiền phải rollback; thanh toán hai lần bị từ chối; lưu giờ trả thực tế; doanh thu chỉ tính hóa đơn đã thanh toán theo ngày thanh toán; tháng 2 có đúng 28/29 ngày; trả phòng chuyển chờ dọn và xác nhận dọn xong chuyển sẵn sàng.
+
+Giao diện: **Xử lý → Hóa đơn**, tìm bằng mã hóa đơn/mã phiếu/tên khách, chọn dòng → **Xem chi tiết / Thanh toán trả phòng**. Có thể mở hóa đơn từ thẻ phiếu đã nhận. Nút thanh toán hiển thị tổng tiền gồm phụ thu trước khi xác nhận; hóa đơn đã thanh toán chỉ được xem/in.
+
+Quy tắc giữ đơn giản cho bài: ngày thuê tính theo chênh lệch ngày nhận/hẹn trả, tối thiểu một đêm; không tự giảm số đêm đã đặt khi trả sớm. Trả sau giờ hẹn mới xét phụ thu: sau 12h đến 15h là 30%, sau 15h đến 18h là 50%, sau 18h là 100%, cộng các ngày trả trễ. Thuế dùng tỷ lệ lưu trong hóa đơn. Thống kê dùng cùng phép tính với chi tiết hóa đơn, không nhân cứng 1.1.

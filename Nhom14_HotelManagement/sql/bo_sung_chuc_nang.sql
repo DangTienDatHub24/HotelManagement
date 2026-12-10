@@ -3,6 +3,11 @@
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 
+IF COL_LENGTH('dbo.HoaDon', 'ngayThanhToan') IS NULL
+    ALTER TABLE dbo.HoaDon ADD ngayThanhToan datetime NULL;
+IF COL_LENGTH('dbo.ChiTietHoaDonPhong', 'ngayTraThucTe') IS NULL
+    ALTER TABLE dbo.ChiTietHoaDonPhong ADD ngayTraThucTe datetime NULL;
+
 -- Code dat dich vu da su dung maPhong nhung script cu chua co cot nay.
 IF COL_LENGTH('dbo.ChiTietPhieuDatDichVu', 'maPhong') IS NULL
 BEGIN
