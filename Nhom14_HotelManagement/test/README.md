@@ -52,3 +52,9 @@ Phần tài khoản giữ cấu trúc bảng và cách lưu của bài cũ. Đâ
 Chạy `test.TestTimKiem` để kiểm tra tìm theo mã/điện thoại/CCCD, lọc nhân viên đang làm/đã nghỉ, không tải mật khẩu vào bảng kết quả, dùng tham số SQL và thao tác Enter trên panel Swing.
 
 Giao diện **Tìm kiếm → Khách hàng** nay nằm ngay trong cửa sổ chính, không mở cửa sổ độc lập có menu lặp. **Tìm kiếm → Nhân viên** dành cho quản lý, có bộ lọc trạng thái. Bảng chỉ đọc; có thể bấm tiêu đề cột để sắp xếp.
+
+## Thống kê khách hàng
+
+Chạy `test.TestThongKeKhachHang`: bỏ qua hóa đơn chưa thanh toán; đếm hóa đơn, cộng chi tiêu đúng theo năm thanh toán; lọc năm khác và tất cả năm; tổng chi tiêu của khách phải bằng doanh thu cùng năm.
+
+Giao diện **Thống kê → Khách hàng** có bảng riêng, lọc năm, tìm mã/tên khách và tổng hợp số khách/số hóa đơn/số tiền. Chỉ khách đã thanh toán xuất hiện; bảng sắp giảm dần theo tổng chi tiêu, có thể bấm cột để sắp xếp lại. Nút Thống kê/Làm mới lấy dữ liệu mới từ SQL Server.

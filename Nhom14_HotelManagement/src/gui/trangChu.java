@@ -93,6 +93,7 @@ public class trangChu extends JFrame {
 	private quanLyHoaDon pnlQuanLyHoaDon;
 	private quanLyKhuyenMai pnlQuanLyKhuyenMai;
 	private timKiemNhanVien pnlTimKiemNhanVien;
+	private thongKeKhachHang pnlThongKeKhachHang;
 	// ... (Khai báo các panel khác của bạn ở đây) ...
 
 	public trangChu() {
@@ -335,9 +336,10 @@ public class trangChu extends JFrame {
 		// (Listener itemtrangchu thứ 2 bị lặp, đã xóa)
 
 		itemkhachhang.addActionListener(e -> {
-			// Bạn đang link item "Khách hàng" (thống kê) đến QL_KHACHHANG
-			// Nếu muốn link đến panel thống kê khách hàng thì đổi tên card
-			cardLayout.show(mainPanel, "QL_KHACHHANG");
+			if (pnlThongKeKhachHang == null) {
+				pnlThongKeKhachHang = new thongKeKhachHang(); mainPanel.add(pnlThongKeKhachHang, "THONGKE_KHACHHANG");
+			} else pnlThongKeKhachHang.loadData();
+			cardLayout.show(mainPanel, "THONGKE_KHACHHANG");
 		});
 
 		itemDoanhThu.addActionListener(e -> {

@@ -195,6 +195,21 @@ public class HoaDon_DAO {
     }
     public Map<Integer,Double> thongKeTheoNam() { return thongKe("YEAR",null,null); }
 
+    public List<Object[]> thongKeKhachHang(Integer nam) {
+        List<Object[]> ds=new ArrayList<>();
+        String sql="SELECT maKH,MAX(tenKH) tenKH,COUNT(*) soHoaDon,SUM(tongTien) tongChiTieu,MAX(ngayGhiNhan) lanCuoi "
+                +"FROM ("+SQL_TIEN+") h WHERE trangThai=N'Đã thanh toán' "
+                +(nam==null?"":"AND ngayGhiNhan>=? AND ngayGhiNhan<? ")
+                +"GROUP BY maKH ORDER BY tongChiTieu DESC,maKH";
+        try(PreparedStatement ps=ConnectDB.getConnection().prepareStatement(sql)) {
+            if(nam!=null) { ps.setDate(1,java.sql.Date.valueOf(LocalDate.of(nam,1,1))); ps.setDate(2,java.sql.Date.valueOf(LocalDate.of(nam+1,1,1))); }
+            try(ResultSet rs=ps.executeQuery()) {
+                while(rs.next()) ds.add(new Object[]{rs.getString(1),rs.getString(2),rs.getLong(3),rs.getDouble(4),rs.getTimestamp(5).toLocalDateTime()});
+            }
+        } catch(SQLException e) { throw new IllegalStateException("Không thống kê được khách hàng.",e); }
+        return ds;
+    }
+
     private Map<Integer,Double> thongKe(String ky,LocalDate from,LocalDate to) {
         Map<Integer,Double> ds=new TreeMap<>();
         String sql="SELECT "+ky+"(ngayGhiNhan) ky,SUM(tongTien) tong FROM ("+SQL_TIEN+") h WHERE trangThai=N'Đã thanh toán' "
