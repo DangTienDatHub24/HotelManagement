@@ -97,7 +97,7 @@ public class QuanLyDatPhong_DAO {
 	            "       SELECT 1 FROM ChiTietPhieuDatPhong ct " +
 	            "       JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "       WHERE ct.maPhong = p.maPhong " +
-	            "         AND pd.maTrangThai IN ('TTP001','TTP003') " +
+	            "         AND pd.maTrangThai IN ('TTP001') " +
 	            "         AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ? " +
 	            "   ) THEN N'Đặt trước' " +
 	            "   WHEN EXISTS ( " +
@@ -115,7 +115,7 @@ public class QuanLyDatPhong_DAO {
 	            "ORDER BY p.maPhong ASC";
 
 	        PreparedStatement stmt = con.prepareStatement(sql);
-	        stmt.setTimestamp(1, Timestamp.valueOf(to));   // cho TTP001 + TTP003
+	        stmt.setTimestamp(1, Timestamp.valueOf(to));   // phieu cho nhan phong
 	        stmt.setTimestamp(2, Timestamp.valueOf(from));
 	        stmt.setTimestamp(3, Timestamp.valueOf(to));   // cho TTP002
 	        stmt.setTimestamp(4, Timestamp.valueOf(from));
@@ -156,7 +156,7 @@ public class QuanLyDatPhong_DAO {
 	            "       SELECT 1 FROM ChiTietPhieuDatPhong ct " +
 	            "       JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "       WHERE ct.maPhong = p.maPhong " +
-	            "         AND pd.maTrangThai IN ('TTP001','TTP003') " +
+	            "         AND pd.maTrangThai IN ('TTP001') " +
 	            "         AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ? " +
 	            "   ) THEN N'Đặt trước' " +
 	            "   WHEN EXISTS ( " +
@@ -203,7 +203,7 @@ public class QuanLyDatPhong_DAO {
 
 	        rs.close();
 	        stmt.close();
-	        con.close();
+	        
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
@@ -211,7 +211,8 @@ public class QuanLyDatPhong_DAO {
 	}
 
 	public boolean kiemTraPhongRanh(String maPhong, LocalDateTime from, LocalDateTime to) {
-	    boolean phongRanh = true;
+	    boolean phongRanh = false;
+	    if (maPhong == null || from == null || to == null || !from.isBefore(to)) return false;
 	    try {
 	        ConnectDB.getInstance().connect();
 	        Connection con = ConnectDB.getConnection();
@@ -221,7 +222,7 @@ public class QuanLyDatPhong_DAO {
 	            "FROM ChiTietPhieuDatPhong ct " +
 	            "JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "WHERE ct.maPhong = ? " +
-	            "  AND pd.maTrangThai IN ('TTP001','TTP002','TTP003') " + 
+	            "  AND pd.maTrangThai IN ('TTP001','TTP002') " + 
 	            "  AND ct.ngayNhanPhong < ? " +
 	            "  AND ct.ngayTraPhong > ?";
 
@@ -233,9 +234,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) {
 	            int soLuong = rs.getInt("soLuong");
-				if (soLuong > 0) {
-					phongRanh = false; 
-				}
+				phongRanh = soLuong == 0;
 	        }
 	    } catch (SQLException e) {
 	        e.printStackTrace();
@@ -258,7 +257,7 @@ public class QuanLyDatPhong_DAO {
 	            "       SELECT 1 FROM ChiTietPhieuDatPhong ct " +
 	            "       JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "       WHERE ct.maPhong = p.maPhong " +
-	            "         AND pd.maTrangThai IN ('TTP001','TTP003') " +
+	            "         AND pd.maTrangThai IN ('TTP001') " +
 	            "         AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ? " +
 	            "   ) THEN N'Đặt trước' " +
 	            "   WHEN EXISTS ( " +
@@ -274,7 +273,7 @@ public class QuanLyDatPhong_DAO {
 	            "WHERE p.maPhong = ? AND p.hoatDong = 1";
 
 	        PreparedStatement stmt = con.prepareStatement(sql);
-	        // cho TTP001 + TTP003
+	        // phieu cho nhan phong
 	        stmt.setTimestamp(1, Timestamp.valueOf(to));
 	        stmt.setTimestamp(2, Timestamp.valueOf(from));
 	        // cho TTP002
@@ -345,7 +344,7 @@ public class QuanLyDatPhong_DAO {
 
 	        rs.close();
 	        stmt.close();
-	        con.close();
+	        
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
@@ -408,7 +407,7 @@ public class QuanLyDatPhong_DAO {
 	            "    SELECT 1 FROM ChiTietPhieuDatPhong ct " +
 	            "    JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "    WHERE ct.maPhong = p.maPhong " +
-	            "      AND pd.maTrangThai IN ('TTP001','TTP002','TTP003') " + // phiếu còn hiệu lực
+	            "      AND pd.maTrangThai IN ('TTP001','TTP002') " + // phiếu còn hiệu lực
 	            "      AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ? " +   // giao nhau với khoảng đặt mới
 	            ") " +
 	            "ORDER BY p.maPhong ASC";
@@ -435,7 +434,7 @@ public class QuanLyDatPhong_DAO {
 
 	        rs.close();
 	        stmt.close();
-	        con.close();
+	        
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
@@ -457,7 +456,7 @@ public class QuanLyDatPhong_DAO {
 	            "    SELECT 1 FROM ChiTietPhieuDatPhong ct " +
 	            "    JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "    WHERE ct.maPhong = p.maPhong " +
-	            "      AND pd.maTrangThai IN ('TTP001','TTP002','TTP003') " + // phiếu còn hiệu lực
+	            "      AND pd.maTrangThai IN ('TTP001','TTP002') " + // phiếu còn hiệu lực
 	            "      AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ? " +   // giao nhau với khoảng đặt mới
 	            ") " +
 	            "ORDER BY p.maPhong ASC";
@@ -1000,7 +999,8 @@ public class QuanLyDatPhong_DAO {
 				"JOIN LoaiDichVu ldv ON ldv.maLoaiDV = dv.maLoaiDV " +
 				"WHERE p.maPhong = ? AND hd.maHoaDon = ?";
 
-		try (Connection con = ConnectDB.getConnection();
+		Connection con = ConnectDB.getConnection();
+		try (
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, maPhong);
@@ -1076,7 +1076,8 @@ public class QuanLyDatPhong_DAO {
 		String maPhong = null;
 		String sql = "SELECT maPhong FROM Phong WHERE soPhong = ?";
 
-		try (Connection con = ConnectDB.getConnection();
+		Connection con = ConnectDB.getConnection();
+		try (
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, soPhong);
@@ -1260,7 +1261,8 @@ public class QuanLyDatPhong_DAO {
 				"JOIN DonViTinh dvt ON dvt.maDVT = dv.maDVT " +
 				"WHERE pdp.maDatPhong = ? AND p.maPhong = ?";
 
-		try (Connection con = ConnectDB.getConnection();
+		Connection con = ConnectDB.getConnection();
+		try (
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, maDatPhong);
@@ -1463,7 +1465,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) count = rs.getInt(1);
 
-	        rs.close(); stmt.close(); con.close();
+	        rs.close(); stmt.close(); 
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return count;
 	}
@@ -1479,7 +1481,7 @@ public class QuanLyDatPhong_DAO {
 	                     "JOIN ChiTietPhieuDatPhong ct ON ct.maPhong = p.maPhong " +
 	                     "JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	                     "WHERE p.hoatDong = 1 " +
-	                     "AND pd.maTrangThai IN ('TTP001','TTP003') " +
+	                     "AND pd.maTrangThai IN ('TTP001') " +
 	                     "AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ?";
 
 	        PreparedStatement stmt = con.prepareStatement(sql);
@@ -1489,7 +1491,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) count = rs.getInt(1);
 
-	        rs.close(); stmt.close(); con.close();
+	        rs.close(); stmt.close(); 
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return count;
 	}
@@ -1507,7 +1509,7 @@ public class QuanLyDatPhong_DAO {
 	                     "   SELECT ct.maPhong " +
 	                     "   FROM ChiTietPhieuDatPhong ct " +
 	                     "   JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
-	                     "   WHERE pd.maTrangThai IN ('TTP001','TTP002','TTP003') " +
+	                     "   WHERE pd.maTrangThai IN ('TTP001','TTP002') " +
 	                     "   AND ct.ngayNhanPhong < ? AND ct.ngayTraPhong > ? " +
 	                     ")";
 
@@ -1518,7 +1520,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) count = rs.getInt(1);
 
-	        rs.close(); stmt.close(); con.close();
+	        rs.close(); stmt.close(); 
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return count;
 	}

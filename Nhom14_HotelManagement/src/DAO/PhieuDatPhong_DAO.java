@@ -15,6 +15,9 @@ import entity.PhieuDatPhong;
 import entity.TrangThaiPhieuDat;
 
 public class PhieuDatPhong_DAO {
+	private String thongBaoLoi = "";
+
+	public String getThongBaoLoi() { return thongBaoLoi; }
 	public PhieuDatPhong_DAO() {
 
 	}
@@ -138,18 +141,35 @@ public class PhieuDatPhong_DAO {
 	}
 
 	public boolean huyPhieuDatPhong(String maDatPhong) {
-		ConnectDB.getInstance();
 		Connection con = ConnectDB.getConnection();
-		// Lấy maTrangThai 'DA_HUY' từ bảng TrangThaiPhieuDatPhong
-		String sql = "UPDATE PhieuDatPhong SET maTrangThai = (SELECT maTrangThai FROM TrangThaiPhieuDatPhong WHERE tenTrangThai = N'Đã hủy') WHERE maDatPhong = ?";
+		thongBaoLoi = "";
 		try {
-			PreparedStatement stmt = con.prepareStatement(sql);
-			stmt.setString(1, maDatPhong);
-			return stmt.executeUpdate() > 0;
+			con.setAutoCommit(false);
+			String sql = "UPDATE PhieuDatPhong SET maTrangThai = 'TTP003' "
+					+ "WHERE maDatPhong = ? AND maTrangThai = 'TTP001'";
+			try (PreparedStatement ps = con.prepareStatement(sql)) {
+				ps.setString(1, maDatPhong);
+				if (ps.executeUpdate() != 1) throw new SQLException("Chỉ được hủy phiếu đang chờ nhận phòng.");
+			}
+			// Không giải phóng phòng đang phục vụ một phiếu khác.
+			String phong = "UPDATE p SET maTrangThai = 'TT001' FROM Phong p "
+					+ "JOIN ChiTietPhieuDatPhong ct ON ct.maPhong = p.maPhong "
+					+ "WHERE ct.maDatPhong = ? AND p.maTrangThai = 'TT004' "
+					+ "AND NOT EXISTS (SELECT 1 FROM ChiTietPhieuDatPhong c "
+					+ "JOIN PhieuDatPhong d ON d.maDatPhong = c.maDatPhong "
+					+ "WHERE c.maPhong = p.maPhong AND d.maTrangThai IN ('TTP001','TTP002'))";
+			try (PreparedStatement ps = con.prepareStatement(phong)) {
+				ps.setString(1, maDatPhong); ps.executeUpdate();
+			}
+			con.commit();
+			return true;
 		} catch (SQLException e) {
-			e.printStackTrace();
+			thongBaoLoi = e.getMessage();
+			try { con.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+			return false;
+		} finally {
+			try { con.setAutoCommit(true); } catch (SQLException e) { e.printStackTrace(); }
 		}
-		return false;
 	}
 
 	public boolean thanhToanPhieuDatPhong(String maDatPhong) {
@@ -183,16 +203,70 @@ public class PhieuDatPhong_DAO {
 		return false;
 	}
 	public boolean nhanPhong(String maDatPhong) {
-		ConnectDB.getInstance();
 		Connection con = ConnectDB.getConnection();
-		String sql = "UPDATE PhieuDatPhong SET maTrangThai = (SELECT maTrangThai FROM TrangThaiPhieuDatPhong WHERE tenTrangThai = N'Đã nhận') WHERE maDatPhong = ?";
+		thongBaoLoi = "";
 		try {
-			PreparedStatement stmt = con.prepareStatement(sql);
-			stmt.setString(1, maDatPhong);
-			return stmt.executeUpdate() > 0;
+			con.setAutoCommit(false);
+			try (PreparedStatement ps = con.prepareStatement(
+					"UPDATE PhieuDatPhong SET maTrangThai = 'TTP002' WHERE maDatPhong = ? AND maTrangThai = 'TTP001'")) {
+				ps.setString(1, maDatPhong);
+				if (ps.executeUpdate() != 1) throw new SQLException("Phiếu không còn ở trạng thái chờ nhận phòng.");
+			}
+			String kiemTra = "SELECT ct.maPhong FROM ChiTietPhieuDatPhong ct "
+					+ "JOIN Phong p WITH (UPDLOCK, HOLDLOCK) ON p.maPhong = ct.maPhong "
+					+ "WHERE ct.maDatPhong = ? AND (p.hoatDong = 0 OR p.maTrangThai = 'TT003' "
+					+ "OR ct.ngayNhanPhong > GETDATE() OR ct.ngayTraPhong <= GETDATE() "
+					+ "OR EXISTS (SELECT 1 FROM ChiTietPhieuDatPhong c JOIN PhieuDatPhong d "
+					+ "ON d.maDatPhong = c.maDatPhong WHERE c.maPhong = ct.maPhong "
+					+ "AND d.maTrangThai = 'TTP002' AND d.maDatPhong <> ct.maDatPhong))";
+			try (PreparedStatement ps = con.prepareStatement(kiemTra)) {
+				ps.setString(1, maDatPhong);
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) throw new SQLException("Phòng chưa sẵn sàng hoặc chưa đến thời gian nhận phòng.");
+				}
+			}
+			lapHoaDonKhiNhanPhong(con, maDatPhong);
+			try (PreparedStatement ps = con.prepareStatement("UPDATE p SET maTrangThai = 'TT002' FROM Phong p "
+					+ "JOIN ChiTietPhieuDatPhong ct ON ct.maPhong = p.maPhong WHERE ct.maDatPhong = ?")) {
+				ps.setString(1, maDatPhong);
+				if (ps.executeUpdate() == 0) throw new SQLException("Phiếu chưa có phòng.");
+			}
+			con.commit();
+			return true;
 		} catch (SQLException e) {
-			e.printStackTrace();
+			thongBaoLoi = e.getMessage();
+			try { con.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+			return false;
+		} finally {
+			try { con.setAutoCommit(true); } catch (SQLException e) { e.printStackTrace(); }
 		}
-		return false;
+	}
+
+	private void lapHoaDonKhiNhanPhong(Connection con, String maDatPhong) throws SQLException {
+		String maHD;
+		try (PreparedStatement ps = con.prepareStatement("SELECT ISNULL(MAX(TRY_CONVERT(int, SUBSTRING(maHoaDon,3,18))),0) + 1 "
+				+ "FROM HoaDon WITH (UPDLOCK, HOLDLOCK)"); ResultSet rs = ps.executeQuery()) {
+			rs.next(); maHD = String.format("HD%03d", rs.getInt(1));
+		}
+		String sql = "INSERT HoaDon(maHoaDon,maNV,maKH,maDatPhong,ngayLap,thue,trangThai) "
+				+ "SELECT ?,maNV,maKH,maDatPhong,GETDATE(),0.1,N'Chưa thanh toán' FROM PhieuDatPhong "
+				+ "WHERE maDatPhong = ? AND NOT EXISTS (SELECT 1 FROM HoaDon WHERE maDatPhong = ?)";
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, maHD); ps.setString(2, maDatPhong); ps.setString(3, maDatPhong);
+			if (ps.executeUpdate() != 1) throw new SQLException("Phiếu đã có hóa đơn, vui lòng kiểm tra lại.");
+		}
+		sql = "INSERT ChiTietHoaDonPhong(maHoaDon,maPhong,soLuong,thoiGianNhan,thoiGianTra,donGia,phuThu) "
+				+ "SELECT ?,ct.maPhong,1,ct.ngayNhanPhong,ct.ngayTraPhong,lp.giaPhong,0 "
+				+ "FROM ChiTietPhieuDatPhong ct JOIN Phong p ON p.maPhong = ct.maPhong "
+				+ "JOIN LoaiPhong lp ON lp.maLoaiPhong = p.maLoaiPhong WHERE ct.maDatPhong = ?";
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, maHD); ps.setString(2, maDatPhong);
+			if (ps.executeUpdate() == 0) throw new SQLException("Phiếu chưa có phòng.");
+		}
+		sql = "INSERT ChiTietHoaDonDichVu(maHD,maPhong,maDV,soLuong,gia,ngayDat) "
+				+ "SELECT ?,maPhong,maDV,soLuong,gia,ngayDat FROM ChiTietPhieuDatDichVu WHERE maDatPhong = ?";
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, maHD); ps.setString(2, maDatPhong); ps.executeUpdate();
+		}
 	}
 }

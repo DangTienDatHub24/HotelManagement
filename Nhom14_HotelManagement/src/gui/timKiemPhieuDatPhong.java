@@ -132,7 +132,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         return button;
     }
 
-    private void loadData() {
+    public void loadData() {
         pnlCards.removeAll();
         currentList = dao.getAllPhieuDatPhong();
 
@@ -244,6 +244,11 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         btnThemDichVu = createActionButton("Thêm dịch vụ", new Color(155, 89, 182));
         btnHuy = createActionButton("Hủy phiếu", new Color(231, 76, 60));
 
+        String maTrangThai = phieu.getTrangThai() == null ? "" : phieu.getTrangThai().getMaTrangThai();
+        btnNhanPhong.setEnabled("TTP001".equals(maTrangThai));
+        btnHuy.setEnabled("TTP001".equals(maTrangThai));
+        btnThemDichVu.setEnabled("TTP001".equals(maTrangThai) || "TTP002".equals(maTrangThai));
+
         btnXemChiTiet.setPreferredSize(new Dimension(100, 45));
         btnNhanPhong.setPreferredSize(new Dimension(100, 44));
         btnThemDichVu.setPreferredSize(new Dimension(100, 45));
@@ -266,6 +271,8 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                             "Thành công",
                             JOptionPane.INFORMATION_MESSAGE);
                     loadData();
+				} else {
+					JOptionPane.showMessageDialog(this, dao.getThongBaoLoi(), "Không thể nhận phòng", JOptionPane.WARNING_MESSAGE);
             	}
             }
         });
@@ -284,6 +291,8 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                             "Thành công",
                             JOptionPane.INFORMATION_MESSAGE);
                     loadData();
+				} else {
+					JOptionPane.showMessageDialog(this, dao.getThongBaoLoi(), "Không thể hủy phiếu", JOptionPane.WARNING_MESSAGE);
             	}
             }
         });
