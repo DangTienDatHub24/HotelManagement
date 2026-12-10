@@ -2,6 +2,33 @@
 
 Dùng **database thử riêng**, có chữ `Test` trong tên. Không chạy test trên dữ liệu thật. Các lớp test tạo dữ liệu có mã riêng rồi dọn các bản ghi đó sau khi chạy.
 
+Chạy toàn bộ sau khi đặt `HOTEL_DB_URL` và tài khoản SQL có sẵn:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File test.ps1
+```
+
+Dùng `-SkipGui` nếu máy không có desktop để dựng các cửa sổ ẩn. Test giao diện kiểm tra sự kiện menu, panel, quyền hiển thị menu và xuất ảnh vào `test-output` (không đưa dữ liệu thử này vào Git). Các ca thu/hoàn tiền là kiểm tra trạng thái/số tiền trong database, không giao dịch tiền thật. Nút In được nối với hộp thoại in của Java; chưa kiểm tra máy in vật lý.
+
+## Kết quả kiểm tra ngày 10/12/2026
+
+Biên dịch toàn bộ bằng JDK 21 với `--release 17`; chạy trên SQL Server với database thử tạo từ script gốc và migration bổ sung.
+
+| Bộ kiểm tra | Điểm kiểm tra đạt |
+|---|---:|
+| TestDatPhong | 20 |
+| TestDatDichVu | 18 |
+| TestThanhToan | 29 |
+| TestKhuyenMai | 35 |
+| TestTaiKhoan | 13 |
+| TestTimKiem | 15 |
+| TestThongKeKhachHang | 8 |
+| TestTaoDatPhong | 24 |
+| TestGiaoDien | 51 |
+| Tổng | 213 |
+
+Các con số là các bước khẳng định tự động trong chín chương trình test, không phải số tính năng của ứng dụng. TestGiaoDien kiểm tra đúng lớp màn hình ứng với từng menu và mở chi tiết có dịch vụ từ dialog sơ đồ phòng.
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File sql/setup.ps1 -Database HotelManagement_Test
 $env:HOTEL_DB_URL = 'jdbc:sqlserver://localhost:1433;databaseName=HotelManagement_Test;encrypt=true;trustServerCertificate=true'
@@ -66,3 +93,9 @@ Chạy `test.TestTaoDatPhong`: phòng trống/trùng lịch, cọc 70%, báo gi�
 Giao diện **Xử lý → Đặt phòng** vẫn dùng màn hình và thao tác cũ. Khi đặt trước, xác nhận **đã nhận cọc** mới lưu. Chỉ hiện thành công sau khi lưu đủ dữ liệu. Hóa đơn thể hiện tổng tiền, cọc đã thu và phần còn phải thu/hoàn lại. Doanh thu là giá trị hóa đơn sau giảm giá và thuế, không trừ cọc lần nữa. Mọi thao tác thu/hoàn trong bài là xác nhận tiền mặt do nhân viên thực hiện, không gọi cổng thanh toán.
 
 Với phiếu cũ không có dữ liệu cọc/giá tại lúc đặt, migration mặc định cọc 0 và giữ giá dự phòng theo loại phòng. Không tự suy đoán khoản cọc đã thu trong lịch sử. Các phiếu tạo qua luồng mới lưu giá phòng và tiền cọc rõ ràng.
+
+## Kiểm tra sơ đồ phòng và các menu
+
+Bấm một phòng đang đặt trước/đang sử dụng để mở đúng phiếu theo phòng và khoảng thời gian. Màn hình này dùng chung các thao tác nhận/hủy/dịch vụ/hóa đơn với màn hình tìm phiếu, tránh hai cách lưu dữ liệu khác nhau. Sau khi đóng phiếu, sơ đồ phòng tải lại trạng thái.
+
+`TestGiaoDien` tạo cửa sổ ẩn, kiểm tra các mục menu có sự kiện, mở panel, mở các dialog mới và dựng ảnh không trống; kiểm tra nhân viên thường không thấy menu quản lý/tìm nhân viên và quản lý khuyến mãi. Cần chạy trên Windows có desktop. Đây là kiểm tra Swing tự động, không thay thế việc kiểm tra thủ công mọi nút của các màn hình cũ.

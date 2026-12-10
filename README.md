@@ -2,6 +2,22 @@
 
 Ứng dụng quản lý khách sạn bằng **Java Swing, JDBC và SQL Server**, theo cấu trúc `gui`, `DAO`, `entity`. Dự án Eclipse dùng Java 17 trở lên, không cần Maven.
 
+## Chức năng
+
+| Nhóm | Chức năng |
+|---|---|
+| Tài khoản | Đăng nhập, kiểm tra trạng thái nhân viên, xem tài khoản, đổi mật khẩu, đăng xuất |
+| Danh mục | Quản lý phòng, khách hàng, nhân viên, dịch vụ và khuyến mãi |
+| Đặt phòng | Chọn khoảng thời gian/phòng, kiểm tra trùng lịch, lưu phiếu và chi tiết cùng transaction; lưu giá phòng tại lúc đặt |
+| Nhận / hủy | Nhận đặt trước tạo hóa đơn và chuyển dịch vụ; hủy phiếu chờ, xác nhận hoàn cọc và giải phóng lịch |
+| Dịch vụ | Đặt theo từng phòng, cộng số lượng, xóa trong thời gian cho phép, chặn sửa sau thanh toán |
+| Hóa đơn | Xem/tìm hóa đơn, tính số đêm/dịch vụ/phụ thu/thuế, áp dụng mã phần trăm hoặc số tiền, xem tiền cọc và phần cần thu/hoàn, xác nhận thanh toán và in |
+| Trả phòng | Đổi phiếu đã thanh toán, chuyển phòng chờ dọn và xác nhận dọn xong |
+| Tìm kiếm | Phiếu đặt phòng, khách hàng và nhân viên; lọc nhân viên đang làm/đã nghỉ |
+| Thống kê | Doanh thu ngày/tháng/năm; chi tiêu, số hóa đơn và lần thanh toán gần nhất của khách hàng |
+
+Đây là đồ án nhóm được tiếp tục hoàn thiện; giữ Java Swing/JDBC và cách chia lớp của bài cũ.
+
 ## Chạy trên Windows
 
 1. Cài JDK 17+ và SQL Server; bật TCP/IP nếu kết nối qua cổng 1433.
@@ -27,10 +43,25 @@ Nếu dùng Eclipse, import **Existing Projects into Workspace**, thêm hai JAR 
 
 ## Cập nhật cấu trúc dữ liệu
 
-`sql/bo_sung_chuc_nang.sql` bổ sung phòng cho chi tiết dịch vụ đặt trước và trạng thái phiếu đã thanh toán. Dịch vụ cũ chỉ ghi theo phiếu được gán vào phòng có mã nhỏ nhất của phiếu, vì dữ liệu cũ không cho biết chính xác phòng nào đã dùng. Script báo lỗi nếu không xác định được phòng, thay vì xóa bản ghi.
+`sql/bo_sung_chuc_nang.sql` bổ sung phòng cho chi tiết dịch vụ đặt trước, trạng thái phiếu đã thanh toán, thời điểm thanh toán/trả phòng, giá phòng lúc đặt, tiền cọc/hoàn cọc và kiểu giảm giá. Dịch vụ cũ chỉ ghi theo phiếu được gán vào phòng có mã nhỏ nhất của phiếu, vì dữ liệu cũ không cho biết chính xác phòng nào đã dùng. Script báo lỗi nếu không xác định được phòng, thay vì xóa bản ghi. Các giá trị khuyến mãi cũ lớn hơn 100 được xác định là số tiền cố định, theo dữ liệu gốc.
 
 ## Kiểm tra
 
 - Biên dịch: `powershell -ExecutionPolicy Bypass -File build.ps1`.
 - Có thể tạo database riêng để chạy thử: `powershell -ExecutionPolicy Bypass -File sql/setup.ps1 -Database HotelManagement_Test` rồi đổi `HOTEL_DB_URL` sang database đó.
 - Các thay đổi chức năng được commit riêng trên nhánh `feature/hoan-thien-chuc-nang`.
+- Chạy `powershell -ExecutionPolicy Bypass -File test.ps1` khi đã cấu hình database thử. Có thể dùng `-SkipGui` nếu không có desktop. Chi tiết các ca và thao tác trên màn hình: [test/README.md](Nhom14_HotelManagement/test/README.md).
+
+## Hình ảnh giao diện
+
+Ảnh được dựng từ ứng dụng Swing với dữ liệu mẫu/database thử.
+
+![Chi tiết hóa đơn](docs/images/chi-tiet-hoa-don.png)
+![Quản lý khuyến mãi](docs/images/khuyen-mai.png)
+![Đặt dịch vụ](docs/images/dat-dich-vu.png)
+
+## Phạm vi của bài
+
+- Thu/hoàn tiền là xác nhận tiền mặt của nhân viên, không kết nối cổng thanh toán.
+- Kiểu giảm, phạm vi và thời hạn khuyến mãi được xử lý; điều kiện chỉ ghi bằng chữ trong tên mã mẫu (số phòng/số đêm/giá trị tối thiểu) chưa phải điều kiện tự động.
+- Giữ cách lưu mật khẩu của bản học tập cũ; chưa triển khai băm mật khẩu. Không dùng dữ liệu tài khoản thật khi chạy demo.
