@@ -14,11 +14,12 @@ public class HoaDon_DAO {
     // Gom tien phong va dich vu rieng tung hoa don, tranh nhan ban cac dong khi JOIN.
     private static final String SQL_TIEN = """
         SELECT h.maHoaDon,h.maDatPhong,h.maNV,h.maKH,h.ngayLap,h.thue,h.trangThai,
-               COALESCE(h.ngayThanhToan,h.ngayLap) ngayGhiNhan,k.hoTen tenKH,n.hoTen tenNV,
+               COALESCE(h.ngayThanhToan,h.ngayLap) ngayGhiNhan,k.hoTen tenKH,n.hoTen tenNV,pd.tienCoc,
                ISNULL(p.tienPhong,0) tienPhong,ISNULL(d.tienDichVu,0) tienDichVu,
                ISNULL(p.phuThu,0) phuThu,ISNULL(g.giamGia,0) giamGia,
                t.tienTruocThue + ROUND(t.tienTruocThue*h.thue,2) tongTien
         FROM HoaDon h JOIN KhachHang k ON k.maKH=h.maKH JOIN NhanVien n ON n.maNV=h.maNV
+        JOIN PhieuDatPhong pd ON pd.maDatPhong=h.maDatPhong
         OUTER APPLY (
             SELECT SUM(ct.donGia*ct.soLuong*CASE WHEN DATEDIFF(day,ct.thoiGianNhan,ct.thoiGianTra)<1
                        THEN 1 ELSE DATEDIFF(day,ct.thoiGianNhan,ct.thoiGianTra) END) tienPhong,
@@ -62,7 +63,7 @@ public class HoaDon_DAO {
     private ThongTinHoaDon docHoaDon(ResultSet rs) throws SQLException {
         KhachHang k = new KhachHang(); k.setMaKH(rs.getString("maKH")); k.setHoTen(rs.getString("tenKH"));
         NhanVien n = new NhanVien(); n.setMaNV(rs.getString("maNV")); n.setHoTen(rs.getString("tenNV"));
-        PhieuDatPhong p = new PhieuDatPhong(); p.setMaDatPhong(rs.getString("maDatPhong"));
+        PhieuDatPhong p = new PhieuDatPhong(); p.setMaDatPhong(rs.getString("maDatPhong")); p.setTienCoc(rs.getDouble("tienCoc"));
         HoaDon h = new HoaDon(rs.getString("maHoaDon"),n,k,p,rs.getTimestamp("ngayLap").toLocalDateTime(),rs.getDouble("thue"),rs.getString("trangThai"));
         return new ThongTinHoaDon(h,rs.getDouble("tienPhong"),rs.getDouble("tienDichVu"),rs.getDouble("phuThu"),rs.getDouble("giamGia"));
     }

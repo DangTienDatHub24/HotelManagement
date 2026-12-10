@@ -7,6 +7,12 @@ IF COL_LENGTH('dbo.HoaDon', 'ngayThanhToan') IS NULL
     ALTER TABLE dbo.HoaDon ADD ngayThanhToan datetime NULL;
 IF COL_LENGTH('dbo.ChiTietHoaDonPhong', 'ngayTraThucTe') IS NULL
     ALTER TABLE dbo.ChiTietHoaDonPhong ADD ngayTraThucTe datetime NULL;
+IF COL_LENGTH('dbo.PhieuDatPhong', 'tienCoc') IS NULL
+    ALTER TABLE dbo.PhieuDatPhong ADD tienCoc decimal(18,2) NOT NULL CONSTRAINT DF_PhieuDat_TienCoc DEFAULT 0;
+IF COL_LENGTH('dbo.PhieuDatPhong', 'daHoanCoc') IS NULL
+    ALTER TABLE dbo.PhieuDatPhong ADD daHoanCoc bit NOT NULL CONSTRAINT DF_PhieuDat_HoanCoc DEFAULT 0;
+IF COL_LENGTH('dbo.ChiTietPhieuDatPhong', 'donGia') IS NULL
+    ALTER TABLE dbo.ChiTietPhieuDatPhong ADD donGia decimal(18,2) NULL;
 
 -- Code dat dich vu da su dung maPhong nhung script cu chua co cot nay.
 IF COL_LENGTH('dbo.ChiTietPhieuDatDichVu', 'maPhong') IS NULL

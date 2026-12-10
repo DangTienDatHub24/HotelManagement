@@ -58,7 +58,7 @@ public class TestDatPhong {
                 + "SELECT '" + phong + "','9900" + i + "',MIN(maLoaiPhong),'TT001',99,1 FROM LoaiPhong");
         exec("INSERT PhieuDatPhong(maDatPhong,maKH,maNV,ngayXuatPhieu,maTrangThai) "
                 + "SELECT '" + phieu + "',(SELECT MIN(maKH) FROM KhachHang),(SELECT MIN(maNV) FROM NhanVien),GETDATE(),'TTP001'");
-        exec("INSERT ChiTietPhieuDatPhong VALUES ('" + phieu + "','" + phong
+        exec("INSERT ChiTietPhieuDatPhong(maDatPhong,maPhong,ngayNhanPhong,ngayTraPhong) VALUES ('" + phieu + "','" + phong
                 + "',DATEADD(hour,-1,GETDATE()),DATEADD(hour,23,GETDATE()))");
     }
 

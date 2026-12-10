@@ -9,6 +9,13 @@ public class PhieuDatPhong {
     private LocalDateTime ngayXuatPhieu;
     private TrangThaiPhieuDat trangThai;
     private String ghiChu;
+    private double tienCoc;
+    private boolean daHoanCoc;
+
+    public double getTienCoc() { return tienCoc; }
+    public void setTienCoc(double tienCoc) { this.tienCoc = tienCoc; }
+    public boolean isDaHoanCoc() { return daHoanCoc; }
+    public void setDaHoanCoc(boolean daHoanCoc) { this.daHoanCoc = daHoanCoc; }
 
     public PhieuDatPhong() {
         this("", null, null, LocalDateTime.now(), null, "");

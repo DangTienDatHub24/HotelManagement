@@ -1559,140 +1559,15 @@ public class quanLyDatPhong extends JPanel implements ActionListener, MouseListe
 //							datPhong.dispose();
 //						});
 
-						btnDatPhong.addActionListener(a -> {
-//							if (!(txtSoCCCD.getText().trim().length() > 0)) {
-//								JOptionPane.showMessageDialog(this, "Vui lòng nhập số CCCD của khách hàng để kiểm tra");
-//								txtSoCCCD.requestFocus();
-//								return;
-//							}
-//							if (txtSoCCCD.getText().trim().length() > 0 && !txtTen.isEditable()
-//									&& !(txtTen.getText().trim().length() > 0)) {
-//								JOptionPane.showMessageDialog(this, "Vui lòng kiểm tra khách hàng");
-//								txtSoCCCD.requestFocus();
-//								return;
-//							}
-							
-							if (btnKiemTra.isShowing()) {
-								JOptionPane.showMessageDialog(this,
-										" Vui lòng nhập số CCCD của khách hàng để kiểm tra");
-								return;
-							}
-							
-							
-							if (validData(true)) {
-								try {
-
-									if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
-										KhachHang kh = revertFromField(true);
-										PhieuDatPhong pd = taoPhieuDat(kh,"TTP002");
-										NhanVien nv = new NhanVien();
-										nv.setMaNV(login.maNhanVien);
-										HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(), nv, kh, pd,
-												LocalDateTime.now(), 0.10, "Chưa thanh toán");
-										
-										if (qlKhachHang_dao.taoKhachHang(kh)
-												&& qlDatPhong_dao.taoPhieuDatPhong(pd)
-												&& qlDatPhong_dao.taoHoaDon(hd)) {
-											themCacChiTiet(pd, hd);
-											
-
-											
-
-										}
-									} else {
-										KhachHang kh = revertFromField(false);
-										PhieuDatPhong pd = taoPhieuDat(kh,"TTP002");
-										NhanVien nv = new NhanVien();
-										nv.setMaNV(login.maNhanVien);
-										HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(), nv, kh, pd,
-												LocalDateTime.now(), 0.10, "Chưa thanh toán");
-
-										if (qlDatPhong_dao.taoPhieuDatPhong(pd)
-												&& qlDatPhong_dao.taoHoaDon(hd)) {
-											themCacChiTiet(pd, hd);
-										
-										}
-									}
-									
-
-									
-								reloadPhongTheoThoiGian(pMainCenter);
-
-
-							            JOptionPane.showMessageDialog(this, "Đặt phòng thành công!");
-							            datPhong.dispose();
-
-								} catch (Exception ex) {
-									ex.printStackTrace();
-									// JOptionPane.showMessageDialog(this,"Đã có lỗi xảy ra trong lúc đặt phòng");
-								}
-							}
-
+						btnDatPhong.addActionListener(evt -> {
+							if (mdlPhongChon.getRowCount()==0) { JOptionPane.showMessageDialog(this,"Chọn ít nhất một phòng."); return; }
+							if (btnKiemTra.isShowing()) { JOptionPane.showMessageDialog(this,"Vui lòng kiểm tra khách hàng trước."); return; }
+							if (validData(true)) luuPhieuDat(true,datPhong,pMainCenter);
 						});
-						btnDatTruoc.addActionListener(a -> {
-							if (btnKiemTra.isShowing()) {
-								JOptionPane.showMessageDialog(this,
-										" Vui lòng nhập số CCCD của khách hàng để kiểm tra");
-								return;
-							}
-							
-							if (validData(false)) {
-								try {
-									StringBuilder sb = new StringBuilder("Chi tiết tiền cọc:\n");
-									double tongTienCoc = 0;
-									for (int i = 0; i < mdlPhongChon.getRowCount(); i++) {
-										String giaPhongStr = mdlPhongChon.getValueAt(i, 4).toString()
-												.replace(" VNĐ", "").replace(",", "");
-										double giaPhong = Double.parseDouble(giaPhongStr);
-										String soNgayOstr = mdlPhongChon.getValueAt(i, 7).toString().replace(" ngày",
-												"");
-										double songayO = Double.parseDouble(soNgayOstr);
-										double tienCocPhong = giaPhong * songayO * 0.7;
-									
-										tongTienCoc += tienCocPhong;
-										sb.append(mdlPhongChon.getValueAt(i, 1)).append(": ").append(df.format(tienCocPhong)).append("\n");												
-									}
-									sb.append("\nTổng tiền cọc: ").append(df.format(tongTienCoc));
-									
-									int option = JOptionPane.showConfirmDialog(this, sb.toString(), "Xác nhận tiền cọc",
-											JOptionPane.YES_NO_OPTION);
-									if (option == JOptionPane.YES_OPTION) {
-										if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
-											KhachHang kh = revertFromField(true);
-											PhieuDatPhong pd = taoPhieuDat(kh,"TTP001");
-
-											if (qlKhachHang_dao.taoKhachHang(kh)
-													&& qlDatPhong_dao.taoPhieuDatPhong(pd)) {
-												themcacchitietdattruoc(pd);
-												
-
-				
-											}
-										} else {
-											KhachHang kh = revertFromField(false);
-											PhieuDatPhong pd = taoPhieuDat(kh,"TTP001");
-											if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
-												themcacchitietdattruoc(pd);
-												
-
-								
-											}
-										}
-									}
-									
-
-									reloadPhongTheoThoiGian(pMainCenter);
-
-
-
-							            JOptionPane.showMessageDialog(this, "Đặt trước thành công!");
-							            datPhong.dispose();
-									
-								} catch (Exception ex) {
-									ex.printStackTrace();
-									JOptionPane.showMessageDialog(this, "Đã có lỗi xảy ra trong lúc đặt phòng");
-								}
-							}
+						btnDatTruoc.addActionListener(evt -> {
+							if (mdlPhongChon.getRowCount()==0) { JOptionPane.showMessageDialog(this,"Chọn ít nhất một phòng."); return; }
+							if (btnKiemTra.isShowing()) { JOptionPane.showMessageDialog(this,"Vui lòng kiểm tra khách hàng trước."); return; }
+							if (validData(false)) luuPhieuDat(false,datPhong,pMainCenter);
 						});
 
 						btnXoaDichVu.addActionListener(a -> {
@@ -2993,6 +2868,33 @@ public class quanLyDatPhong extends JPanel implements ActionListener, MouseListe
 		return pd;
 	}
 
+	private void luuPhieuDat(boolean nhanNgay, JDialog dialog, JPanel bangPhong) {
+		try {
+			ArrayList<ChiTietPhieuDatPhong> dsPhong = new ArrayList<>();
+			ArrayList<ChitietPhieuDatDichVu> dsDichVu = new ArrayList<>();
+			DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+			for (int i=0; i<mdlPhongChon.getRowCount(); i++) {
+				Phong p = new Phong(); p.setMaPhong(mdlPhongChon.getValueAt(i,0).toString());
+				dsPhong.add(new ChiTietPhieuDatPhong(null,p,LocalDateTime.parse(mdlPhongChon.getValueAt(i,5).toString(),fmt),
+						LocalDateTime.parse(mdlPhongChon.getValueAt(i,6).toString(),fmt)));
+			}
+			for (int i=0; i<mdlDichVu.getRowCount(); i++) {
+				Phong p = new Phong(); p.setMaPhong(qlDatPhong_dao.getMaPhongTheoSoPhong(mdlDichVu.getValueAt(i,0).toString().replace("Phòng ","")));
+				DichVu dv = new DichVu(); dv.setMaDV(qlDatPhong_dao.getMaDichVuTheoTen(mdlDichVu.getValueAt(i,2).toString()));
+				dsDichVu.add(new ChitietPhieuDatDichVu(null,dv,p,Integer.parseInt(mdlDichVu.getValueAt(i,4).toString()),0,LocalDateTime.now()));
+			}
+			DAO.DatPhong_DAO dao = new DAO.DatPhong_DAO();
+			double tienCoc = nhanNgay?0:dao.getTienCocDuKien(dsPhong);
+			if (!nhanNgay && JOptionPane.showConfirmDialog(this,String.format("Tiền cọc 70%% tiền phòng: %,.0f VNĐ\nXác nhận đã nhận khoản cọc này từ khách?",tienCoc),
+					"Xác nhận tiền cọc",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION) return;
+			String maPhieu = dao.taoPhieu(revertFromField(false),login.maNhanVien,dsPhong,dsDichVu,nhanNgay,tienCoc);
+			if (maPhieu==null) { JOptionPane.showMessageDialog(this,dao.getThongBaoLoi()); return; }
+			reloadPhongTheoThoiGian(bangPhong);
+			JOptionPane.showMessageDialog(this,"Đặt phòng thành công. Mã phiếu: "+maPhieu);
+			dialog.dispose();
+		} catch (RuntimeException e) { JOptionPane.showMessageDialog(this,"Không lưu được phiếu: "+e.getMessage()); }
+	}
+
 	// -------------------- Hàm kiểm tra dữ liệu nhập vào ở box thong tin khách hàng
 	// --------------------------- //
 	// ---------- Có 2 trường hợp nếu nhận phòng ngay thì thời gian phải sau hoặc
@@ -4223,140 +4125,15 @@ public class quanLyDatPhong extends JPanel implements ActionListener, MouseListe
 //							datPhong.dispose();
 //						});
 
-						btnDatPhong.addActionListener(b -> {
-//							if (!(txtSoCCCD.getText().trim().length() > 0)) {
-//								JOptionPane.showMessageDialog(this, "Vui lòng nhập số CCCD của khách hàng để kiểm tra");
-//								txtSoCCCD.requestFocus();
-//								return;
-//							}
-//							if (txtSoCCCD.getText().trim().length() > 0 && !txtTen.isEditable()
-//									&& !(txtTen.getText().trim().length() > 0)) {
-//								JOptionPane.showMessageDialog(this, "Vui lòng kiểm tra khách hàng");
-//								txtSoCCCD.requestFocus();
-//								return;
-//							}
-							
-							if (btnKiemTra.isShowing()) {
-								JOptionPane.showMessageDialog(this,
-										" Vui lòng nhập số CCCD của khách hàng để kiểm tra");
-								return;
-							}
-							
-							
-							if (validData(true)) {
-								try {
-
-									if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
-										KhachHang kh = revertFromField(true);
-										PhieuDatPhong pd = taoPhieuDat(kh,"TTP002");
-										NhanVien nv = new NhanVien();
-										nv.setMaNV(login.maNhanVien);
-										HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(), nv, kh, pd,
-												LocalDateTime.now(), 0.10, "Chưa thanh toán");
-										
-										if (qlKhachHang_dao.taoKhachHang(kh)
-												&& qlDatPhong_dao.taoPhieuDatPhong(pd)
-												&& qlDatPhong_dao.taoHoaDon(hd)) {
-											themCacChiTiet(pd, hd);
-											
-
-											
-
-										}
-									} else {
-										KhachHang kh = revertFromField(false);
-										PhieuDatPhong pd = taoPhieuDat(kh,"TTP002");
-										NhanVien nv = new NhanVien();
-										nv.setMaNV(login.maNhanVien);
-										HoaDon hd = new HoaDon(qlDatPhong_dao.taoMaHoaDon(), nv, kh, pd,
-												LocalDateTime.now(), 0.10, "Chưa thanh toán");
-
-										if (qlDatPhong_dao.taoPhieuDatPhong(pd)
-												&& qlDatPhong_dao.taoHoaDon(hd)) {
-											themCacChiTiet(pd, hd);
-										
-										}
-									}
-									
-
-									
-								reloadPhongTheoThoiGian(pMainCenter);
-
-
-							            JOptionPane.showMessageDialog(this, "Đặt phòng thành công!");
-							            datPhong.dispose();
-
-								} catch (Exception ex) {
-									ex.printStackTrace();
-									// JOptionPane.showMessageDialog(this,"Đã có lỗi xảy ra trong lúc đặt phòng");
-								}
-							}
-
+						btnDatPhong.addActionListener(evt -> {
+							if (mdlPhongChon.getRowCount()==0) { JOptionPane.showMessageDialog(this,"Chọn ít nhất một phòng."); return; }
+							if (btnKiemTra.isShowing()) { JOptionPane.showMessageDialog(this,"Vui lòng kiểm tra khách hàng trước."); return; }
+							if (validData(true)) luuPhieuDat(true,datPhong,pMainCenter);
 						});
-						btnDatTruoc.addActionListener(b -> {
-							if (btnKiemTra.isShowing()) {
-								JOptionPane.showMessageDialog(this,
-										" Vui lòng nhập số CCCD của khách hàng để kiểm tra");
-								return;
-							}
-							
-							if (validData(false)) {
-								try {
-									StringBuilder sb = new StringBuilder("Chi tiết tiền cọc:\n");
-									double tongTienCoc = 0;
-									for (int i = 0; i < mdlPhongChon.getRowCount(); i++) {
-										String giaPhongStr = mdlPhongChon.getValueAt(i, 4).toString()
-												.replace(" VNĐ", "").replace(",", "");
-										double giaPhong = Double.parseDouble(giaPhongStr);
-										String soNgayOstr = mdlPhongChon.getValueAt(i, 7).toString().replace(" ngày",
-												"");
-										double songayO = Double.parseDouble(soNgayOstr);
-										double tienCocPhong = giaPhong * songayO * 0.7;
-									
-										tongTienCoc += tienCocPhong;
-										sb.append(mdlPhongChon.getValueAt(i, 1)).append(": ").append(df.format(tienCocPhong)).append("\n");												
-									}
-									sb.append("\nTổng tiền cọc: ").append(df.format(tongTienCoc));
-									
-									int option = JOptionPane.showConfirmDialog(this, sb.toString(), "Xác nhận tiền cọc",
-											JOptionPane.YES_NO_OPTION);
-									if (option == JOptionPane.YES_OPTION) {
-										if (!qlDatPhong_dao.kiemTraKhachHangTrongDB(txtSoCCCD.getText())) {
-											KhachHang kh = revertFromField(true);
-											PhieuDatPhong pd = taoPhieuDat(kh,"TTP001");
-
-											if (qlKhachHang_dao.taoKhachHang(kh)
-													&& qlDatPhong_dao.taoPhieuDatPhong(pd)) {
-												themcacchitietdattruoc(pd);
-												
-
-				
-											}
-										} else {
-											KhachHang kh = revertFromField(false);
-											PhieuDatPhong pd = taoPhieuDat(kh,"TTP001");
-											if (qlDatPhong_dao.taoPhieuDatPhong(pd)) {
-												themcacchitietdattruoc(pd);
-												
-
-								
-											}
-										}
-									}
-									
-
-									reloadPhongTheoThoiGian(pMainCenter);
-
-
-
-							            JOptionPane.showMessageDialog(this, "Đặt trước thành công!");
-							            datPhong.dispose();
-									
-								} catch (Exception ex) {
-									ex.printStackTrace();
-									JOptionPane.showMessageDialog(this, "Đã có lỗi xảy ra trong lúc đặt phòng");
-								}
-							}
+						btnDatTruoc.addActionListener(evt -> {
+							if (mdlPhongChon.getRowCount()==0) { JOptionPane.showMessageDialog(this,"Chọn ít nhất một phòng."); return; }
+							if (btnKiemTra.isShowing()) { JOptionPane.showMessageDialog(this,"Vui lòng kiểm tra khách hàng trước."); return; }
+							if (validData(false)) luuPhieuDat(false,datPhong,pMainCenter);
 						});
 
 						btnXoaDichVu.addActionListener(b -> {

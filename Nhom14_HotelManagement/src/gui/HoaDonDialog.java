@@ -71,14 +71,15 @@ public class HoaDonDialog extends JDialog {
     }
     private String tongKet(ThongTinHoaDon tt) {
         return String.format("Tiền phòng:  %,.0f VNĐ\nTiền dịch vụ: %,.0f VNĐ\nPhụ thu:      %,.0f VNĐ\nGiảm giá:     %,.0f VNĐ\nThuế (%.0f%%): %,.0f VNĐ\nTỔNG CỘNG:    %,.0f VNĐ\n",
-                tt.getTienPhong(),tt.getTienDichVu(),tt.getPhuThu(),tt.getGiamGia(),tt.getHoaDon().getThue()*100,tt.getTienThue(),tt.getTongTien());
+                tt.getTienPhong(),tt.getTienDichVu(),tt.getPhuThu(),tt.getGiamGia(),tt.getHoaDon().getThue()*100,tt.getTienThue(),tt.getTongTien())
+                + String.format("Đã đặt cọc:   %,.0f VNĐ\n%s: %,.0f VNĐ\n",tt.getTienCoc(),tt.getConLai()<0?"Cần hoàn lại":"Còn phải thu",Math.abs(tt.getConLai()));
     }
     private void thanhToan() {
         try {
             LocalDateTime gioTra=LocalDateTime.now();
             ThongTinHoaDon tt=dao.xemTruocThanhToan(maHD,gioTra);
             if(tt==null) { JOptionPane.showMessageDialog(this,"Hóa đơn không còn tồn tại."); return; }
-            if(JOptionPane.showConfirmDialog(this,tongKet(tt)+"\nXác nhận đã thu tiền và trả toàn bộ phòng của phiếu?","Xác nhận thanh toán",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION) return;
+            if(JOptionPane.showConfirmDialog(this,tongKet(tt)+"\nXác nhận đã thu đủ tiền còn lại / hoàn tiền dư và trả toàn bộ phòng của phiếu?","Xác nhận thanh toán",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION) return;
             if(dao.thanhToan(maHD,gioTra,tt.getTongTien())) JOptionPane.showMessageDialog(this,"Thanh toán thành công. Các phòng chuyển sang chờ dọn dẹp.");
             else JOptionPane.showMessageDialog(this,dao.getThongBaoLoi());
             loadData();

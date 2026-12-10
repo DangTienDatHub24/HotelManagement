@@ -178,7 +178,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         });
 
         // Left Panel - Main Info
-        JPanel leftPanel = new JPanel(new GridLayout(4, 1, 5, 8));
+        JPanel leftPanel = new JPanel(new GridLayout(5, 1, 5, 8));
         leftPanel.setOpaque(false);
 
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -187,6 +187,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         leftPanel.add(createInfoRow("Ngày lập:", phieu.getNgayXuatPhieu().format(dtf), false));
         leftPanel.add(createInfoRow("Khách hàng:", phieu.getKhachHang().getHoTen(), false));
         leftPanel.add(createInfoRow("Số điện thoại:", phieu.getKhachHang().getSoDienThoai(), false));
+        leftPanel.add(createInfoRow("Tiền cọc:", String.format("%,.0f VNĐ%s", phieu.getTienCoc(), phieu.isDaHoanCoc()?" (đã hoàn)":""), false));
 
         // Center Panel - Details
         JPanel centerPanel = new JPanel(new GridLayout(4, 1, 5, 8));
@@ -295,13 +296,13 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         });
         btnHuy.addActionListener(e ->{
             int result = JOptionPane.showConfirmDialog(this,
-                    "Xác nhận khách hàng đã hủy phòng cho phiếu " + phieu.getMaDatPhong() + "?",
-                    "Xác nhận nhận phòng",
+                    "Hủy phiếu " + phieu.getMaDatPhong() + "?" + (phieu.getTienCoc()>0?String.format("\nXác nhận đã hoàn lại %,.0f VNĐ tiền cọc cho khách.",phieu.getTienCoc()):""),
+                    "Xác nhận hủy phiếu",
                     JOptionPane.YES_NO_OPTION,
                     JOptionPane.QUESTION_MESSAGE);
 
             if (result == JOptionPane.YES_OPTION) {
-            	if(dao.huyPhieuDatPhong(phieu.getMaDatPhong())) {
+                if(dao.huyPhieuDatPhong(phieu.getMaDatPhong(),true)) {
                     JOptionPane.showMessageDialog(this,
                             "Hủy phòng thành công!",
                             "Thành công",

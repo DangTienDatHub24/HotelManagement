@@ -26,7 +26,7 @@ public class PhieuDatPhong_DAO {
 		List<PhieuDatPhong> ds = new ArrayList<>();
 		ConnectDB.getInstance();
 		Connection con = ConnectDB.getConnection();
-		String sql = "SELECT p.maDatPhong, p.ngayXuatPhieu, p.maTrangThai, p.ghiChu, " +
+		String sql = "SELECT p.maDatPhong, p.ngayXuatPhieu, p.maTrangThai, p.ghiChu, p.tienCoc, p.daHoanCoc, " +
 				"k.maKH, k.hoTen, k.soCCCD, k.soDienThoai, " +
 				"n.maNV, n.hoTen as tenNV, " +
 				"tt.tenTrangThai " +
@@ -42,6 +42,7 @@ public class PhieuDatPhong_DAO {
 				p.setMaDatPhong(rs.getString("maDatPhong"));
 				p.setNgayXuatPhieu(rs.getTimestamp("ngayXuatPhieu").toLocalDateTime());
 				p.setGhiChu(rs.getString("ghiChu"));
+                p.setTienCoc(rs.getDouble("tienCoc")); p.setDaHoanCoc(rs.getBoolean("daHoanCoc"));
 
 				TrangThaiPhieuDat tt = new TrangThaiPhieuDat();
 				tt.setMaTrangThai(rs.getString("maTrangThai"));
@@ -72,7 +73,7 @@ public class PhieuDatPhong_DAO {
 		List<PhieuDatPhong> ds = new ArrayList<>();
 		ConnectDB.getInstance();
 		Connection con = ConnectDB.getConnection();
-		String sql = "SELECT p.maDatPhong, p.ngayXuatPhieu, p.maTrangThai, p.ghiChu, " +
+		String sql = "SELECT p.maDatPhong, p.ngayXuatPhieu, p.maTrangThai, p.ghiChu, p.tienCoc, p.daHoanCoc, " +
 				"k.maKH, k.hoTen, k.soCCCD, k.soDienThoai, " +
 				"n.maNV, n.hoTen as tenNV, " +
 				"tt.tenTrangThai " +
@@ -94,6 +95,7 @@ public class PhieuDatPhong_DAO {
 				p.setMaDatPhong(rs.getString("maDatPhong"));
 				p.setNgayXuatPhieu(rs.getTimestamp("ngayXuatPhieu").toLocalDateTime());
 				p.setGhiChu(rs.getString("ghiChu"));
+                p.setTienCoc(rs.getDouble("tienCoc")); p.setDaHoanCoc(rs.getBoolean("daHoanCoc"));
 
 				TrangThaiPhieuDat tt = new TrangThaiPhieuDat();
 				tt.setMaTrangThai(rs.getString("maTrangThai"));
@@ -141,15 +143,20 @@ public class PhieuDatPhong_DAO {
 	}
 
 	public boolean huyPhieuDatPhong(String maDatPhong) {
+		return huyPhieuDatPhong(maDatPhong, false);
+	}
+
+	public boolean huyPhieuDatPhong(String maDatPhong, boolean xacNhanDaHoanCoc) {
 		Connection con = ConnectDB.getConnection();
 		thongBaoLoi = "";
 		try {
 			con.setAutoCommit(false);
-			String sql = "UPDATE PhieuDatPhong SET maTrangThai = 'TTP003' "
-					+ "WHERE maDatPhong = ? AND maTrangThai = 'TTP001'";
+			String sql = "UPDATE PhieuDatPhong SET maTrangThai = 'TTP003',daHoanCoc=CASE WHEN tienCoc>0 THEN 1 ELSE 0 END "
+					+ "WHERE maDatPhong = ? AND maTrangThai = 'TTP001' AND (tienCoc=0 OR ?=1)";
 			try (PreparedStatement ps = con.prepareStatement(sql)) {
 				ps.setString(1, maDatPhong);
-				if (ps.executeUpdate() != 1) throw new SQLException("Chỉ được hủy phiếu đang chờ nhận phòng.");
+				ps.setBoolean(2, xacNhanDaHoanCoc);
+				if (ps.executeUpdate() != 1) throw new SQLException("Chỉ được hủy phiếu đang chờ. Phiếu có tiền cọc cần xác nhận đã hoàn cọc.");
 			}
 			// Không giải phóng phòng đang phục vụ một phiếu khác.
 			String phong = "UPDATE p SET maTrangThai = 'TT001' FROM Phong p "
@@ -232,7 +239,7 @@ public class PhieuDatPhong_DAO {
 		}
 	}
 
-	private void lapHoaDonKhiNhanPhong(Connection con, String maDatPhong) throws SQLException {
+	void lapHoaDonKhiNhanPhong(Connection con, String maDatPhong) throws SQLException {
 		String maHD;
 		try (PreparedStatement ps = con.prepareStatement("SELECT ISNULL(MAX(TRY_CONVERT(int, SUBSTRING(maHoaDon,3,18))),0) + 1 "
 				+ "FROM HoaDon WITH (UPDLOCK, HOLDLOCK)"); ResultSet rs = ps.executeQuery()) {
@@ -246,7 +253,7 @@ public class PhieuDatPhong_DAO {
 			if (ps.executeUpdate() != 1) throw new SQLException("Phiếu đã có hóa đơn, vui lòng kiểm tra lại.");
 		}
 		sql = "INSERT ChiTietHoaDonPhong(maHoaDon,maPhong,soLuong,thoiGianNhan,thoiGianTra,donGia,phuThu) "
-				+ "SELECT ?,ct.maPhong,1,ct.ngayNhanPhong,ct.ngayTraPhong,lp.giaPhong,0 "
+				+ "SELECT ?,ct.maPhong,1,ct.ngayNhanPhong,ct.ngayTraPhong,ISNULL(ct.donGia,lp.giaPhong),0 "
 				+ "FROM ChiTietPhieuDatPhong ct JOIN Phong p ON p.maPhong = ct.maPhong "
 				+ "JOIN LoaiPhong lp ON lp.maLoaiPhong = p.maLoaiPhong WHERE ct.maDatPhong = ?";
 		try (PreparedStatement ps = con.prepareStatement(sql)) {

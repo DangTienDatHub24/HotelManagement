@@ -22,7 +22,7 @@ public class TestThanhToan {
             TestDatPhong.exec("UPDATE ChiTietHoaDonPhong SET donGia=100000,thoiGianNhan='20261210 14:00',thoiGianTra='20261212 12:00',phuThu=0 WHERE maHoaDon="+id);
             TestDatPhong.exec("INSERT ChiTietHoaDonPhong(maHoaDon,maPhong,soLuong,thoiGianNhan,thoiGianTra,donGia,phuThu) VALUES("+id+",'P990002',1,'20261210 14:00','20261212 12:00',200000,0)");
             TestDatPhong.exec("DELETE FROM ChiTietPhieuDatPhong WHERE maDatPhong='DP990002'");
-            TestDatPhong.exec("INSERT ChiTietPhieuDatPhong VALUES('DP990001','P990002','20261210 14:00','20261212 12:00')");
+            TestDatPhong.exec("INSERT ChiTietPhieuDatPhong(maDatPhong,maPhong,ngayNhanPhong,ngayTraPhong) VALUES('DP990001','P990002','20261210 14:00','20261212 12:00')");
             TestDatPhong.exec("INSERT ChiTietHoaDonDichVu(maHD,maPhong,maDV,soLuong,gia,ngayDat) SELECT "+id+",'P990001',MIN(maDV),2,30000,GETDATE() FROM DichVu");
             TestDatPhong.exec("INSERT ChiTietHoaDonDichVu(maHD,maPhong,maDV,soLuong,gia,ngayDat) SELECT "+id+",'P990002',MAX(maDV),3,20000,GETDATE() FROM DichVu");
             ThongTinHoaDon tt=dao.getThongTinHoaDon(maHD);

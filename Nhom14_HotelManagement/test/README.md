@@ -58,3 +58,11 @@ Giao diện **Tìm kiếm → Khách hàng** nay nằm ngay trong cửa sổ ch�
 Chạy `test.TestThongKeKhachHang`: bỏ qua hóa đơn chưa thanh toán; đếm hóa đơn, cộng chi tiêu đúng theo năm thanh toán; lọc năm khác và tất cả năm; tổng chi tiêu của khách phải bằng doanh thu cùng năm.
 
 Giao diện **Thống kê → Khách hàng** có bảng riêng, lọc năm, tìm mã/tên khách và tổng hợp số khách/số hóa đơn/số tiền. Chỉ khách đã thanh toán xuất hiện; bảng sắp giảm dần theo tổng chi tiêu, có thể bấm cột để sắp xếp lại. Nút Thống kê/Làm mới lấy dữ liệu mới từ SQL Server.
+
+## Tạo phiếu, giá phòng và tiền cọc
+
+Chạy `test.TestTaoDatPhong`: phòng trống/trùng lịch, cọc 70%, báo giá thay đổi, khách mới và lỗi dịch vụ giữa chừng phải rollback toàn bộ; đặt trước chưa tạo hóa đơn, nhận ngay tạo đủ hóa đơn/dịch vụ; giữ giá phòng tại thời điểm đặt dù giá niêm yết đổi; lưu cọc, trừ cọc khỏi phần cần thu và tính tiền dư cần hoàn; hủy có cọc phải xác nhận hoàn cọc.
+
+Giao diện **Xử lý → Đặt phòng** vẫn dùng màn hình và thao tác cũ. Khi đặt trước, xác nhận **đã nhận cọc** mới lưu. Chỉ hiện thành công sau khi lưu đủ dữ liệu. Hóa đơn thể hiện tổng tiền, cọc đã thu và phần còn phải thu/hoàn lại. Doanh thu là giá trị hóa đơn sau giảm giá và thuế, không trừ cọc lần nữa. Mọi thao tác thu/hoàn trong bài là xác nhận tiền mặt do nhân viên thực hiện, không gọi cổng thanh toán.
+
+Với phiếu cũ không có dữ liệu cọc/giá tại lúc đặt, migration mặc định cọc 0 và giữ giá dự phòng theo loại phòng. Không tự suy đoán khoản cọc đã thu trong lịch sử. Các phiếu tạo qua luồng mới lưu giá phòng và tiền cọc rõ ràng.

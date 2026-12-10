@@ -17,5 +17,7 @@ public class ThongTinHoaDon {
     public double getTienTruocThue() { return lamTron(Math.max(0, tienPhong + tienDichVu + phuThu - getGiamGia())); }
     public double getTienThue() { return lamTron(getTienTruocThue() * hoaDon.getThue()); }
     public double getTongTien() { return lamTron(getTienTruocThue() + getTienThue()); }
+    public double getTienCoc() { return hoaDon.getPhieuDatPhong().getTienCoc(); }
+    public double getConLai() { return lamTron(getTongTien()-getTienCoc()); }
     private double lamTron(double value) { return Math.round(value * 100) / 100.0; }
 }
