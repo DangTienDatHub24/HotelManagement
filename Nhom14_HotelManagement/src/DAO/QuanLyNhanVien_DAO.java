@@ -15,6 +15,28 @@ import entity.ChucVu;
 import entity.NhanVien;
 
 public class QuanLyNhanVien_DAO {
+	public List<NhanVien> timKiem(String tuKhoa, Boolean trangThai) {
+		List<NhanVien> ds = new ArrayList<>();
+		String sql = "SELECT n.maNV,n.hoTen,n.ngaySinh,n.gioiTinh,n.soDienThoai,n.soCCCD,n.tenDangNhap,n.trangThai,c.tenChucVu "
+				+ "FROM NhanVien n JOIN ChucVu c ON c.maChucVu=n.maChucVu "
+				+ "WHERE (n.maNV LIKE ? OR n.hoTen LIKE ? OR n.soDienThoai LIKE ? OR n.soCCCD LIKE ?) "
+				+ "AND (? IS NULL OR n.trangThai=?) ORDER BY n.maNV";
+		try (PreparedStatement ps=ConnectDB.getConnection().prepareStatement(sql)) {
+			for(int i=1;i<=4;i++) ps.setString(i,"%"+tuKhoa.trim()+"%");
+			if(trangThai==null) { ps.setNull(5,java.sql.Types.BIT); ps.setNull(6,java.sql.Types.BIT); }
+			else { ps.setBoolean(5,trangThai); ps.setBoolean(6,trangThai); }
+			try(ResultSet rs=ps.executeQuery()) {
+				while(rs.next()) {
+					NhanVien n=new NhanVien(); n.setMaNV(rs.getString("maNV")); n.setHoTen(rs.getString("hoTen"));
+					java.sql.Date ngay=rs.getDate("ngaySinh"); n.setNgaySinh(ngay==null?null:ngay.toLocalDate());
+					n.setGioiTinh(rs.getString("gioiTinh")); n.setSoDienThoai(rs.getString("soDienThoai")); n.setSoCCCD(rs.getString("soCCCD"));
+					n.setTenDangNhap(rs.getString("tenDangNhap")); n.setTrangThai(rs.getBoolean("trangThai"));
+					ChucVu c=new ChucVu(); c.setTenChucVu(rs.getString("tenChucVu")); n.setChucVu(c); ds.add(n);
+				}
+			}
+		} catch(SQLException e) { throw new IllegalStateException("Không tìm được nhân viên.",e); }
+		return ds;
+	}
 	
 	private NhanVien nv;
 	
@@ -231,4 +253,4 @@ public class QuanLyNhanVien_DAO {
 		}
 		return nv;
 	}
-}	
+}

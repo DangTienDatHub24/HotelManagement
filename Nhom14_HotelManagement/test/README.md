@@ -46,3 +46,9 @@ Chạy `test.TestTaiKhoan`: đăng nhập đúng/sai, xem thông tin không tr�
 Giao diện: **Hệ thống → Tài khoản** để xem tài khoản đang đăng nhập và đổi mật khẩu. **Trợ giúp** có hướng dẫn các bước sử dụng. Khi đăng xuất phải xóa thông tin nhân viên trong phiên.
 
 Phần tài khoản giữ cấu trúc bảng và cách lưu của bài cũ. Đây là ứng dụng học tập chạy local; chưa chuyển mật khẩu sang dạng băm.
+
+## Tìm kiếm
+
+Chạy `test.TestTimKiem` để kiểm tra tìm theo mã/điện thoại/CCCD, lọc nhân viên đang làm/đã nghỉ, không tải mật khẩu vào bảng kết quả, dùng tham số SQL và thao tác Enter trên panel Swing.
+
+Giao diện **Tìm kiếm → Khách hàng** nay nằm ngay trong cửa sổ chính, không mở cửa sổ độc lập có menu lặp. **Tìm kiếm → Nhân viên** dành cho quản lý, có bộ lọc trạng thái. Bảng chỉ đọc; có thể bấm tiêu đề cột để sắp xếp.

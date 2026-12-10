@@ -232,11 +232,12 @@ public class QuanLyKhachHang_DAO {
 	    // Tìm kiếm theo tên/điện thoại/CCCD
 	    public List<KhachHang> search(String keyword) {
 	        List<KhachHang> list = new ArrayList<>();
-	        String sql = "SELECT * FROM KHACHHANG WHERE hoTen LIKE ? OR soDienThoai LIKE ? OR soCCCD LIKE ?";
-	        try (Connection con = ConnectDB.getConnection();
-	             PreparedStatement ps = con.prepareStatement(sql)) {
+	        String sql = "SELECT * FROM KHACHHANG WHERE maKH LIKE ? OR hoTen LIKE ? OR soDienThoai LIKE ? OR soCCCD LIKE ? ORDER BY maKH";
+	        Connection con = ConnectDB.getConnection();
+	        try (PreparedStatement ps = con.prepareStatement(sql)) {
 	            String kw = "%" + keyword + "%";
 	            ps.setString(1, kw); ps.setString(2, kw); ps.setString(3, kw);
+	            ps.setString(4, kw);
 	            try (ResultSet rs = ps.executeQuery()) {
 	                while (rs.next()) list.add(map(rs));
 	            }

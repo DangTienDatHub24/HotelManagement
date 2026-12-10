@@ -92,6 +92,7 @@ public class trangChu extends JFrame {
 	private quanlyDV pnlQuanLyDichVu;
 	private quanLyHoaDon pnlQuanLyHoaDon;
 	private quanLyKhuyenMai pnlQuanLyKhuyenMai;
+	private timKiemNhanVien pnlTimKiemNhanVien;
 	// ... (Khai báo các panel khác của bạn ở đây) ...
 
 	public trangChu() {
@@ -121,7 +122,7 @@ public class trangChu extends JFrame {
 		pnlQuanLyKhachHang = new quanLyKhachHang();
 		pnlQuanLyDatPhong = new quanLyDatPhong();
 		pnlThongKe = new thongKe();
-		// pnlTimKiemKhachHang = new timKiemKhachHang();
+		pnlTimKiemKhachHang = new timKiemKhachHang();
 		pnlTimKiemPhieuDatPhong = new timKiemPhieuDatPhong();
 		pnlQuanLyDichVu = new quanlyDV(dv_dao);
 		pnlQuanLyHoaDon = new quanLyHoaDon();
@@ -133,7 +134,7 @@ public class trangChu extends JFrame {
 		mainPanel.add(pnlQuanLyKhachHang, "QL_KHACHHANG");
 		mainPanel.add(pnlQuanLyDatPhong, "QL_DATPHONG");
 		mainPanel.add(pnlThongKe, "THONGKE_DOANHTHU");
-		// mainPanel.add(pnlTimKiemKhachHang, "TIMKIEM_KHACHHANG");
+		mainPanel.add(pnlTimKiemKhachHang, "TIMKIEM_KHACHHANG");
 		mainPanel.add(pnlTimKiemPhieuDatPhong, "TIMKIEM_PHIEUDATPHONG");
 		mainPanel.add(pnlQuanLyNhanVien, "QL_NHANVIEN");
 		mainPanel.add(pnlQuanLyDichVu, "QL_DICHVU");
@@ -345,7 +346,15 @@ public class trangChu extends JFrame {
 		});
 
 		itemtimkiemkhachhang.addActionListener(e -> {
+			pnlTimKiemKhachHang.loadData();
 			cardLayout.show(mainPanel, "TIMKIEM_KHACHHANG");
+		});
+		itemtimkiemnhanvien.addActionListener(e -> {
+			if (!"Quản lý".equalsIgnoreCase(login.chucVu)) return;
+			if (pnlTimKiemNhanVien == null) {
+				pnlTimKiemNhanVien = new timKiemNhanVien(); mainPanel.add(pnlTimKiemNhanVien, "TIMKIEM_NHANVIEN");
+			} else pnlTimKiemNhanVien.loadData();
+			cardLayout.show(mainPanel, "TIMKIEM_NHANVIEN");
 		});
 
 		itemqlnhanvien.addActionListener(e -> {
