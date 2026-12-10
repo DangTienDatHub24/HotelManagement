@@ -241,7 +241,12 @@ public class thongKe extends JPanel {
             double khoangCot = availableWidth / (double)dataSize;
             int barWidth = Math.max(1, (int)(khoangCot * 0.65));
             double max = Collections.max(data.values());
-            if (max == 0) max = 1; // Tránh chia cho 0
+            if (max == 0) {
+                g2.setColor(new Color(100,100,100));
+                g2.setFont(new Font("Arial",Font.PLAIN,16));
+                g2.drawString("Chưa có hóa đơn đã thanh toán trong kỳ này.",margin,100);
+                return;
+            }
 
             // === Vẽ tiêu đề ===
             g2.setFont(new Font("Segoe UI", Font.BOLD, 22));

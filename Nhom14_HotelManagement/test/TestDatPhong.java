@@ -22,8 +22,10 @@ public class TestDatPhong {
             LocalDateTime from = LocalDateTime.now();
             LocalDateTime to = from.plusHours(2);
             check(!phongDAO.kiemTraPhongRanh("P990001", from, to), "Phieu cho nhan giu lich phong");
+            check("DP990001".equals(dao.getMaPhieuCuaPhong("P990001",from,to)), "Mo dung phieu theo phong va khoang gio");
             check(dao.huyPhieuDatPhong("DP990001"), "Huy phieu cho nhan");
             check(phongDAO.kiemTraPhongRanh("P990001", from, to), "Huy xong khong con giu lich");
+            check(dao.getMaPhieuCuaPhong("P990001",from,to)==null, "Khong mo phieu da huy tu so do phong");
             check(!dao.huyPhieuDatPhong("DP990001"), "Khong huy lan hai");
             check(!dao.nhanPhong("DP990001"), "Khong nhan phieu da huy");
 

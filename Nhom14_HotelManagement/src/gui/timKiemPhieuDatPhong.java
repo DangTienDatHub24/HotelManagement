@@ -20,6 +20,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
     private JPanel pnlCards;
     private PhieuDatPhong_DAO dao;
     private List<PhieuDatPhong> currentList;
+    private String maPhieuDangXem;
 
     private JButton btnXemChiTiet;
     private JButton btnNhanPhong;
@@ -135,6 +136,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
     public void loadData() {
         pnlCards.removeAll();
         currentList = dao.getAllPhieuDatPhong();
+        if (maPhieuDangXem != null) currentList.removeIf(p -> !maPhieuDangXem.equals(p.getMaDatPhong()));
 
         if (currentList.isEmpty()) {
             JLabel lblEmpty = new JLabel("Không có phiếu đặt phòng nào", JLabel.CENTER);
@@ -150,6 +152,13 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         pnlCards.revalidate();
         pnlCards.repaint();
+    }
+
+    public void hienThiPhieu(String maPhieu) {
+        maPhieuDangXem = maPhieu;
+        Component header = ((BorderLayout)getLayout()).getLayoutComponent(BorderLayout.NORTH);
+        if (header != null) header.setVisible(false);
+        loadData();
     }
 
     private JPanel createPhieuCard(PhieuDatPhong phieu) {
@@ -380,8 +389,14 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         return button;
     }
     private void xemChiTiet(PhieuDatPhong phieu) {
+        JDialog dialog = taoDialogChiTiet(phieu);
+        dialog.setVisible(true);
+        dialog.dispose();
+    }
+
+    public JDialog taoDialogChiTiet(PhieuDatPhong phieu) {
         // Tạo dialog chi tiết
-        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Chi tiết phiếu đặt phòng", true);
+        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Chi tiết phiếu đặt phòng", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setSize(900, 700);
         dialog.setLocationRelativeTo(this);
 
@@ -494,7 +509,7 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
         content.add(btnPanel, BorderLayout.SOUTH);
 
         dialog.add(content);
-        dialog.setVisible(true);
+        return dialog;
     }
 
     private void addDetailRow(JPanel panel, String label, String value) {

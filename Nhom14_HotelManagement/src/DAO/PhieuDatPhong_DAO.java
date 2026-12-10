@@ -18,6 +18,16 @@ public class PhieuDatPhong_DAO {
 	private String thongBaoLoi = "";
 
 	public String getThongBaoLoi() { return thongBaoLoi; }
+
+	public String getMaPhieuCuaPhong(String maPhong, java.time.LocalDateTime from, java.time.LocalDateTime to) {
+		String sql = "SELECT TOP 1 d.maDatPhong FROM PhieuDatPhong d JOIN ChiTietPhieuDatPhong c ON c.maDatPhong=d.maDatPhong "
+				+ "WHERE c.maPhong=? AND d.maTrangThai IN ('TTP001','TTP002') AND c.ngayNhanPhong<? AND c.ngayTraPhong>? "
+				+ "ORDER BY CASE WHEN d.maTrangThai='TTP002' THEN 0 ELSE 1 END,c.ngayNhanPhong,d.maDatPhong";
+		try (PreparedStatement ps=ConnectDB.getConnection().prepareStatement(sql)) {
+			ps.setString(1,maPhong); ps.setTimestamp(2,java.sql.Timestamp.valueOf(to)); ps.setTimestamp(3,java.sql.Timestamp.valueOf(from));
+			try(ResultSet rs=ps.executeQuery()) { return rs.next()?rs.getString(1):null; }
+		} catch(SQLException e) { throw new IllegalStateException("Không tải được phiếu của phòng.",e); }
+	}
 	public PhieuDatPhong_DAO() {
 
 	}

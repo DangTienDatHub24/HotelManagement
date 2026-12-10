@@ -50,10 +50,11 @@ public class HoaDonDialog extends JDialog {
         s.append("\nKhách hàng: ").append(tt.getHoaDon().getKhachHang().getHoTen());
         s.append("\nNhân viên: ").append(tt.getHoaDon().getNhanVien().getHoTen());
         s.append("\nTrạng thái: ").append(tt.getHoaDon().getTrangThai()).append("\n\nPHÒNG\n");
+        java.time.format.DateTimeFormatter fmt=java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         for(Object[] row:dao.getChiTietPhong(maHD)) {
             s.append(String.format("Phòng %s: %,.0f VNĐ/ngày x %s\n",row[0],row[4],row[3]));
-            s.append("  Nhận: ").append(row[1]).append("\n  Hẹn trả: ").append(row[2]);
-            if(row[6]!=null) s.append("\n  Trả thực tế: ").append(row[6]);
+            s.append("  Nhận: ").append(((LocalDateTime)row[1]).format(fmt)).append("\n  Hẹn trả: ").append(((LocalDateTime)row[2]).format(fmt));
+            if(row[6]!=null) s.append("\n  Trả thực tế: ").append(((java.sql.Timestamp)row[6]).toLocalDateTime().format(fmt));
             s.append("\n");
         }
         s.append("\nDỊCH VỤ\n");
@@ -70,9 +71,11 @@ public class HoaDonDialog extends JDialog {
         for(int i=0;i<dsMa.size();i++) if(dsMa.get(i).equals(maKM)) cboKhuyenMai.setSelectedIndex(i);
     }
     private String tongKet(ThongTinHoaDon tt) {
+        boolean daThanhToan="Đã thanh toán".equals(tt.getHoaDon().getTrangThai());
+        String nhan=tt.getConLai()<0?(daThanhToan?"Đã hoàn lại":"Cần hoàn lại"):(daThanhToan?"Đã thu thêm":"Còn phải thu");
         return String.format("Tiền phòng:  %,.0f VNĐ\nTiền dịch vụ: %,.0f VNĐ\nPhụ thu:      %,.0f VNĐ\nGiảm giá:     %,.0f VNĐ\nThuế (%.0f%%): %,.0f VNĐ\nTỔNG CỘNG:    %,.0f VNĐ\n",
                 tt.getTienPhong(),tt.getTienDichVu(),tt.getPhuThu(),tt.getGiamGia(),tt.getHoaDon().getThue()*100,tt.getTienThue(),tt.getTongTien())
-                + String.format("Đã đặt cọc:   %,.0f VNĐ\n%s: %,.0f VNĐ\n",tt.getTienCoc(),tt.getConLai()<0?"Cần hoàn lại":"Còn phải thu",Math.abs(tt.getConLai()));
+                + String.format("Đã đặt cọc:   %,.0f VNĐ\n%s: %,.0f VNĐ\n",tt.getTienCoc(),nhan,Math.abs(tt.getConLai()));
     }
     private void thanhToan() {
         try {
