@@ -1,0 +1,1661 @@
+﻿USE [master]
+GO
+/****** Object:  Database [QuanLyKhachSan]    Script Date: 11/20/2025 1:41:09 PM ******/
+CREATE DATABASE [QuanLyKhachSan]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'QuanLyKhachSan', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\QuanLyKhachSan.mdf' , SIZE = 8192KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'QuanLyKhachSan_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\QuanLyKhachSan_log.ldf' , SIZE = 8192KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT, LEDGER = OFF
+GO
+ALTER DATABASE [QuanLyKhachSan] SET COMPATIBILITY_LEVEL = 160
+GO
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [QuanLyKhachSan].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ANSI_NULL_DEFAULT OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ANSI_NULLS OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ANSI_PADDING OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ANSI_WARNINGS OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ARITHABORT OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET AUTO_CLOSE OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET AUTO_SHRINK OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET AUTO_UPDATE_STATISTICS ON 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET CURSOR_DEFAULT  GLOBAL 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET NUMERIC_ROUNDABORT OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET QUOTED_IDENTIFIER OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET RECURSIVE_TRIGGERS OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET  ENABLE_BROKER 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET TRUSTWORTHY OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET PARAMETERIZATION SIMPLE 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET HONOR_BROKER_PRIORITY OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET RECOVERY FULL 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET  MULTI_USER 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET PAGE_VERIFY CHECKSUM  
+GO
+ALTER DATABASE [QuanLyKhachSan] SET DB_CHAINING OFF 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET DELAYED_DURABILITY = DISABLED 
+GO
+ALTER DATABASE [QuanLyKhachSan] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+EXEC sys.sp_db_vardecimal_storage_format N'QuanLyKhachSan', N'ON'
+GO
+ALTER DATABASE [QuanLyKhachSan] SET QUERY_STORE = ON
+GO
+ALTER DATABASE [QuanLyKhachSan] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+USE [QuanLyKhachSan]
+GO
+/****** Object:  Table [dbo].[ChiTietHoaDonDichVu]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ChiTietHoaDonDichVu](
+	[maHD] [nvarchar](20) NOT NULL,
+	[maPhong] [nvarchar](20) NOT NULL,
+	[maDV] [nvarchar](20) NOT NULL,
+	[soLuong] [int] NOT NULL,
+	[gia] [decimal](18, 2) NOT NULL,
+	[ngayDat] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maHD] ASC,
+	[maPhong] ASC,
+	[maDV] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ChiTietHoaDonPhong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ChiTietHoaDonPhong](
+	[maHoaDon] [nvarchar](20) NOT NULL,
+	[maPhong] [nvarchar](20) NOT NULL,
+	[soLuong] [int] NOT NULL,
+	[thoiGianNhan] [datetime] NOT NULL,
+	[thoiGianTra] [datetime] NOT NULL,
+	[donGia] [decimal](18, 2) NOT NULL,
+	[phuThu] [decimal](18, 2) NULL
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ChiTietPhieuDatDichVu]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ChiTietPhieuDatDichVu](
+	[maDatPhong] [nvarchar](20) NOT NULL,
+	[maDV] [nvarchar](20) NOT NULL,
+	[soLuong] [int] NOT NULL,
+	[gia] [decimal](18, 2) NOT NULL,
+	[ngayDat] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maDatPhong] ASC,
+	[maDV] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ChiTietPhieuDatPhong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ChiTietPhieuDatPhong](
+	[maDatPhong] [nvarchar](20) NOT NULL,
+	[maPhong] [nvarchar](20) NOT NULL,
+	[ngayNhanPhong] [datetime] NOT NULL,
+	[ngayTraPhong] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maDatPhong] ASC,
+	[maPhong] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ChucVu]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ChucVu](
+	[maChucVu] [nvarchar](20) NOT NULL,
+	[tenChucVu] [nvarchar](100) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maChucVu] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[DichVu]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DichVu](
+	[maDV] [nvarchar](20) NOT NULL,
+	[tenDV] [nvarchar](100) NOT NULL,
+	[giaDV] [decimal](18, 2) NOT NULL,
+	[maLoaiDV] [nvarchar](20) NOT NULL,
+	[maDVT] [nvarchar](20) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maDV] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[DonViTinh]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DonViTinh](
+	[maDVT] [nvarchar](20) NOT NULL,
+	[tenDVT] [nvarchar](50) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maDVT] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HoaDon]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HoaDon](
+	[maHoaDon] [nvarchar](20) NOT NULL,
+	[maNV] [nvarchar](20) NOT NULL,
+	[maKH] [nvarchar](20) NOT NULL,
+	[maDatPhong] [nvarchar](20) NOT NULL,
+	[ngayLap] [datetime] NOT NULL,
+	[thue] [decimal](18, 2) NOT NULL,
+	[trangThai] [nvarchar](20) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maHoaDon] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HoaDon_KhuyenMai]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HoaDon_KhuyenMai](
+	[maHoaDon] [nvarchar](20) NOT NULL,
+	[maKM] [nvarchar](20) NOT NULL,
+	[ghiChu] [nvarchar](100) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maHoaDon] ASC,
+	[maKM] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[KhachHang]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[KhachHang](
+	[maKH] [nvarchar](20) NOT NULL,
+	[hoTen] [nvarchar](100) NOT NULL,
+	[ngaySinh] [date] NULL,
+	[gioiTinh] [nvarchar](10) NOT NULL,
+	[soCCCD] [nvarchar](20) NOT NULL,
+	[soDienThoai] [nvarchar](15) NOT NULL,
+	[quocTich] [nvarchar](50) NOT NULL,
+	[email] [nvarchar](100) NULL,
+	[diaChi] [nvarchar](200) NULL,
+	[queQuan] [nvarchar](100) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maKH] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[KhuyenMai]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[KhuyenMai](
+	[maKM] [nvarchar](20) NOT NULL,
+	[tenKM] [nvarchar](100) NOT NULL,
+	[maLoaiKM] [nvarchar](20) NOT NULL,
+	[giaTri] [decimal](18, 2) NOT NULL,
+	[ngayBatDau] [date] NOT NULL,
+	[ngayKetThuc] [date] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maKM] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LoaiDichVu]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LoaiDichVu](
+	[maLoaiDV] [nvarchar](20) NOT NULL,
+	[tenLoaiDV] [nvarchar](100) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maLoaiDV] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LoaiKhuyenMai]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LoaiKhuyenMai](
+	[maLoaiKM] [nvarchar](20) NOT NULL,
+	[tenLoaiKM] [nvarchar](100) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maLoaiKM] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LoaiPhong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LoaiPhong](
+	[maLoaiPhong] [nvarchar](20) NOT NULL,
+	[tenLoaiPhong] [nvarchar](100) NOT NULL,
+	[moTa] [nvarchar](200) NULL,
+	[giaPhong] [decimal](10, 2) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maLoaiPhong] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[NhanVien]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[NhanVien](
+	[maNV] [nvarchar](20) NOT NULL,
+	[hoTen] [nvarchar](100) NOT NULL,
+	[ngaySinh] [date] NULL,
+	[gioiTinh] [nvarchar](10) NOT NULL,
+	[soDienThoai] [nvarchar](15) NOT NULL,
+	[soCCCD] [nvarchar](15) NOT NULL,
+	[maChucVu] [nvarchar](20) NOT NULL,
+	[tenDangNhap] [nvarchar](50) NOT NULL,
+	[matKhau] [nvarchar](50) NOT NULL,
+	[diaChi] [nvarchar](100) NOT NULL,
+	[queQuan] [nvarchar](200) NOT NULL,
+	[luong] [decimal](18, 2) NOT NULL,
+	[trangThai] [bit] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maNV] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PhieuDatPhong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PhieuDatPhong](
+	[maDatPhong] [nvarchar](20) NOT NULL,
+	[maKH] [nvarchar](20) NOT NULL,
+	[maNV] [nvarchar](20) NOT NULL,
+	[ngayXuatPhieu] [datetime] NOT NULL,
+	[maTrangThai] [nvarchar](20) NOT NULL,
+	[ghiChu] [nvarchar](200) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maDatPhong] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Phong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Phong](
+	[maPhong] [nvarchar](20) NOT NULL,
+	[soPhong] [nvarchar](10) NOT NULL,
+	[maLoaiPhong] [nvarchar](20) NOT NULL,
+	[maTrangThai] [nvarchar](20) NOT NULL,
+	[tang] [int] NOT NULL,
+	[hoatDong] [bit] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maPhong] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TrangThaiPhieuDatPhong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TrangThaiPhieuDatPhong](
+	[maTrangThai] [nvarchar](20) NOT NULL,
+	[tenTrangThai] [nvarchar](50) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maTrangThai] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TrangThaiPhong]    Script Date: 11/20/2025 1:41:09 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TrangThaiPhong](
+	[maTrangThai] [nvarchar](20) NOT NULL,
+	[tenTrangThai] [nvarchar](50) NOT NULL,
+	[moTa] [nvarchar](200) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[maTrangThai] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD001', N'P001', N'DV001', 2, CAST(150000.00 AS Decimal(18, 2)), CAST(N'2024-01-06T07:30:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD001', N'P001', N'DV005', 1, CAST(120000.00 AS Decimal(18, 2)), CAST(N'2024-01-06T15:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD002', N'P002', N'DV008', 1, CAST(600000.00 AS Decimal(18, 2)), CAST(N'2024-02-13T19:15:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD002', N'P002', N'DV010', 1, CAST(800000.00 AS Decimal(18, 2)), CAST(N'2024-02-13T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD003', N'P003', N'DV011', 3, CAST(30000.00 AS Decimal(18, 2)), CAST(N'2024-03-09T09:20:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD003', N'P003', N'DV012', 2, CAST(40000.00 AS Decimal(18, 2)), CAST(N'2024-03-09T10:10:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD004', N'P004', N'DV013', 1, CAST(50000.00 AS Decimal(18, 2)), CAST(N'2024-01-26T14:45:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD004', N'P004', N'DV015', 1, CAST(100000.00 AS Decimal(18, 2)), CAST(N'2024-01-26T16:30:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD005', N'P005', N'DV016', 1, CAST(400000.00 AS Decimal(18, 2)), CAST(N'2024-04-15T11:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD005', N'P005', N'DV018', 1, CAST(500000.00 AS Decimal(18, 2)), CAST(N'2024-04-15T17:20:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD006', N'P006', N'DV019', 2, CAST(200000.00 AS Decimal(18, 2)), CAST(N'2024-02-21T09:40:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD006', N'P006', N'DV023', 1, CAST(350000.00 AS Decimal(18, 2)), CAST(N'2024-02-21T15:10:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD007', N'P007', N'DV027', 1, CAST(900000.00 AS Decimal(18, 2)), CAST(N'2024-05-04T13:30:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD007', N'P007', N'DV030', 1, CAST(200000.00 AS Decimal(18, 2)), CAST(N'2024-05-04T18:45:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD008', N'P008', N'DV031', 1, CAST(400000.00 AS Decimal(18, 2)), CAST(N'2024-03-18T08:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD008', N'P008', N'DV032', 2, CAST(200000.00 AS Decimal(18, 2)), CAST(N'2024-03-18T10:30:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD009', N'P009', N'DV033', 1, CAST(800000.00 AS Decimal(18, 2)), CAST(N'2024-06-02T09:15:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD009', N'P009', N'DV034', 1, CAST(1200000.00 AS Decimal(18, 2)), CAST(N'2024-06-02T14:50:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD010', N'P010', N'DV036', 1, CAST(300000.00 AS Decimal(18, 2)), CAST(N'2024-02-29T20:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietHoaDonDichVu] ([maHD], [maPhong], [maDV], [soLuong], [gia], [ngayDat]) VALUES (N'HD010', N'P010', N'DV041', 1, CAST(400000.00 AS Decimal(18, 2)), CAST(N'2024-02-29T18:30:00.000' AS DateTime))
+GO
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD001', N'P001', 1, CAST(N'2024-01-05T14:00:00.000' AS DateTime), CAST(N'2024-01-07T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD002', N'P002', 1, CAST(N'2024-02-12T14:00:00.000' AS DateTime), CAST(N'2024-02-14T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD003', N'P003', 1, CAST(N'2024-03-08T14:00:00.000' AS DateTime), CAST(N'2024-03-10T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD004', N'P004', 1, CAST(N'2024-01-25T14:00:00.000' AS DateTime), CAST(N'2024-01-27T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD005', N'P005', 1, CAST(N'2024-04-14T14:00:00.000' AS DateTime), CAST(N'2024-04-16T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD006', N'P006', 1, CAST(N'2024-02-20T14:00:00.000' AS DateTime), CAST(N'2024-02-22T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD007', N'P007', 1, CAST(N'2024-05-03T14:00:00.000' AS DateTime), CAST(N'2024-05-05T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD008', N'P008', 1, CAST(N'2024-03-17T14:00:00.000' AS DateTime), CAST(N'2024-03-19T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD009', N'P009', 1, CAST(N'2024-06-01T14:00:00.000' AS DateTime), CAST(N'2024-06-03T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD010', N'P010', 1, CAST(N'2024-02-28T14:00:00.000' AS DateTime), CAST(N'2024-03-01T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD011', N'P011', 1, CAST(N'2024-04-09T14:00:00.000' AS DateTime), CAST(N'2024-04-11T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD011', N'P012', 1, CAST(N'2024-04-09T14:00:00.000' AS DateTime), CAST(N'2024-04-11T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD012', N'P013', 1, CAST(N'2024-01-18T14:00:00.000' AS DateTime), CAST(N'2024-01-20T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD013', N'P014', 1, CAST(N'2024-05-22T14:00:00.000' AS DateTime), CAST(N'2024-05-24T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD014', N'P015', 1, CAST(N'2024-03-11T14:00:00.000' AS DateTime), CAST(N'2024-03-13T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD015', N'P016', 1, CAST(N'2024-06-15T14:00:00.000' AS DateTime), CAST(N'2024-06-17T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD016', N'P017', 1, CAST(N'2024-02-07T14:00:00.000' AS DateTime), CAST(N'2024-02-09T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD017', N'P018', 1, CAST(N'2024-04-30T14:00:00.000' AS DateTime), CAST(N'2024-05-02T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD018', N'P019', 1, CAST(N'2024-01-29T14:00:00.000' AS DateTime), CAST(N'2024-01-31T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD019', N'P020', 1, CAST(N'2024-05-10T14:00:00.000' AS DateTime), CAST(N'2024-05-12T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD020', N'P021', 1, CAST(N'2024-03-25T14:00:00.000' AS DateTime), CAST(N'2024-03-27T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD021', N'P022', 1, CAST(N'2024-01-14T14:00:00.000' AS DateTime), CAST(N'2024-01-16T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD022', N'P023', 1, CAST(N'2024-04-02T14:00:00.000' AS DateTime), CAST(N'2024-04-04T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD023', N'P024', 1, CAST(N'2024-02-19T14:00:00.000' AS DateTime), CAST(N'2024-02-21T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD024', N'P025', 1, CAST(N'2024-05-27T14:00:00.000' AS DateTime), CAST(N'2024-05-29T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD025', N'P026', 1, CAST(N'2024-03-06T14:00:00.000' AS DateTime), CAST(N'2024-03-08T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD026', N'P027', 1, CAST(N'2024-06-12T14:00:00.000' AS DateTime), CAST(N'2024-06-14T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD027', N'P028', 1, CAST(N'2024-01-21T14:00:00.000' AS DateTime), CAST(N'2024-01-23T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD028', N'P029', 1, CAST(N'2024-04-18T14:00:00.000' AS DateTime), CAST(N'2024-04-20T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD029', N'P030', 1, CAST(N'2024-02-09T14:00:00.000' AS DateTime), CAST(N'2024-02-11T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD030', N'P031', 1, CAST(N'2024-05-05T14:00:00.000' AS DateTime), CAST(N'2024-05-07T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD031', N'P032', 1, CAST(N'2024-03-14T14:00:00.000' AS DateTime), CAST(N'2024-03-16T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD032', N'P033', 1, CAST(N'2024-06-20T14:00:00.000' AS DateTime), CAST(N'2024-06-22T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD033', N'P034', 1, CAST(N'2024-01-10T14:00:00.000' AS DateTime), CAST(N'2024-01-12T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD034', N'P035', 1, CAST(N'2024-04-25T14:00:00.000' AS DateTime), CAST(N'2024-04-27T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD035', N'P036', 1, CAST(N'2024-02-15T14:00:00.000' AS DateTime), CAST(N'2024-02-17T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD036', N'P037', 1, CAST(N'2024-05-30T14:00:00.000' AS DateTime), CAST(N'2024-06-01T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD037', N'P038', 1, CAST(N'2024-03-19T14:00:00.000' AS DateTime), CAST(N'2024-03-21T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD038', N'P039', 1, CAST(N'2024-06-08T14:00:00.000' AS DateTime), CAST(N'2024-06-10T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD039', N'P040', 1, CAST(N'2024-01-27T14:00:00.000' AS DateTime), CAST(N'2024-01-29T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD040', N'P041', 1, CAST(N'2024-04-12T14:00:00.000' AS DateTime), CAST(N'2024-04-14T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD041', N'P042', 1, CAST(N'2024-02-05T14:00:00.000' AS DateTime), CAST(N'2024-02-07T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD042', N'P043', 1, CAST(N'2024-05-18T14:00:00.000' AS DateTime), CAST(N'2024-05-20T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD043', N'P044', 1, CAST(N'2024-03-02T14:00:00.000' AS DateTime), CAST(N'2024-03-04T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD044', N'P045', 1, CAST(N'2024-06-25T14:00:00.000' AS DateTime), CAST(N'2024-06-27T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD045', N'P046', 1, CAST(N'2024-01-16T14:00:00.000' AS DateTime), CAST(N'2024-01-18T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD046', N'P047', 1, CAST(N'2024-04-07T14:00:00.000' AS DateTime), CAST(N'2024-04-09T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD047', N'P048', 1, CAST(N'2024-02-22T14:00:00.000' AS DateTime), CAST(N'2024-02-24T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD048', N'P049', 1, CAST(N'2024-05-09T14:00:00.000' AS DateTime), CAST(N'2024-05-11T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD049', N'P050', 1, CAST(N'2024-03-28T14:00:00.000' AS DateTime), CAST(N'2024-03-30T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD050', N'P001', 1, CAST(N'2024-06-14T14:00:00.000' AS DateTime), CAST(N'2024-06-16T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD051', N'P002', 1, CAST(N'2024-01-08T14:00:00.000' AS DateTime), CAST(N'2024-01-10T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD052', N'P003', 1, CAST(N'2024-04-20T14:00:00.000' AS DateTime), CAST(N'2024-04-22T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD053', N'P004', 1, CAST(N'2024-02-11T14:00:00.000' AS DateTime), CAST(N'2024-02-13T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD054', N'P005', 1, CAST(N'2024-05-01T14:00:00.000' AS DateTime), CAST(N'2024-05-03T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD055', N'P006', 1, CAST(N'2024-03-23T14:00:00.000' AS DateTime), CAST(N'2024-03-25T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD056', N'P007', 1, CAST(N'2024-06-05T14:00:00.000' AS DateTime), CAST(N'2024-06-07T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD057', N'P008', 1, CAST(N'2024-01-30T14:00:00.000' AS DateTime), CAST(N'2024-02-01T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD058', N'P009', 1, CAST(N'2024-04-16T14:00:00.000' AS DateTime), CAST(N'2024-04-18T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD059', N'P010', 1, CAST(N'2024-02-27T14:00:00.000' AS DateTime), CAST(N'2024-02-29T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD060', N'P011', 1, CAST(N'2024-05-21T14:00:00.000' AS DateTime), CAST(N'2024-05-23T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD061', N'P012', 1, CAST(N'2024-03-09T14:00:00.000' AS DateTime), CAST(N'2024-03-11T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD062', N'P013', 1, CAST(N'2024-06-18T14:00:00.000' AS DateTime), CAST(N'2024-06-20T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD063', N'P014', 1, CAST(N'2024-01-12T14:00:00.000' AS DateTime), CAST(N'2024-01-14T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD064', N'P015', 1, CAST(N'2024-04-28T14:00:00.000' AS DateTime), CAST(N'2024-04-30T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD065', N'P016', 1, CAST(N'2024-02-03T14:00:00.000' AS DateTime), CAST(N'2024-02-05T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD066', N'P017', 1, CAST(N'2024-05-13T14:00:00.000' AS DateTime), CAST(N'2024-05-15T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD067', N'P018', 1, CAST(N'2024-03-05T14:00:00.000' AS DateTime), CAST(N'2024-03-07T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD068', N'P019', 1, CAST(N'2024-06-23T14:00:00.000' AS DateTime), CAST(N'2024-06-25T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD069', N'P020', 1, CAST(N'2024-01-19T14:00:00.000' AS DateTime), CAST(N'2024-01-21T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD070', N'P021', 1, CAST(N'2024-04-04T14:00:00.000' AS DateTime), CAST(N'2024-04-06T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD071', N'P022', 1, CAST(N'2024-02-25T14:00:00.000' AS DateTime), CAST(N'2024-02-27T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD072', N'P023', 1, CAST(N'2024-05-16T14:00:00.000' AS DateTime), CAST(N'2024-05-18T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD073', N'P024', 1, CAST(N'2024-03-12T14:00:00.000' AS DateTime), CAST(N'2024-03-14T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD074', N'P025', 1, CAST(N'2024-06-09T14:00:00.000' AS DateTime), CAST(N'2024-06-11T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD075', N'P026', 1, CAST(N'2024-01-23T14:00:00.000' AS DateTime), CAST(N'2024-01-25T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD076', N'P027', 1, CAST(N'2024-04-14T14:00:00.000' AS DateTime), CAST(N'2024-04-16T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD077', N'P028', 1, CAST(N'2024-02-08T14:00:00.000' AS DateTime), CAST(N'2024-02-10T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD078', N'P029', 1, CAST(N'2024-05-06T14:00:00.000' AS DateTime), CAST(N'2024-05-08T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD079', N'P030', 1, CAST(N'2024-03-27T14:00:00.000' AS DateTime), CAST(N'2024-03-29T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD080', N'P031', 1, CAST(N'2024-06-19T14:00:00.000' AS DateTime), CAST(N'2024-06-21T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD081', N'P032', 1, CAST(N'2024-01-07T14:00:00.000' AS DateTime), CAST(N'2024-01-09T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD082', N'P033', 1, CAST(N'2024-04-22T14:00:00.000' AS DateTime), CAST(N'2024-04-24T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD083', N'P034', 1, CAST(N'2024-02-13T14:00:00.000' AS DateTime), CAST(N'2024-02-15T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD084', N'P035', 1, CAST(N'2024-05-25T14:00:00.000' AS DateTime), CAST(N'2024-05-27T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD085', N'P036', 1, CAST(N'2024-03-04T14:00:00.000' AS DateTime), CAST(N'2024-03-06T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD086', N'P037', 1, CAST(N'2024-06-11T14:00:00.000' AS DateTime), CAST(N'2024-06-13T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD087', N'P038', 1, CAST(N'2024-01-28T14:00:00.000' AS DateTime), CAST(N'2024-01-30T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD088', N'P039', 1, CAST(N'2024-04-08T14:00:00.000' AS DateTime), CAST(N'2024-04-10T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD089', N'P040', 1, CAST(N'2024-02-17T14:00:00.000' AS DateTime), CAST(N'2024-02-19T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD090', N'P041', 1, CAST(N'2024-05-29T14:00:00.000' AS DateTime), CAST(N'2024-05-31T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD090', N'P042', 1, CAST(N'2024-05-29T14:00:00.000' AS DateTime), CAST(N'2024-05-31T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD091', N'P043', 1, CAST(N'2024-03-15T14:00:00.000' AS DateTime), CAST(N'2024-03-17T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD092', N'P044', 1, CAST(N'2024-06-07T14:00:00.000' AS DateTime), CAST(N'2024-06-09T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD093', N'P045', 1, CAST(N'2024-01-20T14:00:00.000' AS DateTime), CAST(N'2024-01-22T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD093', N'P046', 1, CAST(N'2024-01-20T14:00:00.000' AS DateTime), CAST(N'2024-01-22T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD093', N'P047', 1, CAST(N'2024-01-20T14:00:00.000' AS DateTime), CAST(N'2024-01-22T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD094', N'P048', 1, CAST(N'2024-04-03T14:00:00.000' AS DateTime), CAST(N'2024-04-05T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD095', N'P049', 1, CAST(N'2024-02-26T14:00:00.000' AS DateTime), CAST(N'2024-02-28T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD096', N'P050', 1, CAST(N'2024-05-11T14:00:00.000' AS DateTime), CAST(N'2024-05-13T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+GO
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD097', N'P001', 1, CAST(N'2024-03-21T14:00:00.000' AS DateTime), CAST(N'2024-03-23T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD098', N'P002', 1, CAST(N'2024-06-13T14:00:00.000' AS DateTime), CAST(N'2024-06-15T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD099', N'P003', 1, CAST(N'2024-01-09T14:00:00.000' AS DateTime), CAST(N'2024-01-11T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD099', N'P004', 1, CAST(N'2024-01-09T14:00:00.000' AS DateTime), CAST(N'2024-01-11T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD100', N'P005', 1, CAST(N'2024-04-27T14:00:00.000' AS DateTime), CAST(N'2024-04-29T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD101', N'P006', 1, CAST(N'2024-02-08T14:00:00.000' AS DateTime), CAST(N'2024-02-10T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD101', N'P007', 1, CAST(N'2024-02-08T14:00:00.000' AS DateTime), CAST(N'2024-02-10T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD102', N'P008', 1, CAST(N'2024-05-19T14:00:00.000' AS DateTime), CAST(N'2024-05-21T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD103', N'P009', 1, CAST(N'2024-03-03T14:00:00.000' AS DateTime), CAST(N'2024-03-05T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD104', N'P010', 1, CAST(N'2024-06-26T14:00:00.000' AS DateTime), CAST(N'2024-06-28T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD104', N'P011', 1, CAST(N'2024-06-26T14:00:00.000' AS DateTime), CAST(N'2024-06-28T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD104', N'P012', 1, CAST(N'2024-06-26T14:00:00.000' AS DateTime), CAST(N'2024-06-28T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD105', N'P013', 1, CAST(N'2024-01-15T14:00:00.000' AS DateTime), CAST(N'2024-01-17T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD106', N'P014', 1, CAST(N'2024-04-12T14:00:00.000' AS DateTime), CAST(N'2024-04-14T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD107', N'P015', 1, CAST(N'2024-02-23T14:00:00.000' AS DateTime), CAST(N'2024-02-25T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD108', N'P016', 1, CAST(N'2024-05-09T14:00:00.000' AS DateTime), CAST(N'2024-05-11T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD109', N'P017', 1, CAST(N'2024-03-07T14:00:00.000' AS DateTime), CAST(N'2024-03-09T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD110', N'P018', 1, CAST(N'2024-06-02T14:00:00.000' AS DateTime), CAST(N'2024-06-04T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD111', N'P019', 1, CAST(N'2024-01-26T14:00:00.000' AS DateTime), CAST(N'2024-01-28T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD112', N'P020', 1, CAST(N'2024-04-15T14:00:00.000' AS DateTime), CAST(N'2024-04-17T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD113', N'P021', 1, CAST(N'2024-02-18T14:00:00.000' AS DateTime), CAST(N'2024-02-20T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD113', N'P022', 1, CAST(N'2024-02-18T14:00:00.000' AS DateTime), CAST(N'2024-02-20T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD114', N'P023', 1, CAST(N'2024-05-28T14:00:00.000' AS DateTime), CAST(N'2024-05-30T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD115', N'P024', 1, CAST(N'2024-03-22T14:00:00.000' AS DateTime), CAST(N'2024-03-24T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD116', N'P025', 1, CAST(N'2024-06-06T14:00:00.000' AS DateTime), CAST(N'2024-06-08T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD117', N'P026', 1, CAST(N'2024-01-17T14:00:00.000' AS DateTime), CAST(N'2024-01-19T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD118', N'P027', 1, CAST(N'2024-04-19T14:00:00.000' AS DateTime), CAST(N'2024-04-21T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD119', N'P028', 1, CAST(N'2024-02-24T14:00:00.000' AS DateTime), CAST(N'2024-02-26T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD120', N'P029', 1, CAST(N'2024-05-12T14:00:00.000' AS DateTime), CAST(N'2024-05-14T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD121', N'P030', 1, CAST(N'2024-03-12T14:00:00.000' AS DateTime), CAST(N'2024-03-14T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD122', N'P031', 1, CAST(N'2024-06-23T14:00:00.000' AS DateTime), CAST(N'2024-06-25T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD123', N'P032', 1, CAST(N'2024-01-13T14:00:00.000' AS DateTime), CAST(N'2024-01-15T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD124', N'P033', 1, CAST(N'2024-05-01T14:00:00.000' AS DateTime), CAST(N'2024-05-03T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD124', N'P034', 1, CAST(N'2024-05-01T14:00:00.000' AS DateTime), CAST(N'2024-05-03T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD125', N'P035', 1, CAST(N'2024-02-18T14:00:00.000' AS DateTime), CAST(N'2024-02-20T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD126', N'P036', 1, CAST(N'2024-05-06T14:00:00.000' AS DateTime), CAST(N'2024-05-08T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD127', N'P037', 1, CAST(N'2024-03-22T14:00:00.000' AS DateTime), CAST(N'2024-03-24T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD128', N'P038', 1, CAST(N'2024-06-19T14:00:00.000' AS DateTime), CAST(N'2024-06-21T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD129', N'P039', 1, CAST(N'2024-01-24T14:00:00.000' AS DateTime), CAST(N'2024-01-26T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD130', N'P040', 1, CAST(N'2024-04-08T14:00:00.000' AS DateTime), CAST(N'2024-04-10T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD131', N'P041', 1, CAST(N'2024-03-01T14:00:00.000' AS DateTime), CAST(N'2024-03-03T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD132', N'P042', 1, CAST(N'2024-05-21T14:00:00.000' AS DateTime), CAST(N'2024-05-23T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD133', N'P043', 1, CAST(N'2024-03-05T14:00:00.000' AS DateTime), CAST(N'2024-03-07T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD134', N'P044', 1, CAST(N'2024-06-12T14:00:00.000' AS DateTime), CAST(N'2024-06-14T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD135', N'P045', 1, CAST(N'2024-02-01T14:00:00.000' AS DateTime), CAST(N'2024-02-03T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD135', N'P046', 1, CAST(N'2024-02-01T14:00:00.000' AS DateTime), CAST(N'2024-02-03T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD135', N'P047', 1, CAST(N'2024-02-01T14:00:00.000' AS DateTime), CAST(N'2024-02-03T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD136', N'P048', 1, CAST(N'2024-04-15T14:00:00.000' AS DateTime), CAST(N'2024-04-17T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD137', N'P049', 1, CAST(N'2024-02-06T14:00:00.000' AS DateTime), CAST(N'2024-02-08T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD138', N'P050', 1, CAST(N'2024-05-25T14:00:00.000' AS DateTime), CAST(N'2024-05-27T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD139', N'P001', 1, CAST(N'2024-03-18T14:00:00.000' AS DateTime), CAST(N'2024-03-20T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD140', N'P002', 1, CAST(N'2024-06-29T14:00:00.000' AS DateTime), CAST(N'2024-07-01T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD141', N'P003', 1, CAST(N'2024-01-17T14:00:00.000' AS DateTime), CAST(N'2024-01-19T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD142', N'P004', 1, CAST(N'2024-04-03T14:00:00.000' AS DateTime), CAST(N'2024-04-05T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD143', N'P005', 1, CAST(N'2024-02-14T14:00:00.000' AS DateTime), CAST(N'2024-02-16T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD144', N'P006', 1, CAST(N'2024-05-30T14:00:00.000' AS DateTime), CAST(N'2024-06-01T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD145', N'P007', 1, CAST(N'2024-03-10T14:00:00.000' AS DateTime), CAST(N'2024-03-12T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD146', N'P008', 1, CAST(N'2024-06-05T14:00:00.000' AS DateTime), CAST(N'2024-06-07T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD147', N'P009', 1, CAST(N'2024-01-21T14:00:00.000' AS DateTime), CAST(N'2024-01-23T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD147', N'P010', 1, CAST(N'2024-01-21T14:00:00.000' AS DateTime), CAST(N'2024-01-23T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD148', N'P011', 1, CAST(N'2024-04-23T14:00:00.000' AS DateTime), CAST(N'2024-04-25T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD149', N'P012', 1, CAST(N'2024-02-09T14:00:00.000' AS DateTime), CAST(N'2024-02-11T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD150', N'P013', 1, CAST(N'2024-05-17T14:00:00.000' AS DateTime), CAST(N'2024-05-19T12:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD151', N'P014', 1, CAST(N'2024-03-31T14:00:00.000' AS DateTime), CAST(N'2024-04-02T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD152', N'P015', 1, CAST(N'2024-06-18T14:00:00.000' AS DateTime), CAST(N'2024-06-20T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD153', N'P016', 1, CAST(N'2024-01-26T14:00:00.000' AS DateTime), CAST(N'2024-01-28T12:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD154', N'P017', 1, CAST(N'2024-04-11T14:00:00.000' AS DateTime), CAST(N'2024-04-13T12:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD155', N'P018', 1, CAST(N'2024-02-22T14:00:00.000' AS DateTime), CAST(N'2024-02-24T12:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD156', N'P019', 1, CAST(N'2024-05-09T00:00:00.000' AS DateTime), CAST(N'2024-05-11T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD157', N'P020', 1, CAST(N'2024-03-20T00:00:00.000' AS DateTime), CAST(N'2024-03-22T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD158', N'P021', 1, CAST(N'2024-06-13T00:00:00.000' AS DateTime), CAST(N'2024-06-15T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD159', N'P022', 1, CAST(N'2024-01-29T00:00:00.000' AS DateTime), CAST(N'2024-01-31T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD159', N'P023', 1, CAST(N'2024-01-29T00:00:00.000' AS DateTime), CAST(N'2024-01-31T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD160', N'P024', 1, CAST(N'2024-04-19T00:00:00.000' AS DateTime), CAST(N'2024-04-21T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD161', N'P025', 1, CAST(N'2024-02-04T00:00:00.000' AS DateTime), CAST(N'2024-02-06T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD162', N'P026', 1, CAST(N'2024-05-22T00:00:00.000' AS DateTime), CAST(N'2024-05-24T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD163', N'P027', 1, CAST(N'2024-03-08T00:00:00.000' AS DateTime), CAST(N'2024-03-10T00:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD164', N'P028', 1, CAST(N'2024-06-24T00:00:00.000' AS DateTime), CAST(N'2024-06-26T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD165', N'P029', 1, CAST(N'2024-01-11T00:00:00.000' AS DateTime), CAST(N'2024-01-13T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD166', N'P030', 1, CAST(N'2024-04-26T00:00:00.000' AS DateTime), CAST(N'2024-04-28T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD167', N'P031', 1, CAST(N'2024-02-16T00:00:00.000' AS DateTime), CAST(N'2024-02-18T00:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD168', N'P032', 1, CAST(N'2024-06-01T00:00:00.000' AS DateTime), CAST(N'2024-06-03T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD169', N'P033', 1, CAST(N'2024-03-27T00:00:00.000' AS DateTime), CAST(N'2024-03-29T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD170', N'P034', 1, CAST(N'2024-06-09T00:00:00.000' AS DateTime), CAST(N'2024-06-11T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD171', N'P035', 1, CAST(N'2024-01-30T00:00:00.000' AS DateTime), CAST(N'2024-02-01T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD171', N'P036', 1, CAST(N'2024-01-30T00:00:00.000' AS DateTime), CAST(N'2024-02-01T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD171', N'P037', 1, CAST(N'2024-01-30T00:00:00.000' AS DateTime), CAST(N'2024-02-01T00:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD172', N'P038', 1, CAST(N'2024-04-07T00:00:00.000' AS DateTime), CAST(N'2024-04-09T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD173', N'P039', 1, CAST(N'2024-02-25T00:00:00.000' AS DateTime), CAST(N'2024-02-27T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD174', N'P040', 1, CAST(N'2024-05-20T00:00:00.000' AS DateTime), CAST(N'2024-05-22T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD175', N'P041', 1, CAST(N'2024-03-15T00:00:00.000' AS DateTime), CAST(N'2024-03-17T00:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD176', N'P042', 1, CAST(N'2024-06-05T00:00:00.000' AS DateTime), CAST(N'2024-06-07T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD177', N'P043', 1, CAST(N'2024-02-02T00:00:00.000' AS DateTime), CAST(N'2024-02-04T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD177', N'P045', 1, CAST(N'2024-02-02T00:00:00.000' AS DateTime), CAST(N'2024-02-04T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD178', N'P047', 1, CAST(N'2024-04-29T00:00:00.000' AS DateTime), CAST(N'2024-05-01T00:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD179', N'P048', 1, CAST(N'2024-02-20T00:00:00.000' AS DateTime), CAST(N'2024-02-22T00:00:00.000' AS DateTime), CAST(500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD179', N'P049', 1, CAST(N'2024-02-20T00:00:00.000' AS DateTime), CAST(N'2024-02-22T00:00:00.000' AS DateTime), CAST(800000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD179', N'P050', 1, CAST(N'2024-02-20T00:00:00.000' AS DateTime), CAST(N'2024-02-22T00:00:00.000' AS DateTime), CAST(1500000.00 AS Decimal(18, 2)), NULL)
+INSERT [dbo].[ChiTietHoaDonPhong] ([maHoaDon], [maPhong], [soLuong], [thoiGianNhan], [thoiGianTra], [donGia], [phuThu]) VALUES (N'HD180', N'P001', 1, CAST(N'2024-05-16T00:00:00.000' AS DateTime), CAST(N'2024-05-18T00:00:00.000' AS DateTime), CAST(2000000.00 AS Decimal(18, 2)), NULL)
+GO
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP001', N'P001', CAST(N'2024-01-05T14:00:00.000' AS DateTime), CAST(N'2024-01-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP002', N'P002', CAST(N'2024-02-12T14:00:00.000' AS DateTime), CAST(N'2024-02-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP003', N'P003', CAST(N'2024-03-08T14:00:00.000' AS DateTime), CAST(N'2024-03-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP004', N'P004', CAST(N'2024-01-25T14:00:00.000' AS DateTime), CAST(N'2024-01-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP005', N'P005', CAST(N'2024-04-14T14:00:00.000' AS DateTime), CAST(N'2024-04-16T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP006', N'P006', CAST(N'2024-02-20T14:00:00.000' AS DateTime), CAST(N'2024-02-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP007', N'P007', CAST(N'2024-05-03T14:00:00.000' AS DateTime), CAST(N'2024-05-05T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP008', N'P008', CAST(N'2024-03-17T14:00:00.000' AS DateTime), CAST(N'2024-03-19T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP009', N'P009', CAST(N'2024-06-01T14:00:00.000' AS DateTime), CAST(N'2024-06-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP010', N'P010', CAST(N'2024-02-28T14:00:00.000' AS DateTime), CAST(N'2024-03-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP011', N'P011', CAST(N'2024-04-09T14:00:00.000' AS DateTime), CAST(N'2024-04-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP011', N'P012', CAST(N'2024-04-09T14:00:00.000' AS DateTime), CAST(N'2024-04-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP012', N'P013', CAST(N'2024-01-18T14:00:00.000' AS DateTime), CAST(N'2024-01-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP013', N'P014', CAST(N'2024-05-22T14:00:00.000' AS DateTime), CAST(N'2024-05-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP014', N'P015', CAST(N'2024-03-11T14:00:00.000' AS DateTime), CAST(N'2024-03-13T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP015', N'P016', CAST(N'2024-06-15T14:00:00.000' AS DateTime), CAST(N'2024-06-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP016', N'P017', CAST(N'2024-02-07T14:00:00.000' AS DateTime), CAST(N'2024-02-09T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP017', N'P018', CAST(N'2024-04-30T14:00:00.000' AS DateTime), CAST(N'2024-05-02T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP018', N'P019', CAST(N'2024-01-29T14:00:00.000' AS DateTime), CAST(N'2024-01-31T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP019', N'P020', CAST(N'2024-05-10T14:00:00.000' AS DateTime), CAST(N'2024-05-12T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP020', N'P021', CAST(N'2024-03-25T14:00:00.000' AS DateTime), CAST(N'2024-03-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP021', N'P022', CAST(N'2024-01-14T14:00:00.000' AS DateTime), CAST(N'2024-01-16T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP022', N'P023', CAST(N'2024-04-02T14:00:00.000' AS DateTime), CAST(N'2024-04-04T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP023', N'P024', CAST(N'2024-02-19T14:00:00.000' AS DateTime), CAST(N'2024-02-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP024', N'P025', CAST(N'2024-05-27T14:00:00.000' AS DateTime), CAST(N'2024-05-29T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP025', N'P026', CAST(N'2024-03-06T14:00:00.000' AS DateTime), CAST(N'2024-03-08T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP026', N'P027', CAST(N'2024-06-12T14:00:00.000' AS DateTime), CAST(N'2024-06-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP027', N'P028', CAST(N'2024-01-21T14:00:00.000' AS DateTime), CAST(N'2024-01-23T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP028', N'P029', CAST(N'2024-04-18T14:00:00.000' AS DateTime), CAST(N'2024-04-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP029', N'P030', CAST(N'2024-02-09T14:00:00.000' AS DateTime), CAST(N'2024-02-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP030', N'P031', CAST(N'2024-05-05T14:00:00.000' AS DateTime), CAST(N'2024-05-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP031', N'P032', CAST(N'2024-03-14T14:00:00.000' AS DateTime), CAST(N'2024-03-16T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP032', N'P033', CAST(N'2024-06-20T14:00:00.000' AS DateTime), CAST(N'2024-06-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP033', N'P034', CAST(N'2024-01-10T14:00:00.000' AS DateTime), CAST(N'2024-01-12T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP034', N'P035', CAST(N'2024-04-25T14:00:00.000' AS DateTime), CAST(N'2024-04-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP035', N'P036', CAST(N'2024-02-15T14:00:00.000' AS DateTime), CAST(N'2024-02-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP036', N'P037', CAST(N'2024-05-30T14:00:00.000' AS DateTime), CAST(N'2024-06-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP037', N'P038', CAST(N'2024-03-19T14:00:00.000' AS DateTime), CAST(N'2024-03-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP038', N'P039', CAST(N'2024-06-08T14:00:00.000' AS DateTime), CAST(N'2024-06-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP039', N'P040', CAST(N'2024-01-27T14:00:00.000' AS DateTime), CAST(N'2024-01-29T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP040', N'P041', CAST(N'2024-04-12T14:00:00.000' AS DateTime), CAST(N'2024-04-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP041', N'P042', CAST(N'2024-02-05T14:00:00.000' AS DateTime), CAST(N'2024-02-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP042', N'P043', CAST(N'2024-05-18T14:00:00.000' AS DateTime), CAST(N'2024-05-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP043', N'P044', CAST(N'2024-03-02T14:00:00.000' AS DateTime), CAST(N'2024-03-04T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP044', N'P045', CAST(N'2024-06-25T14:00:00.000' AS DateTime), CAST(N'2024-06-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP045', N'P046', CAST(N'2024-01-16T14:00:00.000' AS DateTime), CAST(N'2024-01-18T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP046', N'P047', CAST(N'2024-04-07T14:00:00.000' AS DateTime), CAST(N'2024-04-09T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP047', N'P048', CAST(N'2024-02-22T14:00:00.000' AS DateTime), CAST(N'2024-02-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP048', N'P049', CAST(N'2024-05-09T14:00:00.000' AS DateTime), CAST(N'2024-05-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP049', N'P050', CAST(N'2024-03-28T14:00:00.000' AS DateTime), CAST(N'2024-03-30T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP050', N'P001', CAST(N'2024-06-14T14:00:00.000' AS DateTime), CAST(N'2024-06-16T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP051', N'P002', CAST(N'2024-01-08T14:00:00.000' AS DateTime), CAST(N'2024-01-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP052', N'P003', CAST(N'2024-04-20T14:00:00.000' AS DateTime), CAST(N'2024-04-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP053', N'P004', CAST(N'2024-02-11T14:00:00.000' AS DateTime), CAST(N'2024-02-13T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP054', N'P005', CAST(N'2024-05-01T14:00:00.000' AS DateTime), CAST(N'2024-05-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP055', N'P006', CAST(N'2024-03-23T14:00:00.000' AS DateTime), CAST(N'2024-03-25T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP056', N'P007', CAST(N'2024-06-05T14:00:00.000' AS DateTime), CAST(N'2024-06-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP057', N'P008', CAST(N'2024-01-30T14:00:00.000' AS DateTime), CAST(N'2024-02-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP058', N'P009', CAST(N'2024-04-16T14:00:00.000' AS DateTime), CAST(N'2024-04-18T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP059', N'P010', CAST(N'2024-02-27T14:00:00.000' AS DateTime), CAST(N'2024-02-29T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP060', N'P011', CAST(N'2024-05-21T14:00:00.000' AS DateTime), CAST(N'2024-05-23T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP061', N'P012', CAST(N'2024-03-09T14:00:00.000' AS DateTime), CAST(N'2024-03-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP062', N'P013', CAST(N'2024-06-18T14:00:00.000' AS DateTime), CAST(N'2024-06-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP063', N'P014', CAST(N'2024-01-12T14:00:00.000' AS DateTime), CAST(N'2024-01-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP064', N'P015', CAST(N'2024-04-28T14:00:00.000' AS DateTime), CAST(N'2024-04-30T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP065', N'P016', CAST(N'2024-02-03T14:00:00.000' AS DateTime), CAST(N'2024-02-05T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP066', N'P017', CAST(N'2024-05-13T14:00:00.000' AS DateTime), CAST(N'2024-05-15T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP067', N'P018', CAST(N'2024-03-05T14:00:00.000' AS DateTime), CAST(N'2024-03-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP068', N'P019', CAST(N'2024-06-23T14:00:00.000' AS DateTime), CAST(N'2024-06-25T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP069', N'P020', CAST(N'2024-01-19T14:00:00.000' AS DateTime), CAST(N'2024-01-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP070', N'P021', CAST(N'2024-04-04T14:00:00.000' AS DateTime), CAST(N'2024-04-06T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP071', N'P022', CAST(N'2024-02-25T14:00:00.000' AS DateTime), CAST(N'2024-02-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP072', N'P023', CAST(N'2024-05-16T14:00:00.000' AS DateTime), CAST(N'2024-05-18T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP073', N'P024', CAST(N'2024-03-12T14:00:00.000' AS DateTime), CAST(N'2024-03-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP074', N'P025', CAST(N'2024-06-09T14:00:00.000' AS DateTime), CAST(N'2024-06-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP075', N'P026', CAST(N'2024-01-23T14:00:00.000' AS DateTime), CAST(N'2024-01-25T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP076', N'P027', CAST(N'2024-04-14T14:00:00.000' AS DateTime), CAST(N'2024-04-16T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP077', N'P028', CAST(N'2024-02-08T14:00:00.000' AS DateTime), CAST(N'2024-02-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP078', N'P029', CAST(N'2024-05-06T14:00:00.000' AS DateTime), CAST(N'2024-05-08T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP079', N'P030', CAST(N'2024-03-27T14:00:00.000' AS DateTime), CAST(N'2024-03-29T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP080', N'P031', CAST(N'2024-06-19T14:00:00.000' AS DateTime), CAST(N'2024-06-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP081', N'P032', CAST(N'2024-01-07T14:00:00.000' AS DateTime), CAST(N'2024-01-09T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP082', N'P033', CAST(N'2024-04-22T14:00:00.000' AS DateTime), CAST(N'2024-04-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP083', N'P034', CAST(N'2024-02-13T14:00:00.000' AS DateTime), CAST(N'2024-02-15T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP084', N'P035', CAST(N'2024-05-25T14:00:00.000' AS DateTime), CAST(N'2024-05-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP085', N'P036', CAST(N'2024-03-04T14:00:00.000' AS DateTime), CAST(N'2024-03-06T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP086', N'P037', CAST(N'2024-06-11T14:00:00.000' AS DateTime), CAST(N'2024-06-13T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP087', N'P038', CAST(N'2024-01-28T14:00:00.000' AS DateTime), CAST(N'2024-01-30T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP088', N'P039', CAST(N'2024-04-08T14:00:00.000' AS DateTime), CAST(N'2024-04-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP089', N'P040', CAST(N'2024-02-17T14:00:00.000' AS DateTime), CAST(N'2024-02-19T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP090', N'P041', CAST(N'2024-05-29T14:00:00.000' AS DateTime), CAST(N'2024-05-31T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP090', N'P042', CAST(N'2024-05-29T14:00:00.000' AS DateTime), CAST(N'2024-05-31T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP091', N'P043', CAST(N'2024-03-15T14:00:00.000' AS DateTime), CAST(N'2024-03-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP092', N'P044', CAST(N'2024-06-07T14:00:00.000' AS DateTime), CAST(N'2024-06-09T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP093', N'P045', CAST(N'2024-01-20T14:00:00.000' AS DateTime), CAST(N'2024-01-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP093', N'P046', CAST(N'2024-01-20T14:00:00.000' AS DateTime), CAST(N'2024-01-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP093', N'P047', CAST(N'2024-01-20T14:00:00.000' AS DateTime), CAST(N'2024-01-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP094', N'P048', CAST(N'2024-04-03T14:00:00.000' AS DateTime), CAST(N'2024-04-05T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP095', N'P049', CAST(N'2024-02-26T14:00:00.000' AS DateTime), CAST(N'2024-02-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP096', N'P050', CAST(N'2024-05-11T14:00:00.000' AS DateTime), CAST(N'2024-05-13T12:00:00.000' AS DateTime))
+GO
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP097', N'P001', CAST(N'2024-03-21T14:00:00.000' AS DateTime), CAST(N'2024-03-23T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP098', N'P002', CAST(N'2024-06-13T14:00:00.000' AS DateTime), CAST(N'2024-06-15T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP099', N'P003', CAST(N'2024-01-09T14:00:00.000' AS DateTime), CAST(N'2024-01-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP099', N'P004', CAST(N'2024-01-09T14:00:00.000' AS DateTime), CAST(N'2024-01-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP100', N'P005', CAST(N'2024-04-27T14:00:00.000' AS DateTime), CAST(N'2024-04-29T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP101', N'P006', CAST(N'2024-02-08T14:00:00.000' AS DateTime), CAST(N'2024-02-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP101', N'P007', CAST(N'2024-02-08T14:00:00.000' AS DateTime), CAST(N'2024-02-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP102', N'P008', CAST(N'2024-05-19T14:00:00.000' AS DateTime), CAST(N'2024-05-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP103', N'P009', CAST(N'2024-03-03T14:00:00.000' AS DateTime), CAST(N'2024-03-05T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP104', N'P010', CAST(N'2024-06-26T14:00:00.000' AS DateTime), CAST(N'2024-06-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP104', N'P011', CAST(N'2024-06-26T14:00:00.000' AS DateTime), CAST(N'2024-06-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP104', N'P012', CAST(N'2024-06-26T14:00:00.000' AS DateTime), CAST(N'2024-06-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP105', N'P013', CAST(N'2024-01-15T14:00:00.000' AS DateTime), CAST(N'2024-01-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP106', N'P014', CAST(N'2024-04-12T14:00:00.000' AS DateTime), CAST(N'2024-04-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP107', N'P015', CAST(N'2024-02-23T14:00:00.000' AS DateTime), CAST(N'2024-02-25T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP108', N'P016', CAST(N'2024-05-09T14:00:00.000' AS DateTime), CAST(N'2024-05-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP109', N'P017', CAST(N'2024-03-07T14:00:00.000' AS DateTime), CAST(N'2024-03-09T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP110', N'P018', CAST(N'2024-06-02T14:00:00.000' AS DateTime), CAST(N'2024-06-04T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP111', N'P019', CAST(N'2024-01-26T14:00:00.000' AS DateTime), CAST(N'2024-01-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP112', N'P020', CAST(N'2024-04-15T14:00:00.000' AS DateTime), CAST(N'2024-04-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP113', N'P021', CAST(N'2024-02-18T14:00:00.000' AS DateTime), CAST(N'2024-02-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP113', N'P022', CAST(N'2024-02-18T14:00:00.000' AS DateTime), CAST(N'2024-02-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP114', N'P023', CAST(N'2024-05-28T14:00:00.000' AS DateTime), CAST(N'2024-05-30T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP115', N'P024', CAST(N'2024-03-22T14:00:00.000' AS DateTime), CAST(N'2024-03-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP116', N'P025', CAST(N'2024-06-06T14:00:00.000' AS DateTime), CAST(N'2024-06-08T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP117', N'P026', CAST(N'2024-01-17T14:00:00.000' AS DateTime), CAST(N'2024-01-19T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP118', N'P027', CAST(N'2024-04-19T14:00:00.000' AS DateTime), CAST(N'2024-04-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP119', N'P028', CAST(N'2024-02-24T14:00:00.000' AS DateTime), CAST(N'2024-02-26T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP120', N'P029', CAST(N'2024-05-12T14:00:00.000' AS DateTime), CAST(N'2024-05-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP121', N'P030', CAST(N'2024-03-12T14:00:00.000' AS DateTime), CAST(N'2024-03-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP122', N'P031', CAST(N'2024-06-23T14:00:00.000' AS DateTime), CAST(N'2024-06-25T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP123', N'P032', CAST(N'2024-01-13T14:00:00.000' AS DateTime), CAST(N'2024-01-15T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP124', N'P033', CAST(N'2024-05-01T14:00:00.000' AS DateTime), CAST(N'2024-05-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP124', N'P034', CAST(N'2024-05-01T14:00:00.000' AS DateTime), CAST(N'2024-05-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP125', N'P035', CAST(N'2024-02-18T14:00:00.000' AS DateTime), CAST(N'2024-02-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP126', N'P036', CAST(N'2024-05-06T14:00:00.000' AS DateTime), CAST(N'2024-05-08T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP127', N'P037', CAST(N'2024-03-22T14:00:00.000' AS DateTime), CAST(N'2024-03-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP128', N'P038', CAST(N'2024-06-19T14:00:00.000' AS DateTime), CAST(N'2024-06-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP129', N'P039', CAST(N'2024-01-24T14:00:00.000' AS DateTime), CAST(N'2024-01-26T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP130', N'P040', CAST(N'2024-04-08T14:00:00.000' AS DateTime), CAST(N'2024-04-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP131', N'P041', CAST(N'2024-03-01T14:00:00.000' AS DateTime), CAST(N'2024-03-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP132', N'P042', CAST(N'2024-05-21T14:00:00.000' AS DateTime), CAST(N'2024-05-23T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP133', N'P043', CAST(N'2024-03-05T14:00:00.000' AS DateTime), CAST(N'2024-03-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP134', N'P044', CAST(N'2024-06-12T14:00:00.000' AS DateTime), CAST(N'2024-06-14T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP135', N'P045', CAST(N'2024-02-01T14:00:00.000' AS DateTime), CAST(N'2024-02-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP135', N'P046', CAST(N'2024-02-01T14:00:00.000' AS DateTime), CAST(N'2024-02-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP135', N'P047', CAST(N'2024-02-01T14:00:00.000' AS DateTime), CAST(N'2024-02-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP136', N'P048', CAST(N'2024-04-15T14:00:00.000' AS DateTime), CAST(N'2024-04-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP137', N'P049', CAST(N'2024-02-06T14:00:00.000' AS DateTime), CAST(N'2024-02-08T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP138', N'P050', CAST(N'2024-05-25T14:00:00.000' AS DateTime), CAST(N'2024-05-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP139', N'P001', CAST(N'2024-03-18T14:00:00.000' AS DateTime), CAST(N'2024-03-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP140', N'P002', CAST(N'2024-06-29T14:00:00.000' AS DateTime), CAST(N'2024-07-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP141', N'P003', CAST(N'2024-01-17T14:00:00.000' AS DateTime), CAST(N'2024-01-19T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP142', N'P004', CAST(N'2024-04-03T14:00:00.000' AS DateTime), CAST(N'2024-04-05T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP143', N'P005', CAST(N'2024-02-14T14:00:00.000' AS DateTime), CAST(N'2024-02-16T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP144', N'P006', CAST(N'2024-05-30T14:00:00.000' AS DateTime), CAST(N'2024-06-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP145', N'P007', CAST(N'2024-03-10T14:00:00.000' AS DateTime), CAST(N'2024-03-12T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP146', N'P008', CAST(N'2024-06-05T14:00:00.000' AS DateTime), CAST(N'2024-06-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP147', N'P009', CAST(N'2024-01-21T14:00:00.000' AS DateTime), CAST(N'2024-01-23T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP147', N'P010', CAST(N'2024-01-21T14:00:00.000' AS DateTime), CAST(N'2024-01-23T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP148', N'P011', CAST(N'2024-04-23T14:00:00.000' AS DateTime), CAST(N'2024-04-25T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP149', N'P012', CAST(N'2024-02-09T14:00:00.000' AS DateTime), CAST(N'2024-02-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP150', N'P013', CAST(N'2024-05-17T14:00:00.000' AS DateTime), CAST(N'2024-05-19T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP151', N'P014', CAST(N'2024-03-31T14:00:00.000' AS DateTime), CAST(N'2024-04-02T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP152', N'P015', CAST(N'2024-06-18T14:00:00.000' AS DateTime), CAST(N'2024-06-20T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP153', N'P016', CAST(N'2024-01-26T14:00:00.000' AS DateTime), CAST(N'2024-01-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP154', N'P017', CAST(N'2024-04-11T14:00:00.000' AS DateTime), CAST(N'2024-04-13T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP155', N'P018', CAST(N'2024-02-22T14:00:00.000' AS DateTime), CAST(N'2024-02-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP156', N'P019', CAST(N'2024-05-09T14:00:00.000' AS DateTime), CAST(N'2024-05-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP157', N'P020', CAST(N'2024-03-20T14:00:00.000' AS DateTime), CAST(N'2024-03-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP158', N'P021', CAST(N'2024-06-13T14:00:00.000' AS DateTime), CAST(N'2024-06-15T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP159', N'P022', CAST(N'2024-01-29T14:00:00.000' AS DateTime), CAST(N'2024-01-31T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP159', N'P023', CAST(N'2024-01-29T14:00:00.000' AS DateTime), CAST(N'2024-01-31T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP160', N'P024', CAST(N'2024-04-19T14:00:00.000' AS DateTime), CAST(N'2024-04-21T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP161', N'P025', CAST(N'2024-02-04T14:00:00.000' AS DateTime), CAST(N'2024-02-06T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP162', N'P026', CAST(N'2024-05-22T14:00:00.000' AS DateTime), CAST(N'2024-05-24T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP163', N'P027', CAST(N'2024-03-08T14:00:00.000' AS DateTime), CAST(N'2024-03-10T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP164', N'P028', CAST(N'2024-06-24T14:00:00.000' AS DateTime), CAST(N'2024-06-26T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP165', N'P029', CAST(N'2024-01-11T14:00:00.000' AS DateTime), CAST(N'2024-01-13T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP166', N'P030', CAST(N'2024-04-26T14:00:00.000' AS DateTime), CAST(N'2024-04-28T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP167', N'P031', CAST(N'2024-02-16T14:00:00.000' AS DateTime), CAST(N'2024-02-18T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP168', N'P032', CAST(N'2024-06-01T14:00:00.000' AS DateTime), CAST(N'2024-06-03T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP169', N'P033', CAST(N'2024-03-27T14:00:00.000' AS DateTime), CAST(N'2024-03-29T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP170', N'P034', CAST(N'2024-06-09T14:00:00.000' AS DateTime), CAST(N'2024-06-11T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP171', N'P035', CAST(N'2024-01-30T14:00:00.000' AS DateTime), CAST(N'2024-02-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP171', N'P036', CAST(N'2024-01-30T14:00:00.000' AS DateTime), CAST(N'2024-02-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP171', N'P037', CAST(N'2024-01-30T14:00:00.000' AS DateTime), CAST(N'2024-02-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP172', N'P038', CAST(N'2024-04-07T14:00:00.000' AS DateTime), CAST(N'2024-04-09T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP173', N'P039', CAST(N'2024-02-25T14:00:00.000' AS DateTime), CAST(N'2024-02-27T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP174', N'P040', CAST(N'2024-05-20T14:00:00.000' AS DateTime), CAST(N'2024-05-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP175', N'P041', CAST(N'2024-03-15T14:00:00.000' AS DateTime), CAST(N'2024-03-17T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP176', N'P042', CAST(N'2024-06-05T14:00:00.000' AS DateTime), CAST(N'2024-06-07T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP177', N'P043', CAST(N'2024-02-02T14:00:00.000' AS DateTime), CAST(N'2024-02-04T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP177', N'P045', CAST(N'2024-02-02T14:00:00.000' AS DateTime), CAST(N'2024-02-04T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP177', N'P046', CAST(N'2024-02-02T14:00:00.000' AS DateTime), CAST(N'2024-02-04T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP178', N'P047', CAST(N'2024-04-29T14:00:00.000' AS DateTime), CAST(N'2024-05-01T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP179', N'P048', CAST(N'2024-02-20T14:00:00.000' AS DateTime), CAST(N'2024-02-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP179', N'P049', CAST(N'2024-02-20T14:00:00.000' AS DateTime), CAST(N'2024-02-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP179', N'P050', CAST(N'2024-02-20T14:00:00.000' AS DateTime), CAST(N'2024-02-22T12:00:00.000' AS DateTime))
+INSERT [dbo].[ChiTietPhieuDatPhong] ([maDatPhong], [maPhong], [ngayNhanPhong], [ngayTraPhong]) VALUES (N'DP180', N'P001', CAST(N'2024-05-16T14:00:00.000' AS DateTime), CAST(N'2024-05-18T12:00:00.000' AS DateTime))
+GO
+INSERT [dbo].[ChucVu] ([maChucVu], [tenChucVu]) VALUES (N'CV001', N'Quản lý')
+INSERT [dbo].[ChucVu] ([maChucVu], [tenChucVu]) VALUES (N'CV002', N'Lễ tân')
+GO
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV001', N'Ăn sáng buffet', CAST(150000.00 AS Decimal(18, 2)), N'LDV001', N'DVT003')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV002', N'Bữa trưa set menu', CAST(250000.00 AS Decimal(18, 2)), N'LDV001', N'DVT003')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV003', N'Bữa tối tại phòng', CAST(300000.00 AS Decimal(18, 2)), N'LDV001', N'DVT003')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV004', N'Nước uống chào mừng', CAST(50000.00 AS Decimal(18, 2)), N'LDV001', N'DVT003')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV005', N'Trà chiều', CAST(120000.00 AS Decimal(18, 2)), N'LDV001', N'DVT003')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV006', N'BBQ ngoài trời', CAST(500000.00 AS Decimal(18, 2)), N'LDV001', N'DVT004')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV007', N'Cocktail tại quầy bar', CAST(180000.00 AS Decimal(18, 2)), N'LDV001', N'DVT004')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV008', N'Bữa tối hải sản', CAST(600000.00 AS Decimal(18, 2)), N'LDV001', N'DVT004')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV009', N'Đặt bàn nhà hàng cao cấp', CAST(100000.00 AS Decimal(18, 2)), N'LDV001', N'DVT004')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV010', N'Combo ăn uống gia đình', CAST(800000.00 AS Decimal(18, 2)), N'LDV001', N'DVT005')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV011', N'Giặt áo sơ mi', CAST(30000.00 AS Decimal(18, 2)), N'LDV002', N'DVT005')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV012', N'Giặt quần dài', CAST(40000.00 AS Decimal(18, 2)), N'LDV002', N'DVT005')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV013', N'Giặt váy đầm', CAST(50000.00 AS Decimal(18, 2)), N'LDV002', N'DVT005')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV014', N'Ủi quần áo', CAST(20000.00 AS Decimal(18, 2)), N'LDV002', N'DVT005')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV015', N'Giặt khô cao cấp', CAST(100000.00 AS Decimal(18, 2)), N'LDV002', N'DVT005')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV016', N'Massage toàn thân 60 phút', CAST(400000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV017', N'Massage Thái', CAST(450000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV018', N'Massage đá nóng', CAST(500000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV019', N'Massage chân', CAST(200000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV020', N'Massage đầu và vai', CAST(250000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV021', N'Massage tinh dầu', CAST(480000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV022', N'Massage body 90 phút', CAST(600000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV023', N'Chăm sóc da mặt', CAST(350000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV024', N'Tắm bùn khoáng', CAST(550000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV025', N'Xông hơi thảo dược', CAST(300000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV026', N'Tắm onsen Nhật Bản', CAST(450000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV027', N'Gói spa cặp đôi', CAST(900000.00 AS Decimal(18, 2)), N'LDV003', N'DVT009')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV028', N'Gói spa VIP 2 giờ', CAST(1200000.00 AS Decimal(18, 2)), N'LDV003', N'DVT009')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV029', N'Massage đá muối Himalaya', CAST(650000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV030', N'Chăm sóc móng tay chân', CAST(200000.00 AS Decimal(18, 2)), N'LDV003', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV031', N'Đưa đón sân bay', CAST(400000.00 AS Decimal(18, 2)), N'LDV004', N'DVT008')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV032', N'Thuê xe máy 1 ngày', CAST(200000.00 AS Decimal(18, 2)), N'LDV004', N'DVT007')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV033', N'Thuê xe ô tô 4 chỗ', CAST(800000.00 AS Decimal(18, 2)), N'LDV004', N'DVT007')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV034', N'Thuê xe ô tô 7 chỗ', CAST(1200000.00 AS Decimal(18, 2)), N'LDV004', N'DVT007')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV035', N'Tour tham quan thành phố', CAST(1500000.00 AS Decimal(18, 2)), N'LDV004', N'DVT008')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV036', N'Thuê phòng karaoke', CAST(300000.00 AS Decimal(18, 2)), N'LDV005', N'DVT001')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV037', N'Thuê sân tennis', CAST(250000.00 AS Decimal(18, 2)), N'LDV005', N'DVT001')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV038', N'Thuê sân golf mini', CAST(500000.00 AS Decimal(18, 2)), N'LDV005', N'DVT001')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV039', N'Thuê xe đạp đôi', CAST(100000.00 AS Decimal(18, 2)), N'LDV005', N'DVT007')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV040', N'Xem phim tại rạp mini', CAST(150000.00 AS Decimal(18, 2)), N'LDV005', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV041', N'Thuê phòng chơi game VR', CAST(400000.00 AS Decimal(18, 2)), N'LDV005', N'DVT001')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV042', N'Chơi bi-a', CAST(80000.00 AS Decimal(18, 2)), N'LDV005', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV043', N'Thuê bàn bóng bàn', CAST(100000.00 AS Decimal(18, 2)), N'LDV005', N'DVT001')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV044', N'Thuê phòng hát acoustic', CAST(350000.00 AS Decimal(18, 2)), N'LDV005', N'DVT001')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV045', N'Tour câu cá biển', CAST(2000000.00 AS Decimal(18, 2)), N'LDV005', N'DVT008')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV046', N'Dịch vụ trông trẻ', CAST(300000.00 AS Decimal(18, 2)), N'LDV006', N'DVT002')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV047', N'Thuê hội trường hội nghị', CAST(5000000.00 AS Decimal(18, 2)), N'LDV006', N'DVT007')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV048', N'Thuê phòng họp nhỏ', CAST(1500000.00 AS Decimal(18, 2)), N'LDV006', N'DVT007')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV049', N'Dịch vụ in ấn tài liệu', CAST(50000.00 AS Decimal(18, 2)), N'LDV006', N'DVT006')
+INSERT [dbo].[DichVu] ([maDV], [tenDV], [giaDV], [maLoaiDV], [maDVT]) VALUES (N'DV050', N'Dịch vụ trang trí phòng honeymoon', CAST(800000.00 AS Decimal(18, 2)), N'LDV006', N'DVT009')
+GO
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT001', N'Giờ')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT002', N'Lượt')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT003', N'Phần')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT004', N'Combo')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT005', N'Cái')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT006', N'Bộ')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT007', N'Ngày')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT008', N'Chuyến')
+INSERT [dbo].[DonViTinh] ([maDVT], [tenDVT]) VALUES (N'DVT009', N'Gói')
+GO
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD001', N'NV003', N'KH001', N'DP001', CAST(N'2024-01-07T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD002', N'NV004', N'KH002', N'DP002', CAST(N'2024-02-15T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD003', N'NV005', N'KH003', N'DP003', CAST(N'2024-03-09T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD004', N'NV006', N'KH004', N'DP004', CAST(N'2024-01-27T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD005', N'NV007', N'KH005', N'DP005', CAST(N'2024-04-16T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD006', N'NV008', N'KH006', N'DP006', CAST(N'2024-02-22T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD007', N'NV009', N'KH007', N'DP007', CAST(N'2024-05-05T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD008', N'NV010', N'KH008', N'DP008', CAST(N'2024-03-19T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD009', N'NV003', N'KH009', N'DP009', CAST(N'2024-06-03T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD010', N'NV004', N'KH010', N'DP010', CAST(N'2024-03-01T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD011', N'NV005', N'KH011', N'DP011', CAST(N'2024-04-11T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD012', N'NV006', N'KH012', N'DP012', CAST(N'2024-01-20T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD013', N'NV007', N'KH013', N'DP013', CAST(N'2024-05-24T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD014', N'NV008', N'KH014', N'DP014', CAST(N'2024-03-13T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD015', N'NV009', N'KH015', N'DP015', CAST(N'2024-06-17T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD016', N'NV010', N'KH016', N'DP016', CAST(N'2024-02-09T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD017', N'NV003', N'KH017', N'DP017', CAST(N'2024-05-02T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD018', N'NV004', N'KH018', N'DP018', CAST(N'2024-01-31T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD019', N'NV005', N'KH019', N'DP019', CAST(N'2024-05-12T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD020', N'NV006', N'KH020', N'DP020', CAST(N'2024-03-27T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD021', N'NV007', N'KH021', N'DP021', CAST(N'2024-01-16T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD022', N'NV008', N'KH022', N'DP022', CAST(N'2024-04-04T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD023', N'NV009', N'KH023', N'DP023', CAST(N'2024-02-21T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD024', N'NV010', N'KH024', N'DP024', CAST(N'2024-05-29T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD025', N'NV003', N'KH025', N'DP025', CAST(N'2024-03-08T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD026', N'NV004', N'KH026', N'DP026', CAST(N'2024-06-14T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD027', N'NV005', N'KH027', N'DP027', CAST(N'2024-01-23T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD028', N'NV006', N'KH028', N'DP028', CAST(N'2024-04-20T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD029', N'NV007', N'KH029', N'DP029', CAST(N'2024-02-11T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD030', N'NV008', N'KH030', N'DP030', CAST(N'2024-05-07T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD031', N'NV009', N'KH031', N'DP031', CAST(N'2024-03-16T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD032', N'NV010', N'KH032', N'DP032', CAST(N'2024-06-22T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD033', N'NV003', N'KH033', N'DP033', CAST(N'2024-01-12T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD034', N'NV004', N'KH034', N'DP034', CAST(N'2024-04-27T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD035', N'NV005', N'KH035', N'DP035', CAST(N'2024-02-17T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD036', N'NV006', N'KH036', N'DP036', CAST(N'2024-06-01T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD037', N'NV007', N'KH037', N'DP037', CAST(N'2024-03-21T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD038', N'NV008', N'KH038', N'DP038', CAST(N'2024-06-10T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD039', N'NV009', N'KH039', N'DP039', CAST(N'2024-01-29T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD040', N'NV010', N'KH040', N'DP040', CAST(N'2024-04-14T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD041', N'NV003', N'KH041', N'DP041', CAST(N'2024-02-07T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD042', N'NV004', N'KH042', N'DP042', CAST(N'2024-05-20T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD043', N'NV005', N'KH043', N'DP043', CAST(N'2024-03-04T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD044', N'NV006', N'KH044', N'DP044', CAST(N'2024-06-27T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD045', N'NV007', N'KH045', N'DP045', CAST(N'2024-01-18T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD046', N'NV008', N'KH046', N'DP046', CAST(N'2024-04-09T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD047', N'NV009', N'KH047', N'DP047', CAST(N'2024-02-24T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD048', N'NV010', N'KH048', N'DP048', CAST(N'2024-05-11T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD049', N'NV003', N'KH049', N'DP049', CAST(N'2024-03-30T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD050', N'NV004', N'KH050', N'DP050', CAST(N'2024-06-16T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD051', N'NV005', N'KH051', N'DP051', CAST(N'2024-01-10T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD052', N'NV006', N'KH052', N'DP052', CAST(N'2024-04-22T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD053', N'NV007', N'KH053', N'DP053', CAST(N'2024-02-13T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD054', N'NV008', N'KH054', N'DP054', CAST(N'2024-05-03T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD055', N'NV009', N'KH055', N'DP055', CAST(N'2024-03-25T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD056', N'NV010', N'KH056', N'DP056', CAST(N'2024-06-07T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD057', N'NV003', N'KH057', N'DP057', CAST(N'2024-02-01T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD058', N'NV004', N'KH058', N'DP058', CAST(N'2024-04-18T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD059', N'NV005', N'KH059', N'DP059', CAST(N'2024-02-29T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD060', N'NV006', N'KH060', N'DP060', CAST(N'2024-05-23T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD061', N'NV007', N'KH061', N'DP061', CAST(N'2024-03-11T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD062', N'NV008', N'KH062', N'DP062', CAST(N'2024-06-20T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD063', N'NV009', N'KH063', N'DP063', CAST(N'2024-01-14T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD064', N'NV010', N'KH064', N'DP064', CAST(N'2024-04-30T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD065', N'NV003', N'KH065', N'DP065', CAST(N'2024-02-05T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD066', N'NV004', N'KH066', N'DP066', CAST(N'2024-05-15T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD067', N'NV005', N'KH067', N'DP067', CAST(N'2024-03-07T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD068', N'NV006', N'KH068', N'DP068', CAST(N'2024-06-25T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD069', N'NV007', N'KH069', N'DP069', CAST(N'2024-01-21T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD070', N'NV008', N'KH070', N'DP070', CAST(N'2024-04-06T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD071', N'NV009', N'KH071', N'DP071', CAST(N'2024-02-27T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD072', N'NV010', N'KH072', N'DP072', CAST(N'2024-05-18T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD073', N'NV003', N'KH073', N'DP073', CAST(N'2024-03-14T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD074', N'NV004', N'KH074', N'DP074', CAST(N'2024-06-11T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD075', N'NV005', N'KH075', N'DP075', CAST(N'2024-01-25T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD076', N'NV006', N'KH076', N'DP076', CAST(N'2024-04-16T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD077', N'NV007', N'KH077', N'DP077', CAST(N'2024-02-10T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD078', N'NV008', N'KH078', N'DP078', CAST(N'2024-05-08T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD079', N'NV009', N'KH079', N'DP079', CAST(N'2024-03-29T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD080', N'NV010', N'KH080', N'DP080', CAST(N'2024-06-21T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD081', N'NV003', N'KH081', N'DP081', CAST(N'2024-01-09T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD082', N'NV004', N'KH082', N'DP082', CAST(N'2024-04-24T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD083', N'NV005', N'KH083', N'DP083', CAST(N'2024-02-15T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD084', N'NV006', N'KH084', N'DP084', CAST(N'2024-05-27T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD085', N'NV007', N'KH085', N'DP085', CAST(N'2024-03-06T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD086', N'NV008', N'KH086', N'DP086', CAST(N'2024-06-13T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD087', N'NV009', N'KH087', N'DP087', CAST(N'2024-01-30T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD088', N'NV010', N'KH088', N'DP088', CAST(N'2024-04-10T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD089', N'NV003', N'KH089', N'DP089', CAST(N'2024-02-19T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD090', N'NV004', N'KH090', N'DP090', CAST(N'2024-05-31T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD091', N'NV005', N'KH091', N'DP091', CAST(N'2024-03-17T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD092', N'NV006', N'KH092', N'DP092', CAST(N'2024-06-09T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD093', N'NV007', N'KH093', N'DP093', CAST(N'2024-01-22T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD094', N'NV008', N'KH094', N'DP094', CAST(N'2024-04-05T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD095', N'NV009', N'KH095', N'DP095', CAST(N'2024-02-28T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD096', N'NV010', N'KH096', N'DP096', CAST(N'2024-05-13T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD097', N'NV003', N'KH097', N'DP097', CAST(N'2024-03-23T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD098', N'NV004', N'KH098', N'DP098', CAST(N'2024-06-15T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD099', N'NV005', N'KH099', N'DP099', CAST(N'2024-01-11T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD100', N'NV006', N'KH100', N'DP100', CAST(N'2024-04-29T10:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+GO
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD101', N'NV007', N'KH001', N'DP101', CAST(N'2024-02-08T09:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD102', N'NV008', N'KH002', N'DP102', CAST(N'2024-05-19T14:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD103', N'NV009', N'KH003', N'DP103', CAST(N'2024-03-03T11:30:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD104', N'NV010', N'KH004', N'DP104', CAST(N'2024-06-26T16:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD105', N'NV003', N'KH005', N'DP105', CAST(N'2024-01-15T19:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD106', N'NV004', N'KH006', N'DP106', CAST(N'2024-04-12T08:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD107', N'NV005', N'KH007', N'DP107', CAST(N'2024-02-23T13:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD108', N'NV006', N'KH008', N'DP108', CAST(N'2024-05-09T17:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD109', N'NV007', N'KH009', N'DP109', CAST(N'2024-03-07T10:10:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD110', N'NV008', N'KH010', N'DP110', CAST(N'2024-06-02T15:35:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD111', N'NV009', N'KH011', N'DP111', CAST(N'2024-01-26T18:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD112', N'NV010', N'KH012', N'DP112', CAST(N'2024-04-15T09:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD113', N'NV003', N'KH013', N'DP113', CAST(N'2024-02-18T14:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD114', N'NV004', N'KH014', N'DP114', CAST(N'2024-05-28T19:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD115', N'NV005', N'KH015', N'DP115', CAST(N'2024-03-22T11:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD116', N'NV006', N'KH016', N'DP116', CAST(N'2024-06-06T16:30:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD117', N'NV007', N'KH017', N'DP117', CAST(N'2024-01-17T08:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD118', N'NV008', N'KH018', N'DP118', CAST(N'2024-04-19T13:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD119', N'NV009', N'KH019', N'DP119', CAST(N'2024-02-24T17:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD120', N'NV010', N'KH020', N'DP120', CAST(N'2024-05-12T10:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD121', N'NV003', N'KH021', N'DP121', CAST(N'2024-03-12T15:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD122', N'NV004', N'KH022', N'DP122', CAST(N'2024-06-23T18:10:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD123', N'NV005', N'KH023', N'DP123', CAST(N'2024-01-13T09:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD124', N'NV006', N'KH024', N'DP124', CAST(N'2024-05-01T14:35:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD125', N'NV007', N'KH025', N'DP125', CAST(N'2024-02-18T19:00:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD126', N'NV008', N'KH026', N'DP126', CAST(N'2024-05-06T11:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD127', N'NV009', N'KH027', N'DP127', CAST(N'2024-03-22T16:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD128', N'NV010', N'KH028', N'DP128', CAST(N'2024-06-19T08:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD129', N'NV003', N'KH029', N'DP129', CAST(N'2024-01-24T13:10:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD130', N'NV004', N'KH030', N'DP130', CAST(N'2024-04-08T17:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD131', N'NV005', N'KH031', N'DP131', CAST(N'2024-03-01T10:30:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD132', N'NV006', N'KH032', N'DP132', CAST(N'2024-05-21T15:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD133', N'NV007', N'KH033', N'DP133', CAST(N'2024-03-05T18:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD134', N'NV008', N'KH034', N'DP134', CAST(N'2024-06-12T09:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD135', N'NV009', N'KH035', N'DP135', CAST(N'2024-02-01T14:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD136', N'NV010', N'KH036', N'DP136', CAST(N'2024-04-15T19:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD137', N'NV003', N'KH037', N'DP137', CAST(N'2024-02-06T11:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD138', N'NV004', N'KH038', N'DP138', CAST(N'2024-05-25T16:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD139', N'NV005', N'KH039', N'DP139', CAST(N'2024-03-18T08:35:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD140', N'NV006', N'KH040', N'DP140', CAST(N'2024-06-29T13:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD141', N'NV007', N'KH041', N'DP141', CAST(N'2024-01-17T17:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD142', N'NV008', N'KH042', N'DP142', CAST(N'2024-04-03T10:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD143', N'NV009', N'KH043', N'DP143', CAST(N'2024-02-14T15:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD144', N'NV010', N'KH044', N'DP144', CAST(N'2024-05-30T18:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD145', N'NV003', N'KH045', N'DP145', CAST(N'2024-03-10T09:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD146', N'NV004', N'KH046', N'DP146', CAST(N'2024-06-05T14:10:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD147', N'NV005', N'KH047', N'DP147', CAST(N'2024-01-21T19:30:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD148', N'NV006', N'KH048', N'DP148', CAST(N'2024-04-23T11:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD149', N'NV007', N'KH049', N'DP149', CAST(N'2024-02-09T16:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD150', N'NV008', N'KH050', N'DP150', CAST(N'2024-05-17T08:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD151', N'NV009', N'KH051', N'DP151', CAST(N'2024-03-31T09:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD152', N'NV010', N'KH052', N'DP152', CAST(N'2024-06-18T15:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD153', N'NV003', N'KH053', N'DP153', CAST(N'2024-01-26T11:10:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD154', N'NV004', N'KH054', N'DP154', CAST(N'2024-04-11T17:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD155', N'NV005', N'KH055', N'DP155', CAST(N'2024-02-22T13:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD156', N'NV006', N'KH056', N'DP156', CAST(N'2024-05-09T19:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD157', N'NV007', N'KH057', N'DP157', CAST(N'2024-03-20T10:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD158', N'NV008', N'KH058', N'DP158', CAST(N'2024-06-13T14:30:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD159', N'NV009', N'KH059', N'DP159', CAST(N'2024-01-29T18:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD160', N'NV010', N'KH060', N'DP160', CAST(N'2024-04-19T09:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD161', N'NV003', N'KH061', N'DP161', CAST(N'2024-02-04T16:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD162', N'NV004', N'KH062', N'DP162', CAST(N'2024-05-22T08:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD163', N'NV005', N'KH063', N'DP163', CAST(N'2024-03-08T12:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD164', N'NV006', N'KH064', N'DP164', CAST(N'2024-06-24T18:35:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD165', N'NV007', N'KH065', N'DP165', CAST(N'2024-01-11T10:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD166', N'NV008', N'KH066', N'DP166', CAST(N'2024-04-26T15:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD167', N'NV009', N'KH067', N'DP167', CAST(N'2024-02-16T19:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD168', N'NV010', N'KH068', N'DP168', CAST(N'2024-06-01T11:30:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD169', N'NV003', N'KH069', N'DP169', CAST(N'2024-03-27T16:10:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD170', N'NV004', N'KH070', N'DP170', CAST(N'2024-06-09T09:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD171', N'NV005', N'KH071', N'DP171', CAST(N'2024-01-30T13:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD172', N'NV006', N'KH072', N'DP172', CAST(N'2024-04-07T17:20:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD173', N'NV007', N'KH073', N'DP173', CAST(N'2024-02-25T08:55:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD174', N'NV008', N'KH074', N'DP174', CAST(N'2024-05-20T14:40:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD175', N'NV009', N'KH075', N'DP175', CAST(N'2024-03-15T18:05:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD176', N'NV010', N'KH076', N'DP176', CAST(N'2024-06-05T10:15:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD177', N'NV003', N'KH077', N'DP177', CAST(N'2024-02-02T15:35:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD178', N'NV004', N'KH078', N'DP178', CAST(N'2024-04-29T19:25:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD179', N'NV005', N'KH079', N'DP179', CAST(N'2024-02-20T11:45:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+INSERT [dbo].[HoaDon] ([maHoaDon], [maNV], [maKH], [maDatPhong], [ngayLap], [thue], [trangThai]) VALUES (N'HD180', N'NV006', N'KH080', N'DP180', CAST(N'2024-05-16T16:50:00.000' AS DateTime), CAST(0.10 AS Decimal(18, 2)), N'Đã thanh toán')
+GO
+INSERT [dbo].[HoaDon_KhuyenMai] ([maHoaDon], [maKM], [ghiChu]) VALUES (N'HD001', N'KM01', N'Áp dụng giảm 10% toàn bộ hóa đơn')
+INSERT [dbo].[HoaDon_KhuyenMai] ([maHoaDon], [maKM], [ghiChu]) VALUES (N'HD003', N'KM05', N'Áp dụng giảm 200k cho phòng Suite')
+INSERT [dbo].[HoaDon_KhuyenMai] ([maHoaDon], [maKM], [ghiChu]) VALUES (N'HD004', N'KM08', N'Áp dụng giảm 5% dịch vụ spa')
+INSERT [dbo].[HoaDon_KhuyenMai] ([maHoaDon], [maKM], [ghiChu]) VALUES (N'HD005', N'KM09', N'Tặng 1 suất ăn sáng miễn phí')
+INSERT [dbo].[HoaDon_KhuyenMai] ([maHoaDon], [maKM], [ghiChu]) VALUES (N'HD179', N'KM02', N'Áp dụng giảm 15% khi đặt từ 3 phòng')
+GO
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH001', N'Nguyễn Văn An', CAST(N'1985-03-12' AS Date), N'Nam', N'079085123456', N'0912345678', N'Việt Nam', N'an1@example.com', N'12 Lê Lợi, Quận 1, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH002', N'Trần Thị Mai', CAST(N'1992-07-25' AS Date), N'Nữ', N'001192654321', N'0387654321', N'Việt Nam', N'mai2@example.com', N'45 Nguyễn Trãi, Quận 5, TP.HCM', N'Hà Nội')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH003', N'Lê Quốc Hùng', CAST(N'1978-11-03' AS Date), N'Nam', N'038078987654', N'0701234567', N'Việt Nam', N'hung3@example.com', N'78 Trần Hưng Đạo, Quận 10, TP.HCM', N'Thanh Hóa')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH004', N'Phạm Thị Lan', CAST(N'2000-01-18' AS Date), N'Nữ', N'079300112233', N'0965432109', N'Việt Nam', N'lan4@example.com', N'90 Hai Bà Trưng, Quận 3, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH005', N'Đỗ Minh Tuấn', CAST(N'1995-09-09' AS Date), N'Nam', N'040095445566', N'0856789123', N'Việt Nam', N'tuan5@example.com', N'33 Võ Văn Tần, Quận 10, TP.HCM', N'Nghệ An')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH006', N'Nguyễn Thị Hoa', CAST(N'1989-04-22' AS Date), N'Nữ', N'002189778899', N'0323456789', N'Việt Nam', N'hoa6@example.com', N'21 Nguyễn Huệ, Quận 1, TP.HCM', N'Hà Giang')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH007', N'Võ Văn Bình', CAST(N'1975-06-30' AS Date), N'Nam', N'027075112233', N'0523456789', N'Việt Nam', N'binh7@example.com', N'88 Cách Mạng Tháng 8, Quận 3, TP.HCM', N'Bắc Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH008', N'Nguyễn Thị Hạnh', CAST(N'1998-12-05' AS Date), N'Nữ', N'031198223344', N'0623456789', N'Việt Nam', N'hanh8@example.com', N'14 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM', N'Hải Phòng')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH009', N'Phan Văn Dũng', CAST(N'1982-02-14' AS Date), N'Nam', N'036082556677', N'0723456789', N'Việt Nam', N'dung9@example.com', N'55 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Nam Định')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH010', N'Lý Thị Ngọc', CAST(N'1991-10-20' AS Date), N'Nữ', N'046191889900', N'0823456789', N'Việt Nam', N'ngoc10@example.com', N'77 Lý Thường Kiệt, Quận 10, TP.HCM', N'Thừa Thiên Huế')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH011', N'Nguyễn Văn Phúc', CAST(N'1987-07-11' AS Date), N'Nam', N'025087334455', N'0923456789', N'Việt Nam', N'phuc11@example.com', N'19 Nguyễn Thị Minh Khai, Quận 1, TP.HCM', N'Phú Thọ')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH012', N'Trần Thị Hồng', CAST(N'1993-05-03' AS Date), N'Nữ', N'022193667788', N'0312345678', N'Việt Nam', N'hong12@example.com', N'66 Võ Văn Kiệt, Quận 5, TP.HCM', N'Quảng Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH013', N'Nguyễn Văn Khánh', CAST(N'1979-09-27' AS Date), N'Nam', N'020079990011', N'0412345678', N'Việt Nam', N'khanh13@example.com', N'101 Nguyễn Đình Chiểu, Quận 3, TP.HCM', N'Lạng Sơn')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH014', N'Phạm Thị Yến', CAST(N'1996-08-19' AS Date), N'Nữ', N'033196223344', N'0512345678', N'Việt Nam', N'yen14@example.com', N'23 Lý Chính Thắng, Quận 3, TP.HCM', N'Hưng Yên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH015', N'Lê Văn Hoàng', CAST(N'1984-01-07' AS Date), N'Nam', N'019084556671', N'0612345678', N'Việt Nam', N'hoang15@example.com', N'12 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Thái Nguyên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH016', N'Nguyễn Thị Thảo', CAST(N'1990-04-14' AS Date), N'Nữ', N'015190889901', N'0712345678', N'Việt Nam', N'thao16@example.com', N'88 Hoàng Văn Thụ, Quận Tân Bình, TP.HCM', N'Yên Bái')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH017', N'Vũ Văn Hải', CAST(N'1981-11-23' AS Date), N'Nam', N'017081112234', N'0812345678', N'Việt Nam', N'hai17@example.com', N'45 Nguyễn Oanh, Quận Gò Vấp, TP.HCM', N'Hòa Bình')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH018', N'Nguyễn Thị Cúc', CAST(N'1997-06-09' AS Date), N'Nữ', N'014197445566', N'0912345670', N'Việt Nam', N'cuc18@example.com', N'77 Phan Đăng Lưu, Quận Phú Nhuận, TP.HCM', N'Sơn La')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH019', N'Phan Văn Long', CAST(N'1983-02-28' AS Date), N'Nam', N'012083778899', N'0398765432', N'Việt Nam', N'long19@example.com', N'11 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Lai Châu')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH020', N'Trần Thị Thu', CAST(N'1994-09-15' AS Date), N'Nữ', N'011194990012', N'0934567890', N'Việt Nam', N'thu20@example.com', N'99 Nguyễn Thái Học, Quận 1, TP.HCM', N'Điện Biên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH021', N'Nguyễn Văn Sơn', CAST(N'1986-04-10' AS Date), N'Nam', N'079086123457', N'0911111111', N'Việt Nam', N'son21@example.com', N'12 Nguyễn Huệ, Quận 1, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH022', N'Trần Thị Hương', CAST(N'1993-09-22' AS Date), N'Nữ', N'001193654322', N'0382222222', N'Việt Nam', N'huong22@example.com', N'45 Hai Bà Trưng, Quận 3, TP.HCM', N'Hà Nội')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH023', N'Lê Văn Phát', CAST(N'1977-12-30' AS Date), N'Nam', N'038077987656', N'0703333333', N'Việt Nam', N'phat23@example.com', N'78 Nguyễn Trãi, Quận 5, TP.HCM', N'Thanh Hóa')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH024', N'Phạm Thị Oanh', CAST(N'2001-06-15' AS Date), N'Nữ', N'079301112235', N'0964444444', N'Việt Nam', N'oanh24@example.com', N'90 Lý Thường Kiệt, Quận 10, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH025', N'Đỗ Văn Lâm', CAST(N'1994-11-05' AS Date), N'Nam', N'040094445568', N'0855555555', N'Việt Nam', N'lam25@example.com', N'33 Võ Văn Tần, Quận 10, TP.HCM', N'Nghệ An')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH026', N'Nguyễn Thị Vân', CAST(N'1988-02-19' AS Date), N'Nữ', N'002188778890', N'0326666666', N'Việt Nam', N'van26@example.com', N'21 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM', N'Hà Giang')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH027', N'Võ Văn Hậu', CAST(N'1976-07-07' AS Date), N'Nam', N'027076112234', N'0527777777', N'Việt Nam', N'hau27@example.com', N'88 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Bắc Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH028', N'Nguyễn Thị Liên', CAST(N'1999-03-28' AS Date), N'Nữ', N'031199223345', N'0628888888', N'Việt Nam', N'lien28@example.com', N'14 Cách Mạng Tháng 8, Quận 3, TP.HCM', N'Hải Phòng')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH029', N'Phan Văn Hòa', CAST(N'1983-08-14' AS Date), N'Nam', N'036083556678', N'0729999999', N'Việt Nam', N'hoa29@example.com', N'55 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Nam Định')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH030', N'Lý Thị Thanh', CAST(N'1991-01-09' AS Date), N'Nữ', N'046191889901', N'0821234567', N'Việt Nam', N'thanh30@example.com', N'77 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Thừa Thiên Huế')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH031', N'Nguyễn Văn Tài', CAST(N'1980-05-20' AS Date), N'Nam', N'025080334456', N'0922345678', N'Việt Nam', N'tai31@example.com', N'19 Nguyễn Đình Chiểu, Quận 3, TP.HCM', N'Phú Thọ')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH032', N'Trần Thị Quỳnh', CAST(N'1995-12-02' AS Date), N'Nữ', N'022195667789', N'0313456789', N'Việt Nam', N'quynh32@example.com', N'66 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Quảng Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH033', N'Nguyễn Văn Duy', CAST(N'1979-09-17' AS Date), N'Nam', N'020079990012', N'0414567890', N'Việt Nam', N'duy33@example.com', N'101 Võ Văn Kiệt, Quận 1, TP.HCM', N'Lạng Sơn')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH034', N'Phạm Thị Hòa', CAST(N'1997-07-11' AS Date), N'Nữ', N'033197223345', N'0515678901', N'Việt Nam', N'hoa34@example.com', N'23 Nguyễn Văn Trỗi, Quận Phú Nhuận, TP.HCM', N'Hưng Yên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH035', N'Lê Văn Hùng', CAST(N'1984-02-25' AS Date), N'Nam', N'019084556679', N'0616789012', N'Việt Nam', N'hung35@example.com', N'12 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Thái Nguyên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH036', N'Nguyễn Thị Hằng', CAST(N'1990-06-06' AS Date), N'Nữ', N'015190889902', N'0717890123', N'Việt Nam', N'hang36@example.com', N'88 Hoàng Văn Thụ, Quận Tân Bình, TP.HCM', N'Yên Bái')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH037', N'Vũ Văn Nam', CAST(N'1981-03-03' AS Date), N'Nam', N'017081112235', N'0818901234', N'Việt Nam', N'nam37@example.com', N'45 Nguyễn Oanh, Quận Gò Vấp, TP.HCM', N'Hòa Bình')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH038', N'Nguyễn Thị Hậu', CAST(N'1998-08-08' AS Date), N'Nữ', N'014198445567', N'0919012345', N'Việt Nam', N'hau38@example.com', N'77 Phan Đăng Lưu, Quận Phú Nhuận, TP.HCM', N'Sơn La')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH039', N'Phan Văn Quang', CAST(N'1982-10-10' AS Date), N'Nam', N'012082778890', N'0390123456', N'Việt Nam', N'quang39@example.com', N'11 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Lai Châu')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH040', N'Trần Thị Minh', CAST(N'1994-04-04' AS Date), N'Nữ', N'011194990013', N'0931234567', N'Việt Nam', N'minh40@example.com', N'99 Nguyễn Thái Học, Quận 1, TP.HCM', N'Điện Biên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH041', N'Nguyễn Văn Lợi', CAST(N'1986-03-15' AS Date), N'Nam', N'079086223344', N'0912345001', N'Việt Nam', N'loi41@example.com', N'12 Nguyễn Huệ, Quận 1, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH042', N'Trần Thị Hòa', CAST(N'1992-07-20' AS Date), N'Nữ', N'001192334455', N'0387654002', N'Việt Nam', N'hoa42@example.com', N'45 Hai Bà Trưng, Quận 3, TP.HCM', N'Hà Nội')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH043', N'Lê Văn Hưng', CAST(N'1977-11-11' AS Date), N'Nam', N'038077445567', N'0701234003', N'Việt Nam', N'hung43@example.com', N'78 Nguyễn Trãi, Quận 5, TP.HCM', N'Thanh Hóa')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH044', N'Phạm Thị Thúy', CAST(N'2000-01-25' AS Date), N'Nữ', N'079300556678', N'0965432004', N'Việt Nam', N'thuy44@example.com', N'90 Lý Thường Kiệt, Quận 10, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH045', N'Đỗ Văn Khánh', CAST(N'1995-09-09' AS Date), N'Nam', N'040095667789', N'0856789005', N'Việt Nam', N'khanh45@example.com', N'33 Võ Văn Tần, Quận 10, TP.HCM', N'Nghệ An')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH046', N'Nguyễn Thị Hạnh', CAST(N'1989-04-22' AS Date), N'Nữ', N'002189778829', N'0323456006', N'Việt Nam', N'hanh46@example.com', N'21 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM', N'Hà Giang')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH047', N'Võ Văn Tâm', CAST(N'1975-06-30' AS Date), N'Nam', N'027075889900', N'0523456007', N'Việt Nam', N'tam47@example.com', N'88 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Bắc Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH048', N'Nguyễn Thị Vân', CAST(N'1998-12-05' AS Date), N'Nữ', N'031198990011', N'0623456008', N'Việt Nam', N'van48@example.com', N'14 Cách Mạng Tháng 8, Quận 3, TP.HCM', N'Hải Phòng')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH049', N'Phan Văn Dũng', CAST(N'1982-02-14' AS Date), N'Nam', N'036082112233', N'0723456009', N'Việt Nam', N'dung49@example.com', N'55 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Nam Định')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH050', N'Lý Thị Ngọc', CAST(N'1991-10-20' AS Date), N'Nữ', N'046191223344', N'0823456010', N'Việt Nam', N'ngoc50@example.com', N'77 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Thừa Thiên Huế')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH051', N'Nguyễn Văn Phúc', CAST(N'1987-07-11' AS Date), N'Nam', N'025087334456', N'0923456011', N'Việt Nam', N'phuc51@example.com', N'19 Nguyễn Đình Chiểu, Quận 3, TP.HCM', N'Phú Thọ')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH052', N'Trần Thị Hồng', CAST(N'1993-05-03' AS Date), N'Nữ', N'022193445566', N'0312345012', N'Việt Nam', N'hong52@example.com', N'66 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Quảng Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH053', N'Nguyễn Văn Khải', CAST(N'1979-09-27' AS Date), N'Nam', N'020079556677', N'0412345013', N'Việt Nam', N'khai53@example.com', N'101 Võ Văn Kiệt, Quận 1, TP.HCM', N'Lạng Sơn')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH054', N'Phạm Thị Yến', CAST(N'1996-08-19' AS Date), N'Nữ', N'033196667788', N'0512345014', N'Việt Nam', N'yen54@example.com', N'23 Nguyễn Văn Trỗi, Quận Phú Nhuận, TP.HCM', N'Hưng Yên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH055', N'Lê Văn Hoàng', CAST(N'1984-01-07' AS Date), N'Nam', N'019084778899', N'0612345015', N'Việt Nam', N'hoang55@example.com', N'12 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Thái Nguyên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH056', N'Nguyễn Thị Thảo', CAST(N'1990-04-14' AS Date), N'Nữ', N'015190889900', N'0712345016', N'Việt Nam', N'thao56@example.com', N'88 Hoàng Văn Thụ, Quận Tân Bình, TP.HCM', N'Yên Bái')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH057', N'Vũ Văn Hải', CAST(N'1981-11-23' AS Date), N'Nam', N'017081990011', N'0812345017', N'Việt Nam', N'hai57@example.com', N'45 Nguyễn Oanh, Quận Gò Vấp, TP.HCM', N'Hòa Bình')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH058', N'Nguyễn Thị Cúc', CAST(N'1997-06-09' AS Date), N'Nữ', N'014197112233', N'0912345018', N'Việt Nam', N'cuc58@example.com', N'77 Phan Đăng Lưu, Quận Phú Nhuận, TP.HCM', N'Sơn La')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH059', N'Phan Văn Long', CAST(N'1983-02-28' AS Date), N'Nam', N'012083223344', N'0398765019', N'Việt Nam', N'long59@example.com', N'11 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Lai Châu')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH060', N'Trần Thị Thu', CAST(N'1994-09-15' AS Date), N'Nữ', N'011194334455', N'0934565020', N'Việt Nam', N'thu60@example.com', N'99 Nguyễn Thái Học, Quận 1, TP.HCM', N'Điện Biên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH061', N'Nguyễn Văn Lâm', CAST(N'1986-03-15' AS Date), N'Nam', N'079086334455', N'0912345061', N'Việt Nam', N'lam61@example.com', N'12 Nguyễn Huệ, Quận 1, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH062', N'Trần Thị Hồng', CAST(N'1992-07-20' AS Date), N'Nữ', N'001192445566', N'0387654062', N'Việt Nam', N'hong62@example.com', N'45 Hai Bà Trưng, Quận 3, TP.HCM', N'Hà Nội')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH063', N'Lê Văn Phú', CAST(N'1977-11-11' AS Date), N'Nam', N'038077556677', N'0701234063', N'Việt Nam', N'phu63@example.com', N'78 Nguyễn Trãi, Quận 5, TP.HCM', N'Thanh Hóa')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH064', N'Phạm Thị Thảo', CAST(N'2000-01-25' AS Date), N'Nữ', N'079300667788', N'0965432064', N'Việt Nam', N'thao64@example.com', N'90 Lý Thường Kiệt, Quận 10, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH065', N'Đỗ Văn Minh', CAST(N'1995-09-09' AS Date), N'Nam', N'040095778899', N'0856789065', N'Việt Nam', N'minh65@example.com', N'33 Võ Văn Tần, Quận 10, TP.HCM', N'Nghệ An')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH066', N'Nguyễn Thị Hạnh', CAST(N'1989-04-22' AS Date), N'Nữ', N'002189889900', N'0323456066', N'Việt Nam', N'hanh66@example.com', N'21 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM', N'Hà Giang')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH067', N'Võ Văn Tài', CAST(N'1975-06-30' AS Date), N'Nam', N'027075990011', N'0523456067', N'Việt Nam', N'tai67@example.com', N'88 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Bắc Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH068', N'Nguyễn Thị Vân', CAST(N'1998-12-05' AS Date), N'Nữ', N'031198112233', N'0623456068', N'Việt Nam', N'van68@example.com', N'14 Cách Mạng Tháng 8, Quận 3, TP.HCM', N'Hải Phòng')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH069', N'Phan Văn Dũng', CAST(N'1982-02-14' AS Date), N'Nam', N'036082223344', N'0723456069', N'Việt Nam', N'dung69@example.com', N'55 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Nam Định')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH070', N'Lý Thị Ngọc', CAST(N'1991-10-20' AS Date), N'Nữ', N'046191334455', N'0823456070', N'Việt Nam', N'ngoc70@example.com', N'77 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Thừa Thiên Huế')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH071', N'Nguyễn Văn Phúc', CAST(N'1987-07-11' AS Date), N'Nam', N'025087445566', N'0923456071', N'Việt Nam', N'phuc71@example.com', N'19 Nguyễn Đình Chiểu, Quận 3, TP.HCM', N'Phú Thọ')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH072', N'Trần Thị Hồng', CAST(N'1993-05-03' AS Date), N'Nữ', N'022193556677', N'0312345072', N'Việt Nam', N'hong72@example.com', N'66 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Quảng Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH073', N'Nguyễn Văn Khải', CAST(N'1979-09-27' AS Date), N'Nam', N'020079667788', N'0412345073', N'Việt Nam', N'khai73@example.com', N'101 Võ Văn Kiệt, Quận 1, TP.HCM', N'Lạng Sơn')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH074', N'Phạm Thị Yến', CAST(N'1996-08-19' AS Date), N'Nữ', N'033196778899', N'0512345074', N'Việt Nam', N'yen74@example.com', N'23 Nguyễn Văn Trỗi, Quận Phú Nhuận, TP.HCM', N'Hưng Yên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH075', N'Lê Văn Hoàng', CAST(N'1984-01-07' AS Date), N'Nam', N'019084889900', N'0612345075', N'Việt Nam', N'hoang75@example.com', N'12 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Thái Nguyên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH076', N'Nguyễn Thị Thảo', CAST(N'1990-04-14' AS Date), N'Nữ', N'015190990011', N'0712345076', N'Việt Nam', N'thao76@example.com', N'88 Hoàng Văn Thụ, Quận Tân Bình, TP.HCM', N'Yên Bái')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH077', N'Vũ Văn Hải', CAST(N'1981-11-23' AS Date), N'Nam', N'017081223344', N'0812345077', N'Việt Nam', N'hai77@example.com', N'45 Nguyễn Oanh, Quận Gò Vấp, TP.HCM', N'Hòa Bình')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH078', N'Nguyễn Thị Cúc', CAST(N'1997-06-09' AS Date), N'Nữ', N'014197334455', N'0912345078', N'Việt Nam', N'cuc78@example.com', N'77 Phan Đăng Lưu, Quận Phú Nhuận, TP.HCM', N'Sơn La')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH079', N'Phan Văn Long', CAST(N'1983-02-28' AS Date), N'Nam', N'012083445566', N'0398765079', N'Việt Nam', N'long79@example.com', N'11 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Lai Châu')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH080', N'Trần Thị Thu', CAST(N'1994-09-15' AS Date), N'Nữ', N'011194556677', N'0934565080', N'Việt Nam', N'thu80@example.com', N'99 Nguyễn Thái Học, Quận 1, TP.HCM', N'Điện Biên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH081', N'Nguyễn Văn Sơn', CAST(N'1986-04-10' AS Date), N'Nam', N'079086667788', N'0912345081', N'Việt Nam', N'son81@example.com', N'12 Nguyễn Huệ, Quận 1, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH082', N'Trần Thị Hương', CAST(N'1993-09-22' AS Date), N'Nữ', N'001193778899', N'0387655082', N'Việt Nam', N'huong82@example.com', N'45 Hai Bà Trưng, Quận 3, TP.HCM', N'Hà Nội')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH083', N'Lê Văn Phát', CAST(N'1977-12-30' AS Date), N'Nam', N'038077889900', N'0701235083', N'Việt Nam', N'phat83@example.com', N'78 Nguyễn Trãi, Quận 5, TP.HCM', N'Thanh Hóa')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH084', N'Phạm Thị Oanh', CAST(N'2001-06-15' AS Date), N'Nữ', N'079301112233', N'0965435084', N'Việt Nam', N'oanh84@example.com', N'90 Lý Thường Kiệt, Quận 10, TP.HCM', N'Hồ Chí Minh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH085', N'Đỗ Văn Lâm', CAST(N'1994-11-05' AS Date), N'Nam', N'040094223344', N'0856785085', N'Việt Nam', N'lam85@example.com', N'33 Võ Văn Tần, Quận 10, TP.HCM', N'Nghệ An')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH086', N'Nguyễn Thị Vân', CAST(N'1988-02-19' AS Date), N'Nữ', N'002188334455', N'0323455086', N'Việt Nam', N'van86@example.com', N'21 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM', N'Hà Giang')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH087', N'Võ Văn Hậu', CAST(N'1976-07-07' AS Date), N'Nam', N'027076445566', N'0523456087', N'Việt Nam', N'hau87@example.com', N'88 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Bắc Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH088', N'Nguyễn Thị Liên', CAST(N'1999-03-28' AS Date), N'Nữ', N'031199556677', N'0623456088', N'Việt Nam', N'lien88@example.com', N'14 Cách Mạng Tháng 8, Quận 3, TP.HCM', N'Hải Phòng')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH089', N'Phan Văn Hòa', CAST(N'1983-08-14' AS Date), N'Nam', N'036083667788', N'0723456089', N'Việt Nam', N'hoa89@example.com', N'55 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Nam Định')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH090', N'Lý Thị Thanh', CAST(N'1991-01-09' AS Date), N'Nữ', N'046191778899', N'0823456090', N'Việt Nam', N'thanh90@example.com', N'77 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Thừa Thiên Huế')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH091', N'Nguyễn Văn Tài', CAST(N'1980-05-20' AS Date), N'Nam', N'025080889900', N'0923456091', N'Việt Nam', N'tai91@example.com', N'19 Nguyễn Đình Chiểu, Quận 3, TP.HCM', N'Phú Thọ')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH092', N'Trần Thị Quỳnh', CAST(N'1995-12-02' AS Date), N'Nữ', N'022195990011', N'0312345092', N'Việt Nam', N'quynh92@example.com', N'66 Nguyễn Văn Cừ, Quận 5, TP.HCM', N'Quảng Ninh')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH093', N'Nguyễn Văn Duy', CAST(N'1979-09-17' AS Date), N'Nam', N'020079112233', N'0412345093', N'Việt Nam', N'duy93@example.com', N'101 Võ Văn Kiệt, Quận 1, TP.HCM', N'Lạng Sơn')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH094', N'Phạm Thị Hòa', CAST(N'1997-07-11' AS Date), N'Nữ', N'033197223344', N'0512345094', N'Việt Nam', N'hoa94@example.com', N'23 Nguyễn Văn Trỗi, Quận Phú Nhuận, TP.HCM', N'Hưng Yên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH095', N'Lê Văn Hùng', CAST(N'1984-02-25' AS Date), N'Nam', N'019084334455', N'0612345095', N'Việt Nam', N'hung95@example.com', N'12 Nguyễn Văn Linh, Quận 7, TP.HCM', N'Thái Nguyên')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH096', N'Nguyễn Thị Hằng', CAST(N'1990-06-06' AS Date), N'Nữ', N'015190445566', N'0712345096', N'Việt Nam', N'hang96@example.com', N'88 Hoàng Văn Thụ, Quận Tân Bình, TP.HCM', N'Yên Bái')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH097', N'Vũ Văn Nam', CAST(N'1981-03-03' AS Date), N'Nam', N'017081556677', N'0812345097', N'Việt Nam', N'nam97@example.com', N'45 Nguyễn Oanh, Quận Gò Vấp, TP.HCM', N'Hòa Bình')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH098', N'Nguyễn Thị Hậu', CAST(N'1998-08-08' AS Date), N'Nữ', N'014198667788', N'0912345098', N'Việt Nam', N'hau98@example.com', N'77 Phan Đăng Lưu, Quận Phú Nhuận, TP.HCM', N'Sơn La')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH099', N'Phan Văn Quang', CAST(N'1982-10-10' AS Date), N'Nam', N'012082778899', N'0398765099', N'Việt Nam', N'quang99@example.com', N'11 Nguyễn Kiệm, Quận Phú Nhuận, TP.HCM', N'Lai Châu')
+INSERT [dbo].[KhachHang] ([maKH], [hoTen], [ngaySinh], [gioiTinh], [soCCCD], [soDienThoai], [quocTich], [email], [diaChi], [queQuan]) VALUES (N'KH100', N'Trần Thị Minh', CAST(N'1994-04-04' AS Date), N'Nữ', N'011194889900', N'0934565100', N'Việt Nam', N'minh100@example.com', N'99 Nguyễn Thái Học, Quận 1, TP.HCM', N'Điện Biên')
+GO
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM01', N'Giảm 10% toàn bộ hóa đơn', N'LKM001', CAST(10.00 AS Decimal(18, 2)), CAST(N'2024-06-30' AS Date), CAST(N'2025-07-05' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM02', N'Giảm 15% cho khách đặt từ 3 phòng trở lên', N'LKM001', CAST(15.00 AS Decimal(18, 2)), CAST(N'2024-02-20' AS Date), CAST(N'2025-02-23' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM03', N'Giảm 30% cho khách lưu trú từ 5 đêm trở lên', N'LKM001', CAST(30.00 AS Decimal(18, 2)), CAST(N'2025-11-15' AS Date), CAST(N'2025-11-30' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM04', N'Giảm 5% cho hóa đơn trên 10 triệu', N'LKM001', CAST(5.00 AS Decimal(18, 2)), CAST(N'2025-10-01' AS Date), CAST(N'2025-10-31' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM05', N'Giảm 200k cho phòng Suite', N'LKM002', CAST(200000.00 AS Decimal(18, 2)), CAST(N'2024-03-08' AS Date), CAST(N'2024-03-10' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM06', N'Giảm 20% khi đặt phòng Deluxe', N'LKM002', CAST(20.00 AS Decimal(18, 2)), CAST(N'2025-10-01' AS Date), CAST(N'2025-10-31' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM07', N'Giảm 10% cho khách đặt phòng cuối tuần', N'LKM002', CAST(10.00 AS Decimal(18, 2)), CAST(N'2025-11-01' AS Date), CAST(N'2025-11-30' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM08', N'Giảm 5% dịch vụ spa', N'LKM003', CAST(5.00 AS Decimal(18, 2)), CAST(N'2024-01-25' AS Date), CAST(N'2024-01-27' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM09', N'Tặng 1 suất ăn sáng miễn phí', N'LKM003', CAST(100000.00 AS Decimal(18, 2)), CAST(N'2024-04-14' AS Date), CAST(N'2024-04-16' AS Date))
+INSERT [dbo].[KhuyenMai] ([maKM], [tenKM], [maLoaiKM], [giaTri], [ngayBatDau], [ngayKetThuc]) VALUES (N'KM10', N'Giảm 50% dịch vụ giặt ủi', N'LKM003', CAST(50.00 AS Decimal(18, 2)), CAST(N'2025-10-05' AS Date), CAST(N'2025-10-20' AS Date))
+GO
+INSERT [dbo].[LoaiDichVu] ([maLoaiDV], [tenLoaiDV]) VALUES (N'LDV001', N'Ăn uống')
+INSERT [dbo].[LoaiDichVu] ([maLoaiDV], [tenLoaiDV]) VALUES (N'LDV002', N'Giặt ủi')
+INSERT [dbo].[LoaiDichVu] ([maLoaiDV], [tenLoaiDV]) VALUES (N'LDV003', N'Spa / Massage')
+INSERT [dbo].[LoaiDichVu] ([maLoaiDV], [tenLoaiDV]) VALUES (N'LDV004', N'Vận chuyển')
+INSERT [dbo].[LoaiDichVu] ([maLoaiDV], [tenLoaiDV]) VALUES (N'LDV005', N'Giải trí')
+INSERT [dbo].[LoaiDichVu] ([maLoaiDV], [tenLoaiDV]) VALUES (N'LDV006', N'Khác')
+GO
+INSERT [dbo].[LoaiKhuyenMai] ([maLoaiKM], [tenLoaiKM]) VALUES (N'LKM001', N'Hóa đơn')
+INSERT [dbo].[LoaiKhuyenMai] ([maLoaiKM], [tenLoaiKM]) VALUES (N'LKM002', N'Phòng')
+INSERT [dbo].[LoaiKhuyenMai] ([maLoaiKM], [tenLoaiKM]) VALUES (N'LKM003', N'Dịch vụ')
+GO
+INSERT [dbo].[LoaiPhong] ([maLoaiPhong], [tenLoaiPhong], [moTa], [giaPhong]) VALUES (N'LP001', N'Standard', N'Phòng tiêu chuẩn', CAST(500000.00 AS Decimal(10, 2)))
+INSERT [dbo].[LoaiPhong] ([maLoaiPhong], [tenLoaiPhong], [moTa], [giaPhong]) VALUES (N'LP002', N'Deluxe', N'Phòng cao cấp', CAST(800000.00 AS Decimal(10, 2)))
+INSERT [dbo].[LoaiPhong] ([maLoaiPhong], [tenLoaiPhong], [moTa], [giaPhong]) VALUES (N'LP003', N'Suite', N'Phòng hạng sang', CAST(1200000.00 AS Decimal(10, 2)))
+GO
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV001', N'Nguyễn Văn Quản', CAST(N'1980-05-12' AS Date), N'Nam', N'0912345001', N'001080800123', N'CV001', N'quanly1', N'pass001', N'12 Nguyễn Trãi, Hà Nội', N'Hà Nội', CAST(25000000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV002', N'Trần Thị Hạnh', CAST(N'1985-07-20' AS Date), N'Nữ', N'0912345002', N'079185850456', N'CV001', N'quanly2', N'pass002', N'45 Lê Lợi, TP.HCM', N'TP.HCM', CAST(24000000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV003', N'Lê Văn Bình', CAST(N'1990-03-15' AS Date), N'Nam', N'0912345003', N'048090900321', N'CV002', N'letan1', N'pass003', N'32 Nguyễn Văn Linh, Đà Nẵng', N'Đà Nẵng', CAST(10000000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV004', N'Phạm Thị Hoa', CAST(N'1992-09-10' AS Date), N'Nữ', N'0912345004', N'001192920654', N'CV002', N'letan2', N'pass004', N'123 Giải Phóng, Hà Nội', N'Hà Nội', CAST(10000000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV005', N'Nguyễn Văn Hùng', CAST(N'1995-11-25' AS Date), N'Nam', N'0912345005', N'079095950987', N'CV002', N'letan3', N'pass005', N'56 Lê Duẩn, TP.HCM', N'TP.HCM', CAST(9500000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV006', N'Đỗ Thị Mai', CAST(N'1993-04-18' AS Date), N'Nữ', N'0912345006', N'048193930842', N'CV002', N'letan4', N'pass006', N'21 Nguyễn Tri Phương, Đà Nẵng', N'Đà Nẵng', CAST(9500000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV007', N'Vũ Văn Nam', CAST(N'1996-06-30' AS Date), N'Nam', N'0912345007', N'001096960512', N'CV002', N'letan5', N'pass007', N'89 Trần Duy Hưng, Hà Nội', N'Hà Nội', CAST(9000000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV008', N'Nguyễn Thị Lan', CAST(N'1997-08-22' AS Date), N'Nữ', N'0912345008', N'079197970345', N'CV002', N'letan6', N'pass008', N'22 Lý Tự Trọng, TP.HCM', N'TP.HCM', CAST(9000000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV009', N'Phan Văn Dũng', CAST(N'1988-12-05' AS Date), N'Nam', N'0912345009', N'048088880754', N'CV002', N'letan7', N'pass009', N'77 Nguyễn Văn Linh, Đà Nẵng', N'Đà Nẵng', CAST(8500000.00 AS Decimal(18, 2)), 1)
+INSERT [dbo].[NhanVien] ([maNV], [hoTen], [ngaySinh], [gioiTinh], [soDienThoai], [soCCCD], [maChucVu], [tenDangNhap], [matKhau], [diaChi], [queQuan], [luong], [trangThai]) VALUES (N'NV010', N'Lý Thị Ngọc', CAST(N'1994-02-14' AS Date), N'Nữ', N'0912345010', N'001194940671', N'CV002', N'letan8', N'pass010', N'90 Hoàng Hoa Thám, Hà Nội', N'Hà Nội', CAST(8500000.00 AS Decimal(18, 2)), 1)
+GO
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP001', N'KH001', N'NV003', CAST(N'2024-01-05T09:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP002', N'KH002', N'NV004', CAST(N'2024-02-12T14:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP003', N'KH003', N'NV005', CAST(N'2024-03-08T10:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP004', N'KH004', N'NV006', CAST(N'2024-01-25T16:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP005', N'KH005', N'NV007', CAST(N'2024-04-14T08:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP006', N'KH006', N'NV008', CAST(N'2024-02-20T11:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP007', N'KH007', N'NV009', CAST(N'2024-05-03T13:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP008', N'KH008', N'NV010', CAST(N'2024-03-17T15:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP009', N'KH009', N'NV003', CAST(N'2024-06-01T17:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP010', N'KH010', N'NV004', CAST(N'2024-02-28T19:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP011', N'KH011', N'NV005', CAST(N'2024-04-09T07:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP012', N'KH012', N'NV006', CAST(N'2024-01-18T09:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP013', N'KH013', N'NV007', CAST(N'2024-05-22T11:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP014', N'KH014', N'NV008', CAST(N'2024-03-11T14:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP015', N'KH015', N'NV009', CAST(N'2024-06-15T16:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP016', N'KH016', N'NV010', CAST(N'2024-02-07T18:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP017', N'KH017', N'NV003', CAST(N'2024-04-30T20:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP018', N'KH018', N'NV004', CAST(N'2024-01-29T08:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP019', N'KH019', N'NV005', CAST(N'2024-05-10T10:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP020', N'KH020', N'NV006', CAST(N'2024-03-25T12:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP021', N'KH021', N'NV007', CAST(N'2024-01-14T15:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP022', N'KH022', N'NV008', CAST(N'2024-04-02T17:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP023', N'KH023', N'NV009', CAST(N'2024-02-19T19:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP024', N'KH024', N'NV010', CAST(N'2024-05-27T21:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP025', N'KH025', N'NV003', CAST(N'2024-03-06T09:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP026', N'KH026', N'NV004', CAST(N'2024-06-12T14:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP027', N'KH027', N'NV005', CAST(N'2024-01-21T10:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP028', N'KH028', N'NV006', CAST(N'2024-04-18T16:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP029', N'KH029', N'NV007', CAST(N'2024-02-09T08:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP030', N'KH030', N'NV008', CAST(N'2024-05-05T11:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP031', N'KH031', N'NV009', CAST(N'2024-03-14T13:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP032', N'KH032', N'NV010', CAST(N'2024-06-20T15:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP033', N'KH033', N'NV003', CAST(N'2024-01-10T17:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP034', N'KH034', N'NV004', CAST(N'2024-04-25T19:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP035', N'KH035', N'NV005', CAST(N'2024-02-15T07:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP036', N'KH036', N'NV006', CAST(N'2024-05-30T09:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP037', N'KH037', N'NV007', CAST(N'2024-03-19T11:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP038', N'KH038', N'NV008', CAST(N'2024-06-08T14:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP039', N'KH039', N'NV009', CAST(N'2024-01-27T16:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP040', N'KH040', N'NV010', CAST(N'2024-04-12T18:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP041', N'KH041', N'NV003', CAST(N'2024-02-05T20:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP042', N'KH042', N'NV004', CAST(N'2024-05-18T08:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP043', N'KH043', N'NV005', CAST(N'2024-03-02T10:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP044', N'KH044', N'NV006', CAST(N'2024-06-25T12:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP045', N'KH045', N'NV007', CAST(N'2024-01-16T15:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP046', N'KH046', N'NV008', CAST(N'2024-04-07T17:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP047', N'KH047', N'NV009', CAST(N'2024-02-22T19:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP048', N'KH048', N'NV010', CAST(N'2024-05-09T21:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP049', N'KH049', N'NV003', CAST(N'2024-03-28T09:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP050', N'KH050', N'NV004', CAST(N'2024-06-14T13:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP051', N'KH051', N'NV005', CAST(N'2024-01-08T15:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP052', N'KH052', N'NV006', CAST(N'2024-04-20T18:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP053', N'KH053', N'NV007', CAST(N'2024-02-11T20:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP054', N'KH054', N'NV008', CAST(N'2024-05-01T08:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP055', N'KH055', N'NV009', CAST(N'2024-03-23T10:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP056', N'KH056', N'NV010', CAST(N'2024-06-05T12:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP057', N'KH057', N'NV003', CAST(N'2024-01-30T14:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP058', N'KH058', N'NV004', CAST(N'2024-04-16T16:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP059', N'KH059', N'NV005', CAST(N'2024-02-27T18:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP060', N'KH060', N'NV006', CAST(N'2024-05-21T20:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP061', N'KH061', N'NV007', CAST(N'2024-03-09T09:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP062', N'KH062', N'NV008', CAST(N'2024-06-18T11:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP063', N'KH063', N'NV009', CAST(N'2024-01-12T13:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP064', N'KH064', N'NV010', CAST(N'2024-04-28T15:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP065', N'KH065', N'NV003', CAST(N'2024-02-03T17:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP066', N'KH066', N'NV004', CAST(N'2024-05-13T19:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP067', N'KH067', N'NV005', CAST(N'2024-03-05T21:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP068', N'KH068', N'NV006', CAST(N'2024-06-23T08:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP069', N'KH069', N'NV007', CAST(N'2024-01-19T10:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP070', N'KH070', N'NV008', CAST(N'2024-04-04T12:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP071', N'KH071', N'NV009', CAST(N'2024-02-25T14:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP072', N'KH072', N'NV010', CAST(N'2024-05-16T16:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP073', N'KH073', N'NV003', CAST(N'2024-03-12T18:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP074', N'KH074', N'NV004', CAST(N'2024-06-09T20:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP075', N'KH075', N'NV005', CAST(N'2024-01-23T09:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP076', N'KH076', N'NV006', CAST(N'2024-04-14T11:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP077', N'KH077', N'NV007', CAST(N'2024-02-08T13:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP078', N'KH078', N'NV008', CAST(N'2024-05-06T15:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP079', N'KH079', N'NV009', CAST(N'2024-03-27T18:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP080', N'KH080', N'NV010', CAST(N'2024-06-19T20:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP081', N'KH081', N'NV003', CAST(N'2024-01-07T08:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP082', N'KH082', N'NV004', CAST(N'2024-04-22T10:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP083', N'KH083', N'NV005', CAST(N'2024-02-13T12:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP084', N'KH084', N'NV006', CAST(N'2024-05-25T14:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP085', N'KH085', N'NV007', CAST(N'2024-03-04T16:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP086', N'KH086', N'NV008', CAST(N'2024-06-11T18:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP087', N'KH087', N'NV009', CAST(N'2024-01-28T20:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP088', N'KH088', N'NV010', CAST(N'2024-04-08T09:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP089', N'KH089', N'NV003', CAST(N'2024-02-17T11:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP090', N'KH090', N'NV004', CAST(N'2024-05-29T13:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP091', N'KH091', N'NV005', CAST(N'2024-03-15T15:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP092', N'KH092', N'NV006', CAST(N'2024-06-07T18:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP093', N'KH093', N'NV007', CAST(N'2024-01-20T20:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP094', N'KH094', N'NV008', CAST(N'2024-04-03T08:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP095', N'KH095', N'NV009', CAST(N'2024-02-26T10:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP096', N'KH096', N'NV010', CAST(N'2024-05-11T12:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP097', N'KH097', N'NV003', CAST(N'2024-03-21T15:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP098', N'KH098', N'NV004', CAST(N'2024-06-13T17:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP099', N'KH099', N'NV005', CAST(N'2024-01-09T19:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP100', N'KH100', N'NV006', CAST(N'2024-04-27T21:50:00.000' AS DateTime), N'TTP002', NULL)
+GO
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP101', N'KH001', N'NV007', CAST(N'2024-02-06T09:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP102', N'KH002', N'NV008', CAST(N'2024-05-17T14:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP103', N'KH003', N'NV009', CAST(N'2024-03-01T10:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP104', N'KH004', N'NV010', CAST(N'2024-06-24T16:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP105', N'KH005', N'NV003', CAST(N'2024-01-13T08:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP106', N'KH006', N'NV004', CAST(N'2024-04-10T11:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP107', N'KH007', N'NV005', CAST(N'2024-02-21T13:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP108', N'KH008', N'NV006', CAST(N'2024-05-08T15:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP109', N'KH009', N'NV007', CAST(N'2024-03-07T17:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP110', N'KH010', N'NV008', CAST(N'2024-06-02T19:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP111', N'KH011', N'NV009', CAST(N'2024-01-26T07:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP112', N'KH012', N'NV010', CAST(N'2024-04-15T09:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP113', N'KH013', N'NV003', CAST(N'2024-02-18T11:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP114', N'KH014', N'NV004', CAST(N'2024-05-28T14:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP115', N'KH015', N'NV005', CAST(N'2024-03-22T16:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP116', N'KH016', N'NV006', CAST(N'2024-06-06T18:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP117', N'KH017', N'NV007', CAST(N'2024-01-17T20:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP118', N'KH018', N'NV008', CAST(N'2024-04-19T08:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP119', N'KH019', N'NV009', CAST(N'2024-02-24T10:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP120', N'KH020', N'NV010', CAST(N'2024-05-12T12:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP121', N'KH021', N'NV003', CAST(N'2024-03-10T15:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP122', N'KH022', N'NV004', CAST(N'2024-06-21T17:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP123', N'KH023', N'NV005', CAST(N'2024-01-11T19:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP124', N'KH024', N'NV006', CAST(N'2024-04-26T21:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP125', N'KH025', N'NV007', CAST(N'2024-02-16T09:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP126', N'KH026', N'NV008', CAST(N'2024-05-04T13:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP127', N'KH027', N'NV009', CAST(N'2024-03-20T15:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP128', N'KH028', N'NV010', CAST(N'2024-06-17T18:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP129', N'KH029', N'NV003', CAST(N'2024-01-22T20:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP130', N'KH030', N'NV004', CAST(N'2024-04-06T08:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP131', N'KH031', N'NV005', CAST(N'2024-02-28T10:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP132', N'KH032', N'NV006', CAST(N'2024-05-19T12:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP133', N'KH033', N'NV007', CAST(N'2024-03-03T15:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP134', N'KH034', N'NV008', CAST(N'2024-06-10T17:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP135', N'KH035', N'NV009', CAST(N'2024-01-31T19:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP136', N'KH036', N'NV010', CAST(N'2024-04-13T21:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP137', N'KH037', N'NV003', CAST(N'2024-02-04T09:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP138', N'KH038', N'NV004', CAST(N'2024-05-23T11:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP139', N'KH039', N'NV005', CAST(N'2024-03-16T13:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP140', N'KH040', N'NV006', CAST(N'2024-06-27T15:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP141', N'KH041', N'NV007', CAST(N'2024-01-15T18:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP142', N'KH042', N'NV008', CAST(N'2024-04-01T20:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP143', N'KH043', N'NV009', CAST(N'2024-02-12T08:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP144', N'KH044', N'NV010', CAST(N'2024-05-26T10:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP145', N'KH045', N'NV003', CAST(N'2024-03-08T12:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP146', N'KH046', N'NV004', CAST(N'2024-06-04T14:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP147', N'KH047', N'NV005', CAST(N'2024-01-19T16:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP148', N'KH048', N'NV006', CAST(N'2024-04-21T18:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP149', N'KH049', N'NV007', CAST(N'2024-02-07T20:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP150', N'KH050', N'NV008', CAST(N'2024-05-15T09:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP151', N'KH051', N'NV009', CAST(N'2024-03-29T11:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP152', N'KH052', N'NV010', CAST(N'2024-06-16T13:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP153', N'KH053', N'NV003', CAST(N'2024-01-24T15:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP154', N'KH054', N'NV004', CAST(N'2024-04-09T18:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP155', N'KH055', N'NV005', CAST(N'2024-02-20T20:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP156', N'KH056', N'NV006', CAST(N'2024-05-07T08:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP157', N'KH057', N'NV007', CAST(N'2024-03-18T10:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP158', N'KH058', N'NV008', CAST(N'2024-06-11T12:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP159', N'KH059', N'NV009', CAST(N'2024-01-27T15:05:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP160', N'KH060', N'NV010', CAST(N'2024-04-17T17:20:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP161', N'KH061', N'NV003', CAST(N'2024-02-02T19:35:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP162', N'KH062', N'NV004', CAST(N'2024-05-20T21:50:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP163', N'KH063', N'NV005', CAST(N'2024-03-06T09:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP164', N'KH064', N'NV006', CAST(N'2024-06-22T11:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP165', N'KH065', N'NV007', CAST(N'2024-01-09T13:40:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP166', N'KH066', N'NV008', CAST(N'2024-04-24T15:55:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP167', N'KH067', N'NV009', CAST(N'2024-02-14T18:10:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP168', N'KH068', N'NV010', CAST(N'2024-05-30T20:25:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP169', N'KH069', N'NV003', CAST(N'2024-03-25T08:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP170', N'KH070', N'NV004', CAST(N'2024-06-08T10:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP171', N'KH071', N'NV005', CAST(N'2024-01-28T12:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP172', N'KH072', N'NV006', CAST(N'2024-04-05T14:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP173', N'KH073', N'NV007', CAST(N'2024-02-23T16:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP174', N'KH074', N'NV008', CAST(N'2024-05-18T18:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP175', N'KH075', N'NV009', CAST(N'2024-03-13T20:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP176', N'KH076', N'NV010', CAST(N'2024-06-03T09:00:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP177', N'KH077', N'NV003', CAST(N'2024-01-30T11:15:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP178', N'KH078', N'NV004', CAST(N'2024-04-27T13:30:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP179', N'KH079', N'NV005', CAST(N'2024-02-19T15:45:00.000' AS DateTime), N'TTP002', NULL)
+INSERT [dbo].[PhieuDatPhong] ([maDatPhong], [maKH], [maNV], [ngayXuatPhieu], [maTrangThai], [ghiChu]) VALUES (N'DP180', N'KH080', N'NV006', CAST(N'2024-05-14T18:00:00.000' AS DateTime), N'TTP002', NULL)
+GO
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P001', N'101', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P002', N'102', N'LP001', N'TT002', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P003', N'103', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P004', N'104', N'LP001', N'TT003', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P005', N'105', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P006', N'106', N'LP001', N'TT002', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P007', N'107', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P008', N'108', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P009', N'109', N'LP001', N'TT003', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P010', N'110', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P011', N'111', N'LP001', N'TT002', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P012', N'112', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P013', N'113', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P014', N'114', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P015', N'115', N'LP001', N'TT002', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P016', N'116', N'LP001', N'TT001', 1, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P017', N'201', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P018', N'202', N'LP001', N'TT002', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P019', N'203', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P020', N'204', N'LP001', N'TT003', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P021', N'205', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P022', N'206', N'LP001', N'TT002', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P023', N'207', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P024', N'208', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P025', N'209', N'LP001', N'TT003', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P026', N'210', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P027', N'211', N'LP001', N'TT002', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P028', N'212', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P029', N'213', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P030', N'214', N'LP001', N'TT001', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P031', N'215', N'LP001', N'TT002', 2, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P032', N'301', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P033', N'302', N'LP001', N'TT002', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P034', N'303', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P035', N'304', N'LP001', N'TT003', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P036', N'305', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P037', N'306', N'LP001', N'TT002', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P038', N'307', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P039', N'308', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P040', N'309', N'LP001', N'TT003', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P041', N'310', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P042', N'311', N'LP001', N'TT002', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P043', N'312', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P044', N'313', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P045', N'314', N'LP001', N'TT001', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P046', N'315', N'LP001', N'TT002', 3, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P047', N'401', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P048', N'402', N'LP001', N'TT002', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P049', N'403', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P050', N'404', N'LP001', N'TT003', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P051', N'405', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P052', N'406', N'LP001', N'TT002', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P053', N'407', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P054', N'408', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P055', N'409', N'LP001', N'TT003', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P056', N'410', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P057', N'411', N'LP001', N'TT002', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P058', N'412', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P059', N'413', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P060', N'414', N'LP001', N'TT001', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P061', N'415', N'LP001', N'TT002', 4, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P062', N'501', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P063', N'502', N'LP001', N'TT002', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P064', N'503', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P065', N'504', N'LP001', N'TT003', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P066', N'505', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P067', N'506', N'LP001', N'TT002', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P068', N'507', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P069', N'508', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P070', N'509', N'LP001', N'TT003', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P071', N'510', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P072', N'511', N'LP001', N'TT002', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P073', N'512', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P074', N'513', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P075', N'514', N'LP001', N'TT001', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P076', N'515', N'LP001', N'TT002', 5, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P077', N'601', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P078', N'602', N'LP001', N'TT002', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P079', N'603', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P080', N'604', N'LP001', N'TT003', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P081', N'605', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P082', N'606', N'LP001', N'TT002', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P083', N'607', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P084', N'608', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P085', N'609', N'LP001', N'TT003', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P086', N'610', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P087', N'611', N'LP001', N'TT002', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P088', N'612', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P089', N'613', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P090', N'614', N'LP001', N'TT001', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P091', N'615', N'LP001', N'TT002', 6, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P092', N'701', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P093', N'702', N'LP002', N'TT002', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P094', N'703', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P095', N'704', N'LP002', N'TT003', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P096', N'705', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P097', N'706', N'LP002', N'TT002', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P098', N'707', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P099', N'708', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P100', N'709', N'LP002', N'TT003', 7, 1)
+GO
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P101', N'710', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P102', N'711', N'LP002', N'TT002', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P103', N'712', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P104', N'713', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P105', N'714', N'LP002', N'TT001', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P106', N'715', N'LP002', N'TT002', 7, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P107', N'801', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P108', N'802', N'LP002', N'TT002', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P109', N'803', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P110', N'804', N'LP002', N'TT003', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P111', N'805', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P112', N'806', N'LP002', N'TT002', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P113', N'807', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P114', N'808', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P115', N'809', N'LP002', N'TT003', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P116', N'810', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P117', N'811', N'LP002', N'TT002', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P118', N'812', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P119', N'813', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P120', N'814', N'LP002', N'TT001', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P121', N'815', N'LP002', N'TT002', 8, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P122', N'901', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P123', N'902', N'LP002', N'TT002', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P124', N'903', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P125', N'904', N'LP002', N'TT003', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P126', N'905', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P127', N'906', N'LP002', N'TT002', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P128', N'907', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P129', N'908', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P130', N'909', N'LP002', N'TT003', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P131', N'910', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P132', N'911', N'LP002', N'TT002', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P133', N'912', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P134', N'913', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P135', N'914', N'LP002', N'TT001', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P136', N'915', N'LP002', N'TT002', 9, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P137', N'1001', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P138', N'1002', N'LP003', N'TT002', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P139', N'1003', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P140', N'1004', N'LP003', N'TT003', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P141', N'1005', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P142', N'1006', N'LP003', N'TT002', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P143', N'1007', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P144', N'1008', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P145', N'1009', N'LP003', N'TT003', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P146', N'1010', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P147', N'1011', N'LP003', N'TT002', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P148', N'1012', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P149', N'1013', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P150', N'1014', N'LP003', N'TT001', 10, 1)
+INSERT [dbo].[Phong] ([maPhong], [soPhong], [maLoaiPhong], [maTrangThai], [tang], [hoatDong]) VALUES (N'P151', N'1015', N'LP003', N'TT002', 10, 1)
+GO
+INSERT [dbo].[TrangThaiPhieuDatPhong] ([maTrangThai], [tenTrangThai]) VALUES (N'TTP001', N'Chờ nhận phòng')
+INSERT [dbo].[TrangThaiPhieuDatPhong] ([maTrangThai], [tenTrangThai]) VALUES (N'TTP002', N'Đã nhận')
+INSERT [dbo].[TrangThaiPhieuDatPhong] ([maTrangThai], [tenTrangThai]) VALUES (N'TTP003', N'Đã hủy')
+GO
+INSERT [dbo].[TrangThaiPhong] ([maTrangThai], [tenTrangThai], [moTa]) VALUES (N'TT001', N'Sẵn sàng', N'Phòng trống, có thể nhận khách')
+INSERT [dbo].[TrangThaiPhong] ([maTrangThai], [tenTrangThai], [moTa]) VALUES (N'TT002', N'Đang sử dụng', N'Khách đang lưu trú')
+INSERT [dbo].[TrangThaiPhong] ([maTrangThai], [tenTrangThai], [moTa]) VALUES (N'TT003', N'Chờ dọn dẹp', N'Phòng vừa trả, cần dọn')
+INSERT [dbo].[TrangThaiPhong] ([maTrangThai], [tenTrangThai], [moTa]) VALUES (N'TT004', N'Đặt trước', N'Phòng đã được khách hàng đặt trước')
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__KhachHan__C84E607207372F5D]    Script Date: 11/20/2025 1:41:09 PM ******/
+ALTER TABLE [dbo].[KhachHang] ADD UNIQUE NONCLUSTERED 
+(
+	[soCCCD] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__NhanVien__C84E60724BC0AC42]    Script Date: 11/20/2025 1:41:09 PM ******/
+ALTER TABLE [dbo].[NhanVien] ADD UNIQUE NONCLUSTERED 
+(
+	[soCCCD] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[ChiTietHoaDonPhong] ADD  DEFAULT ((0)) FOR [phuThu]
+GO
+ALTER TABLE [dbo].[Phong] ADD  DEFAULT ((1)) FOR [hoatDong]
+GO
+ALTER TABLE [dbo].[ChiTietHoaDonDichVu]  WITH CHECK ADD FOREIGN KEY([maPhong])
+REFERENCES [dbo].[Phong] ([maPhong])
+GO
+ALTER TABLE [dbo].[ChiTietHoaDonDichVu]  WITH CHECK ADD FOREIGN KEY([maDV])
+REFERENCES [dbo].[DichVu] ([maDV])
+GO
+ALTER TABLE [dbo].[ChiTietHoaDonDichVu]  WITH CHECK ADD FOREIGN KEY([maHD])
+REFERENCES [dbo].[HoaDon] ([maHoaDon])
+GO
+ALTER TABLE [dbo].[ChiTietHoaDonPhong]  WITH CHECK ADD FOREIGN KEY([maHoaDon])
+REFERENCES [dbo].[HoaDon] ([maHoaDon])
+GO
+ALTER TABLE [dbo].[ChiTietHoaDonPhong]  WITH CHECK ADD FOREIGN KEY([maPhong])
+REFERENCES [dbo].[Phong] ([maPhong])
+GO
+ALTER TABLE [dbo].[ChiTietPhieuDatDichVu]  WITH CHECK ADD FOREIGN KEY([maDatPhong])
+REFERENCES [dbo].[PhieuDatPhong] ([maDatPhong])
+GO
+ALTER TABLE [dbo].[ChiTietPhieuDatDichVu]  WITH CHECK ADD FOREIGN KEY([maDV])
+REFERENCES [dbo].[DichVu] ([maDV])
+GO
+ALTER TABLE [dbo].[ChiTietPhieuDatPhong]  WITH CHECK ADD FOREIGN KEY([maDatPhong])
+REFERENCES [dbo].[PhieuDatPhong] ([maDatPhong])
+GO
+ALTER TABLE [dbo].[ChiTietPhieuDatPhong]  WITH CHECK ADD FOREIGN KEY([maPhong])
+REFERENCES [dbo].[Phong] ([maPhong])
+GO
+ALTER TABLE [dbo].[DichVu]  WITH CHECK ADD FOREIGN KEY([maDVT])
+REFERENCES [dbo].[DonViTinh] ([maDVT])
+GO
+ALTER TABLE [dbo].[DichVu]  WITH CHECK ADD FOREIGN KEY([maLoaiDV])
+REFERENCES [dbo].[LoaiDichVu] ([maLoaiDV])
+GO
+ALTER TABLE [dbo].[HoaDon]  WITH CHECK ADD FOREIGN KEY([maDatPhong])
+REFERENCES [dbo].[PhieuDatPhong] ([maDatPhong])
+GO
+ALTER TABLE [dbo].[HoaDon]  WITH CHECK ADD FOREIGN KEY([maKH])
+REFERENCES [dbo].[KhachHang] ([maKH])
+GO
+ALTER TABLE [dbo].[HoaDon]  WITH CHECK ADD FOREIGN KEY([maNV])
+REFERENCES [dbo].[NhanVien] ([maNV])
+GO
+ALTER TABLE [dbo].[HoaDon_KhuyenMai]  WITH CHECK ADD FOREIGN KEY([maHoaDon])
+REFERENCES [dbo].[HoaDon] ([maHoaDon])
+GO
+ALTER TABLE [dbo].[HoaDon_KhuyenMai]  WITH CHECK ADD FOREIGN KEY([maKM])
+REFERENCES [dbo].[KhuyenMai] ([maKM])
+GO
+ALTER TABLE [dbo].[KhuyenMai]  WITH CHECK ADD FOREIGN KEY([maLoaiKM])
+REFERENCES [dbo].[LoaiKhuyenMai] ([maLoaiKM])
+GO
+ALTER TABLE [dbo].[NhanVien]  WITH CHECK ADD FOREIGN KEY([maChucVu])
+REFERENCES [dbo].[ChucVu] ([maChucVu])
+GO
+ALTER TABLE [dbo].[PhieuDatPhong]  WITH CHECK ADD FOREIGN KEY([maTrangThai])
+REFERENCES [dbo].[TrangThaiPhieuDatPhong] ([maTrangThai])
+GO
+ALTER TABLE [dbo].[PhieuDatPhong]  WITH CHECK ADD FOREIGN KEY([maKH])
+REFERENCES [dbo].[KhachHang] ([maKH])
+GO
+ALTER TABLE [dbo].[PhieuDatPhong]  WITH CHECK ADD FOREIGN KEY([maNV])
+REFERENCES [dbo].[NhanVien] ([maNV])
+GO
+ALTER TABLE [dbo].[Phong]  WITH CHECK ADD FOREIGN KEY([maLoaiPhong])
+REFERENCES [dbo].[LoaiPhong] ([maLoaiPhong])
+GO
+ALTER TABLE [dbo].[Phong]  WITH CHECK ADD FOREIGN KEY([maTrangThai])
+REFERENCES [dbo].[TrangThaiPhong] ([maTrangThai])
+GO
+USE [master]
+GO
+ALTER DATABASE [QuanLyKhachSan] SET  READ_WRITE 
+GO
