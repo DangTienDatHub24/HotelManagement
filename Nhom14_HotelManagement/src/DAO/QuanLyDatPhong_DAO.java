@@ -203,7 +203,7 @@ public class QuanLyDatPhong_DAO {
 
 	        rs.close();
 	        stmt.close();
-	        
+
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
@@ -222,7 +222,7 @@ public class QuanLyDatPhong_DAO {
 	            "FROM ChiTietPhieuDatPhong ct " +
 	            "JOIN PhieuDatPhong pd ON ct.maDatPhong = pd.maDatPhong " +
 	            "WHERE ct.maPhong = ? " +
-	            "  AND pd.maTrangThai IN ('TTP001','TTP002') " + 
+	            "  AND pd.maTrangThai IN ('TTP001','TTP002') " +
 	            "  AND ct.ngayNhanPhong < ? " +
 	            "  AND ct.ngayTraPhong > ?";
 
@@ -344,7 +344,7 @@ public class QuanLyDatPhong_DAO {
 
 	        rs.close();
 	        stmt.close();
-	        
+
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
@@ -434,7 +434,7 @@ public class QuanLyDatPhong_DAO {
 
 	        rs.close();
 	        stmt.close();
-	        
+
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
@@ -1465,7 +1465,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) count = rs.getInt(1);
 
-	        rs.close(); stmt.close(); 
+	        rs.close(); stmt.close();
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return count;
 	}
@@ -1491,7 +1491,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) count = rs.getInt(1);
 
-	        rs.close(); stmt.close(); 
+	        rs.close(); stmt.close();
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return count;
 	}
@@ -1520,7 +1520,7 @@ public class QuanLyDatPhong_DAO {
 	        ResultSet rs = stmt.executeQuery();
 	        if (rs.next()) count = rs.getInt(1);
 
-	        rs.close(); stmt.close(); 
+	        rs.close(); stmt.close();
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return count;
 	}

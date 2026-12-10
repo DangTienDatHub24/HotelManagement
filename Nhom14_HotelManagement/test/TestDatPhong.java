@@ -8,7 +8,7 @@ import connectDB.ConnectDB;
 
 /** Chay tren database test rieng, khong chay tren du lieu su dung that. */
 public class TestDatPhong {
-    private static Connection con;
+    static Connection con;
     private static int soCa;
 
     public static void main(String[] args) throws Exception {
@@ -52,7 +52,7 @@ public class TestDatPhong {
         }
     }
 
-    private static void taoDuLieu(int i) throws SQLException {
+    static void taoDuLieu(int i) throws SQLException {
         String phong = "P99000" + i, phieu = "DP99000" + i;
         exec("INSERT Phong(maPhong,soPhong,maLoaiPhong,maTrangThai,tang,hoatDong) "
                 + "SELECT '" + phong + "','9900" + i + "',MIN(maLoaiPhong),'TT001',99,1 FROM LoaiPhong");
@@ -62,7 +62,7 @@ public class TestDatPhong {
                 + "',DATEADD(hour,-1,GETDATE()),DATEADD(hour,23,GETDATE()))");
     }
 
-    private static void donDuLieu() throws SQLException {
+    static void donDuLieu() throws SQLException {
         for (int i = 1; i <= 4; i++) {
             String phieu = "DP99000" + i, phong = "P99000" + i;
             exec("DELETE FROM ChiTietHoaDonDichVu WHERE maHD IN (SELECT maHoaDon FROM HoaDon WHERE maDatPhong='" + phieu + "')");
@@ -75,10 +75,10 @@ public class TestDatPhong {
         }
     }
 
-    private static void exec(String sql) throws SQLException {
+    static void exec(String sql) throws SQLException {
         try (Statement st = con.createStatement()) { st.executeUpdate(sql); }
     }
-    private static int count(String sql) throws SQLException {
+    static int count(String sql) throws SQLException {
         try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(sql)) { rs.next(); return rs.getInt(1); }
     }
     private static void check(boolean dung, String message) {

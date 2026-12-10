@@ -338,6 +338,11 @@ public class trangChu extends JFrame {
 		});
 
 		itemphieudatphong.addActionListener(e -> {
+			pnlTimKiemPhieuDatPhong.loadData();
+			cardLayout.show(mainPanel, "TIMKIEM_PHIEUDATPHONG");
+		});
+		itemdatdichvu.addActionListener(e -> {
+			pnlTimKiemPhieuDatPhong.loadData();
 			cardLayout.show(mainPanel, "TIMKIEM_PHIEUDATPHONG");
 		});
 

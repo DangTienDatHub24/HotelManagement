@@ -276,7 +276,10 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
             	}
             }
         });
-//      btnThemDichVu.addActionListener(e -> thanhToanPhieu(phieu));
+        btnThemDichVu.addActionListener(e -> {
+            new DatDichVuDialog(SwingUtilities.getWindowAncestor(this), phieu.getMaDatPhong()).setVisible(true);
+            loadData();
+        });
         btnHuy.addActionListener(e ->{
             int result = JOptionPane.showConfirmDialog(this,
                     "Xác nhận khách hàng đã hủy phòng cho phiếu " + phieu.getMaDatPhong() + "?",
@@ -497,15 +500,18 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
 
         try {
             java.sql.Connection con = connectDB.ConnectDB.getConnection();
-            String sql = "SELECT dv.tenDVT, ldv.tenLoaiDV, ctpddv.soLuong, dvt.tenDonVi, ctpddv.gia, ctpddv.thoiGianDat " +
-                    "FROM ChiTietPhieuDatDichVu ctpddv " +
-                    "JOIN DichVu dv ON ctpddv.maDV = dv.maDV " +
-                    "JOIN LoaiDichVu ldv ON dv.maLoaiDV = ldv.maLoaiDV " +
-                    "JOIN DonViTinh dvt ON dv.maDVT = dvt.maDVT " +
-                    "WHERE ctpddv.maDatPhong = ?";
+            String sql = "SELECT dv.tenDV,ldv.tenLoaiDV,ct.soLuong,dvt.tenDVT,ct.gia,ct.ngayDat FROM ("
+                    + "SELECT maDV,soLuong,gia,ngayDat FROM ChiTietPhieuDatDichVu WHERE maDatPhong=? "
+                    + "AND NOT EXISTS(SELECT 1 FROM HoaDon WHERE maDatPhong=?) UNION ALL "
+                    + "SELECT c.maDV,c.soLuong,c.gia,c.ngayDat FROM ChiTietHoaDonDichVu c "
+                    + "JOIN HoaDon h ON h.maHoaDon=c.maHD WHERE h.maDatPhong=?) ct "
+                    + "JOIN DichVu dv ON ct.maDV=dv.maDV JOIN LoaiDichVu ldv ON dv.maLoaiDV=ldv.maLoaiDV "
+                    + "JOIN DonViTinh dvt ON dv.maDVT=dvt.maDVT";
 
             java.sql.PreparedStatement stmt = con.prepareStatement(sql);
             stmt.setString(1, maDatPhong);
+            stmt.setString(2, maDatPhong);
+            stmt.setString(3, maDatPhong);
             java.sql.ResultSet rs = stmt.executeQuery();
 
             java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -514,9 +520,9 @@ public class timKiemPhieuDatPhong extends JPanel implements ActionListener {
                 String tenDV = rs.getString("tenDV");
                 String tenLoaiDV = rs.getString("tenLoaiDV");
                 int soLuong = rs.getInt("soLuong");
-                String tenDonVi = rs.getString("tenDonVi");
+                String tenDonVi = rs.getString("tenDVT");
                 double gia = rs.getDouble("gia");
-                java.sql.Timestamp thoiGianDat = rs.getTimestamp("thoiGianDat");
+                java.sql.Timestamp thoiGianDat = rs.getTimestamp("ngayDat");
                 String thoiGianStr = thoiGianDat != null ? thoiGianDat.toLocalDateTime().format(dtf) : "";
 
                 dataList.add(new String[] {
