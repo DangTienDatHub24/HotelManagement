@@ -33,11 +33,11 @@ Quy tắc giữ đơn giản cho bài: ngày thuê tính theo chênh lệch ngà
 
 ## Khuyến mãi
 
-Chạy `test.TestKhuyenMai`. Kiểm tra tên, tỷ lệ 0–100%, khoảng ngày; thêm/sửa/xóa/tìm mã; không sửa/xóa mã đã sử dụng; mã hết hạn bị chặn; thay/loại bỏ mã tính lại tổng tiền; giảm đúng phạm vi hóa đơn/phòng/dịch vụ; không đổi mã sau thanh toán.
+Chạy `test.TestKhuyenMai`. Kiểm tra tên, kiểu giảm phần trăm hoặc số tiền, tỷ lệ không quá 100%, khoảng ngày; thêm/sửa/xóa/tìm mã; không sửa/xóa mã đã sử dụng; mã hết hạn bị chặn; thay/loại bỏ mã tính lại tổng tiền; giảm đúng phạm vi hóa đơn/phòng/dịch vụ, không vượt tiền của phạm vi đó; không đổi mã sau thanh toán. Kiểm tra cả mã 200.000 VNĐ có trong script gốc.
 
-Giao diện: **Danh mục → Khuyến mãi**. Bấm Làm mới để thêm mã; chọn dòng để sửa hoặc xóa. Trong **Chi tiết hóa đơn**, chọn mã còn hiệu lực và bấm **Áp dụng / Bỏ mã**. Một hóa đơn áp dụng một mã ở luồng mới. Tỷ lệ giảm được tính trước thuế, theo loại khuyến mãi.
+Giao diện: **Danh mục → Khuyến mãi**. Bấm Làm mới để thêm mã; chọn dòng để sửa hoặc xóa. Chọn rõ kiểu giảm **Phần trăm** hoặc **Số tiền**. Trong **Chi tiết hóa đơn**, chọn mã còn hiệu lực và bấm **Áp dụng / Bỏ mã**. Một hóa đơn áp dụng một mã ở luồng mới. Giảm giá được tính trước thuế, theo loại khuyến mãi.
 
-Schema cũ chỉ lưu loại, tỷ lệ và khoảng ngày, không có trường điều kiện số phòng/số đêm/giá trị tối thiểu. Nội dung tên của một số mã mẫu có mô tả điều kiện nhưng không phải quy tắc được máy tự xử lý. Khi tạo mã mới, dùng tên đúng với quy tắc phần mềm đang hỗ trợ.
+Migration bổ sung kiểu giảm và chuyển các giá trị cũ lớn hơn 100 thành số tiền, theo mã 200k/100k trong script gốc. Schema chưa có trường điều kiện số phòng/số đêm/giá trị tối thiểu. Nội dung tên của một số mã mẫu có mô tả điều kiện nhưng không phải quy tắc được máy tự xử lý. Khi tạo mã mới, dùng tên đúng với quy tắc phần mềm đang hỗ trợ.
 
 ## Tài khoản
 

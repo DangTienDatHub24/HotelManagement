@@ -18,7 +18,8 @@ public class KhuyenMai_DAO {
             try(ResultSet rs=ps.executeQuery()) {
                 while(rs.next()) {
                     LoaiKhuyenMai loai=new LoaiKhuyenMai(); loai.setMaLoaiKM(rs.getString("maLoaiKM")); loai.setTenLoaiKM(rs.getString("tenLoaiKM"));
-                    ds.add(new KhuyenMai(rs.getString("maKM"),rs.getString("tenKM"),loai,rs.getDouble("giaTri"),rs.getDate("ngayBatDau").toLocalDate(),rs.getDate("ngayKetThuc").toLocalDate()));
+                    KhuyenMai k=new KhuyenMai(rs.getString("maKM"),rs.getString("tenKM"),loai,rs.getDouble("giaTri"),rs.getDate("ngayBatDau").toLocalDate(),rs.getDate("ngayKetThuc").toLocalDate());
+                    k.setKieuGiam(rs.getString("kieuGiam")); ds.add(k);
                 }
             }
         } catch(SQLException e) { throw new IllegalStateException("Không tải được khuyến mãi.",e); }
@@ -39,11 +40,11 @@ public class KhuyenMai_DAO {
     public boolean luu(KhuyenMai k,boolean themMoi) {
         thongBaoLoi=kiemTra(k);
         if(!thongBaoLoi.isEmpty()) return false;
-        String sql=themMoi ? "INSERT KhuyenMai(tenKM,maLoaiKM,giaTri,ngayBatDau,ngayKetThuc,maKM) VALUES(?,?,?,?,?,?)"
-                : "UPDATE KhuyenMai SET tenKM=?,maLoaiKM=?,giaTri=?,ngayBatDau=?,ngayKetThuc=? WHERE maKM=? AND NOT EXISTS(SELECT 1 FROM HoaDon_KhuyenMai WHERE maKM=KhuyenMai.maKM)";
+        String sql=themMoi ? "INSERT KhuyenMai(tenKM,maLoaiKM,giaTri,ngayBatDau,ngayKetThuc,kieuGiam,maKM) VALUES(?,?,?,?,?,?,?)"
+                : "UPDATE KhuyenMai SET tenKM=?,maLoaiKM=?,giaTri=?,ngayBatDau=?,ngayKetThuc=?,kieuGiam=? WHERE maKM=? AND NOT EXISTS(SELECT 1 FROM HoaDon_KhuyenMai WHERE maKM=KhuyenMai.maKM)";
         try(PreparedStatement ps=ConnectDB.getConnection().prepareStatement(sql)) {
             ps.setString(1,k.getTenKM().trim()); ps.setString(2,k.getLoaiKhuyenMai().getMaLoaiKM()); ps.setDouble(3,k.getGiaTri());
-            ps.setDate(4,java.sql.Date.valueOf(k.getNgayBatDau())); ps.setDate(5,java.sql.Date.valueOf(k.getNgayKetThuc())); ps.setString(6,k.getMaKM());
+            ps.setDate(4,java.sql.Date.valueOf(k.getNgayBatDau())); ps.setDate(5,java.sql.Date.valueOf(k.getNgayKetThuc())); ps.setString(6,k.getKieuGiam()); ps.setString(7,k.getMaKM());
             if(ps.executeUpdate()==1) return true;
             thongBaoLoi="Mã không tồn tại hoặc đã sử dụng, không được sửa để giữ đúng hóa đơn cũ.";
         } catch(SQLException e) { thongBaoLoi="Không lưu được. Kiểm tra mã trùng và loại khuyến mãi."; }
@@ -53,7 +54,8 @@ public class KhuyenMai_DAO {
         if(k==null || k.getMaKM()==null || !k.getMaKM().matches("KM\\d{2,18}")) return "Mã khuyến mãi phải có dạng KM và các chữ số, tối đa 20 ký tự.";
         if(k.getTenKM()==null || k.getTenKM().isBlank() || k.getTenKM().trim().length()>100) return "Tên khuyến mãi phải có 1–100 ký tự.";
         if(k.getLoaiKhuyenMai()==null) return "Chọn loại khuyến mãi.";
-        if(!Double.isFinite(k.getGiaTri()) || k.getGiaTri()<=0 || k.getGiaTri()>100) return "Giá trị giảm phải lớn hơn 0 và không quá 100%.";
+        if(!"PHAN_TRAM".equals(k.getKieuGiam()) && !"SO_TIEN".equals(k.getKieuGiam())) return "Chọn kiểu giảm phần trăm hoặc số tiền.";
+        if(!Double.isFinite(k.getGiaTri()) || k.getGiaTri()<=0 || ("PHAN_TRAM".equals(k.getKieuGiam()) && k.getGiaTri()>100)) return "Giá trị giảm phải dương; phần trăm không được quá 100%.";
         if(k.getNgayBatDau()==null || k.getNgayKetThuc()==null || k.getNgayBatDau().isAfter(k.getNgayKetThuc())) return "Ngày kết thúc không được trước ngày bắt đầu.";
         return "";
     }
@@ -82,7 +84,8 @@ public class KhuyenMai_DAO {
                 ps.setString(1,maHD); try(ResultSet rs=ps.executeQuery()) { if(!rs.next()) throw new SQLException("Hóa đơn đã thanh toán, không được thay đổi."); }
             }
             if(maKM!=null && !maKM.isEmpty()) {
-                try(PreparedStatement ps=con.prepareStatement("SELECT maKM FROM KhuyenMai WITH(UPDLOCK,HOLDLOCK) WHERE maKM=? AND giaTri>0 AND giaTri<=100 AND CONVERT(date,GETDATE()) BETWEEN ngayBatDau AND ngayKetThuc")) {
+                try(PreparedStatement ps=con.prepareStatement("SELECT maKM FROM KhuyenMai WITH(UPDLOCK,HOLDLOCK) WHERE maKM=? AND giaTri>0 "
+                        + "AND ((kieuGiam='PHAN_TRAM' AND giaTri<=100) OR kieuGiam='SO_TIEN') AND CONVERT(date,GETDATE()) BETWEEN ngayBatDau AND ngayKetThuc")) {
                     ps.setString(1,maKM); try(ResultSet rs=ps.executeQuery()) { if(!rs.next()) throw new SQLException("Mã chưa bắt đầu, hết hạn hoặc không hợp lệ."); }
                 }
             }

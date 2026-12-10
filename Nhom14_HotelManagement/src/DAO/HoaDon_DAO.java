@@ -28,14 +28,21 @@ public class HoaDon_DAO {
         ) p
         OUTER APPLY (SELECT SUM(ct.soLuong*ct.gia) tienDichVu FROM ChiTietHoaDonDichVu ct WHERE ct.maHD=h.maHoaDon) d
         OUTER APPLY (
-            SELECT SUM(CASE WHEN km.maLoaiKM='LKM002' THEN km.giaTri ELSE 0 END) tyLePhong,
-                   SUM(CASE WHEN km.maLoaiKM='LKM003' THEN km.giaTri ELSE 0 END) tyLeDichVu,
-                   SUM(CASE WHEN km.maLoaiKM NOT IN ('LKM002','LKM003') THEN km.giaTri ELSE 0 END) tyLeHoaDon
+            SELECT SUM(CASE WHEN km.maLoaiKM='LKM002' AND km.kieuGiam='PHAN_TRAM' THEN km.giaTri ELSE 0 END) tyLePhong,
+                   SUM(CASE WHEN km.maLoaiKM='LKM003' AND km.kieuGiam='PHAN_TRAM' THEN km.giaTri ELSE 0 END) tyLeDichVu,
+                   SUM(CASE WHEN km.maLoaiKM NOT IN ('LKM002','LKM003') AND km.kieuGiam='PHAN_TRAM' THEN km.giaTri ELSE 0 END) tyLeHoaDon,
+                   SUM(CASE WHEN km.maLoaiKM='LKM002' AND km.kieuGiam='SO_TIEN' THEN km.giaTri ELSE 0 END) tienPhong,
+                   SUM(CASE WHEN km.maLoaiKM='LKM003' AND km.kieuGiam='SO_TIEN' THEN km.giaTri ELSE 0 END) tienDichVu,
+                   SUM(CASE WHEN km.maLoaiKM NOT IN ('LKM002','LKM003') AND km.kieuGiam='SO_TIEN' THEN km.giaTri ELSE 0 END) tienHoaDon
             FROM HoaDon_KhuyenMai hk JOIN KhuyenMai km ON km.maKM=hk.maKM WHERE hk.maHoaDon=h.maHoaDon
         ) kmG
-        CROSS APPLY (SELECT (ISNULL(kmG.tyLePhong,0)*ISNULL(p.tienPhong,0)
-                    + ISNULL(kmG.tyLeDichVu,0)*ISNULL(d.tienDichVu,0)
-                    + ISNULL(kmG.tyLeHoaDon,0)*(ISNULL(p.tienPhong,0)+ISNULL(d.tienDichVu,0)+ISNULL(p.phuThu,0)))/100.0 giamGia) g
+        CROSS APPLY (SELECT ISNULL(kmG.tienPhong,0)+ISNULL(kmG.tyLePhong,0)*ISNULL(p.tienPhong,0)/100.0 giamPhong,
+                    ISNULL(kmG.tienDichVu,0)+ISNULL(kmG.tyLeDichVu,0)*ISNULL(d.tienDichVu,0)/100.0 giamDichVu,
+                    ISNULL(kmG.tienHoaDon,0)+ISNULL(kmG.tyLeHoaDon,0)*(ISNULL(p.tienPhong,0)+ISNULL(d.tienDichVu,0)+ISNULL(p.phuThu,0))/100.0 giamHoaDon) g0
+        CROSS APPLY (SELECT CASE WHEN g0.giamPhong>ISNULL(p.tienPhong,0) THEN ISNULL(p.tienPhong,0) ELSE g0.giamPhong END
+                    + CASE WHEN g0.giamDichVu>ISNULL(d.tienDichVu,0) THEN ISNULL(d.tienDichVu,0) ELSE g0.giamDichVu END
+                    + CASE WHEN g0.giamHoaDon>ISNULL(p.tienPhong,0)+ISNULL(d.tienDichVu,0)+ISNULL(p.phuThu,0)
+                      THEN ISNULL(p.tienPhong,0)+ISNULL(d.tienDichVu,0)+ISNULL(p.phuThu,0) ELSE g0.giamHoaDon END giamGia) g
         CROSS APPLY (SELECT ROUND(CASE WHEN ISNULL(p.tienPhong,0)+ISNULL(d.tienDichVu,0)+ISNULL(p.phuThu,0)-ISNULL(g.giamGia,0)>0
                     THEN ISNULL(p.tienPhong,0)+ISNULL(d.tienDichVu,0)+ISNULL(p.phuThu,0)-ISNULL(g.giamGia,0) ELSE 0 END,2) tienTruocThue) t
         """;
@@ -113,17 +120,21 @@ public class HoaDon_DAO {
     }
 
     private double tinhGiamGia(String maHD, double tienPhong, double tienDV, double phuThu) {
-        double tong = 0;
-        try (PreparedStatement ps = ConnectDB.getConnection().prepareStatement("SELECT k.maLoaiKM,k.giaTri FROM HoaDon_KhuyenMai h JOIN KhuyenMai k ON k.maKM=h.maKM WHERE h.maHoaDon=?")) {
+        double[] tyLe=new double[3],soTien=new double[3];
+        double[] tienApDung={tienPhong,tienDV,tienPhong+tienDV+phuThu};
+        try (PreparedStatement ps = ConnectDB.getConnection().prepareStatement("SELECT k.maLoaiKM,k.giaTri,k.kieuGiam FROM HoaDon_KhuyenMai h JOIN KhuyenMai k ON k.maKM=h.maKM WHERE h.maHoaDon=?")) {
             ps.setString(1,maHD);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String loai = rs.getString(1);
-                    double tien = "LKM002".equals(loai) ? tienPhong : "LKM003".equals(loai) ? tienDV : tienPhong+tienDV+phuThu;
-                    tong += tien*rs.getDouble(2)/100;
+                    int viTri="LKM002".equals(loai)?0:"LKM003".equals(loai)?1:2;
+                    if("SO_TIEN".equals(rs.getString(3))) soTien[viTri]+=rs.getDouble(2);
+                    else tyLe[viTri]+=rs.getDouble(2);
                 }
             }
         } catch (SQLException e) { throw new IllegalStateException("Không tính được khuyến mãi.",e); }
+        double tong=0;
+        for(int i=0;i<3;i++) tong+=Math.min(tienApDung[i],soTien[i]+tienApDung[i]*tyLe[i]/100);
         return tong;
     }
 

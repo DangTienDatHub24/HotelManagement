@@ -13,6 +13,8 @@ IF COL_LENGTH('dbo.PhieuDatPhong', 'daHoanCoc') IS NULL
     ALTER TABLE dbo.PhieuDatPhong ADD daHoanCoc bit NOT NULL CONSTRAINT DF_PhieuDat_HoanCoc DEFAULT 0;
 IF COL_LENGTH('dbo.ChiTietPhieuDatPhong', 'donGia') IS NULL
     ALTER TABLE dbo.ChiTietPhieuDatPhong ADD donGia decimal(18,2) NULL;
+IF COL_LENGTH('dbo.KhuyenMai', 'kieuGiam') IS NULL
+    ALTER TABLE dbo.KhuyenMai ADD kieuGiam nvarchar(20) NOT NULL CONSTRAINT DF_KhuyenMai_KieuGiam DEFAULT N'PHAN_TRAM';
 
 -- Code dat dich vu da su dung maPhong nhung script cu chua co cot nay.
 IF COL_LENGTH('dbo.ChiTietPhieuDatDichVu', 'maPhong') IS NULL
@@ -20,6 +22,8 @@ BEGIN
     ALTER TABLE dbo.ChiTietPhieuDatDichVu ADD maPhong nvarchar(20) NULL;
 END;
 GO
+-- Du lieu cu: cac gia tri tren 100 la so tien co dinh, khong phai ty le %.
+UPDATE dbo.KhuyenMai SET kieuGiam=N'SO_TIEN' WHERE giaTri>100 AND kieuGiam=N'PHAN_TRAM';
 -- Dich vu cu chi ghi theo phieu: gan vao phong dau tien cua phieu de giu du lieu.
 UPDATE dv SET maPhong = (
     SELECT MIN(ct.maPhong) FROM dbo.ChiTietPhieuDatPhong ct

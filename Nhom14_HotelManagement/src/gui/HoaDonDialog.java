@@ -27,7 +27,7 @@ public class HoaDonDialog extends JDialog {
         for(entity.KhuyenMai k:kmDAO.getDanhSach("")) {
             java.time.LocalDate now=java.time.LocalDate.now();
             if(!now.isBefore(k.getNgayBatDau()) && !now.isAfter(k.getNgayKetThuc())) {
-                dsMa.add(k.getMaKM()); cboKhuyenMai.addItem(k.getMaKM()+" - "+k.getTenKM()+" ("+k.getGiaTri()+"%)");
+                dsMa.add(k.getMaKM()); cboKhuyenMai.addItem(k.getMaKM()+" - "+k.getTenKM()+" ("+k.getGiaTri()+("SO_TIEN".equals(k.getKieuGiam())?" VNĐ)":"%)"));
             }
         }
         btnApDung.addActionListener(e -> {

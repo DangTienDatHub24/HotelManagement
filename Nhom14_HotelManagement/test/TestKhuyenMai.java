@@ -35,6 +35,16 @@ public class TestKhuyenMai {
             check(!dao.apDung(maHD,"KM990004"),"Chan ma het han"); check("KM990001".equals(dao.getMaCuaHoaDon(maHD)),"Rollback khi ap dung ma loi");
             check(dao.apDung(maHD,"KM990002"),"Doi sang ma giam phong"); check(hdDAO.getThongTinHoaDon(maHD).getGiamGia()==10000,"Giam dung pham vi tien phong");
             check(dao.apDung(maHD,"KM990003"),"Doi sang ma giam dich vu"); check(hdDAO.getThongTinHoaDon(maHD).getGiamGia()==6000,"Giam dung pham vi dich vu");
+            KhuyenMai coDinh=taoKM("KM990005","LKM001"); coDinh.setKieuGiam("SO_TIEN"); coDinh.setGiaTri(20000);
+            check(dao.luu(coDinh,true),"Them ma giam so tien co dinh"); check(dao.apDung(maHD,"KM990005"),"Ap dung so tien co dinh");
+            check(hdDAO.getThongTinHoaDon(maHD).getTongTien()==154000,"Giam 20000 VNĐ truoc thue");
+            coDinh=taoKM("KM990006","LKM002"); coDinh.setKieuGiam("SO_TIEN"); coDinh.setGiaTri(200000);
+            check(dao.luu(coDinh,true) && dao.apDung(maHD,"KM990006"),"Ma co dinh rieng tien phong");
+            check(hdDAO.getThongTinHoaDon(maHD).getTongTien()==66000,"Khong giam vuot tien phong sang tien dich vu");
+            coDinh=taoKM("KM990007","LKM003"); coDinh.setKieuGiam("SO_TIEN"); coDinh.setGiaTri(100000);
+            check(dao.luu(coDinh,true) && dao.apDung(maHD,"KM990007"),"Ma co dinh rieng dich vu");
+            check(hdDAO.getThongTinHoaDon(maHD).getTongTien()==110000,"Gioi han giam toi da tien dich vu");
+            check("SO_TIEN".equals(dao.getDanhSach("KM05").get(0).getKieuGiam()),"Nhan dien ma 200000 dong trong script cu");
             check(dao.apDung(maHD,""),"Bo ma khuyen mai"); check(hdDAO.getThongTinHoaDon(maHD).getGiamGia()==0,"Bo ma tinh lai tien");
             check(dao.apDung(maHD,"KM990001"),"Ap dung lai ma");
             LocalDateTime now=LocalDateTime.now(); ThongTinHoaDon tt=hdDAO.xemTruocThanhToan(maHD,now);
@@ -45,7 +55,7 @@ public class TestKhuyenMai {
         } finally {
             TestDatPhong.exec("DELETE HoaDon_KhuyenMai WHERE maHoaDon IN(SELECT maHoaDon FROM HoaDon WHERE maDatPhong='DP990001')");
             TestDatPhong.donDuLieu();
-            for(int i=1;i<=4;i++) dao.xoa("KM99000"+i);
+            for(int i=1;i<=7;i++) dao.xoa("KM99000"+i);
             ConnectDB.disconnect();
         }
     }

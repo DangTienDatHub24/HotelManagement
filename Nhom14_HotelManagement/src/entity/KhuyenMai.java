@@ -9,6 +9,10 @@ public class KhuyenMai {
     private double giaTri;
     private LocalDate ngayBatDau;
     private LocalDate ngayKetThuc;
+    private String kieuGiam = "PHAN_TRAM";
+
+    public String getKieuGiam() { return kieuGiam; }
+    public void setKieuGiam(String kieuGiam) { this.kieuGiam = kieuGiam; }
 
     public KhuyenMai() {
         this("", "", null, 0.0, LocalDate.now().minusDays(1), LocalDate.now());
